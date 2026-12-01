@@ -574,7 +574,7 @@ async function mfaInject(host,getU,getP,after){
 
 /* ===== Face recognition pilot (matching happens on the server; only numbers are stored) ===== */
 const FE={nav:'Face',faceMode:'Face',qrMode:'QR',loading:'Loading face recognition… (first time only, a few seconds)',loadErr:'Could not start face recognition. Please use QR.',
- faceHelp:'Face mode: ask the child to look at the camera from about 1 metre, then confirm the match.',noMatch:'Face not recognised. Use QR or try again.',
+ faceHelp:'Face mode (automatic): the child looks at the camera from about 1 metre. Attendance is marked by itself.',noMatch:'Face not recognised. Use QR or try again.',unsure:'Not sure — come a little closer, look straight at the camera.',bulk:'Enrol everyone from saved photos',bulkAsk:'Have the parents of these children given WRITTEN permission for face recognition? Pressing OK saves consent and enrols all children who have a clear photo.',bulkRun:'Working… ',bulkDone:'Done. Enrolled: ',bulkNoFace:'No clear face in photo: ',bulkNoPhoto:'No photo: ',bulkSkip:'Already enrolled: ',
  strong:'Strong match',weak:'Not sure — check the child before confirming',confirm:'Confirm',notHim:'Not him',
  title:'Face recognition (pilot)',sub:'Enrol a child\'s face so attendance can be marked by the camera. QR cards keep working as backup.',
  rules:'Rules: (1) Only enrol a child after the parents have given WRITTEN permission. (2) Only numbers are saved, not photos. (3) Withdrawing consent or deleting a child removes the face data. (4) Teachers must check the child on screen before pressing Confirm. (5) Keep QR as backup.',
@@ -583,7 +583,7 @@ const FE={nav:'Face',faceMode:'Face',qrMode:'QR',loading:'Loading face recogniti
  enrollTitle:'Enrol face',capture:'Start capture',cancel:'Cancel',poses:['Look straight at the camera','Turn slightly left','Turn slightly right'],
  noFace:'No clear face found. Use better light, come closer and try again.',enrolled:'Face saved.',inconsistent:'The photos did not match each other. Try again.',needConsent:'Consent is required first.',err:'Something went wrong.',statErr:'Could not load the list.'};
 const FU={nav:'چہرہ',faceMode:'چہرہ',qrMode:'QR',loading:'چہرہ پہچاننے کا نظام لوڈ ہو رہا ہے… (پہلی بار چند سیکنڈ)',loadErr:'چہرہ پہچان شروع نہ ہو سکی۔ براہِ کرم QR استعمال کریں۔',
- faceHelp:'چہرہ موڈ: بچے سے کہیں کہ تقریباً 1 میٹر کے فاصلے سے کیمرے کی طرف دیکھے، پھر نتیجے کی تصدیق کریں۔',noMatch:'چہرہ پہچانا نہیں گیا۔ QR استعمال کریں یا دوبارہ کوشش کریں۔',
+ faceHelp:'چہرہ موڈ (خودکار): بچہ تقریباً 1 میٹر سے کیمرے کی طرف دیکھے، حاضری خود لگ جائے گی۔',noMatch:'چہرہ پہچانا نہیں گیا۔ QR استعمال کریں یا دوبارہ کوشش کریں۔',unsure:'یقین نہیں — تھوڑا قریب آئیں اور سیدھا کیمرے کی طرف دیکھیں۔',bulk:'محفوظ تصاویر سے سب کو درج کریں',bulkAsk:'کیا ان بچوں کے والدین نے چہرہ پہچان کی تحریری اجازت دی ہے؟ OK دبانے پر اجازت محفوظ ہو گی اور جن بچوں کی صاف تصویر ہے سب درج ہو جائیں گے۔',bulkRun:'کام جاری ہے… ',bulkDone:'مکمل۔ درج ہوئے: ',bulkNoFace:'تصویر میں صاف چہرہ نہیں: ',bulkNoPhoto:'تصویر نہیں: ',bulkSkip:'پہلے سے درج: ',
  strong:'مضبوط مماثلت',weak:'یقین نہیں — تصدیق سے پہلے بچے کو خود دیکھ لیں',confirm:'تصدیق',notHim:'یہ نہیں',
  title:'چہرہ پہچان (آزمائشی)',sub:'بچے کا چہرہ درج کریں تاکہ کیمرے سے حاضری لگ سکے۔ QR کارڈ بیک اپ کے طور پر چلتے رہیں گے۔',
  rules:'اصول: (1) بچے کا اندراج صرف اس وقت کریں جب والدین نے تحریری اجازت دی ہو۔ (2) صرف اعداد محفوظ ہوتے ہیں، تصویر نہیں۔ (3) اجازت واپس لینے یا بچے کو ہٹانے سے چہرے کا ڈیٹا مٹ جاتا ہے۔ (4) استاد تصدیق دبانے سے پہلے اسکرین پر بچے کو دیکھ لے۔ (5) QR کو بیک اپ رکھیں۔',
@@ -592,7 +592,7 @@ const FU={nav:'چہرہ',faceMode:'چہرہ',qrMode:'QR',loading:'چہرہ پہ�
  enrollTitle:'چہرہ درج کریں',capture:'کیپچر شروع کریں',cancel:'منسوخ',poses:['سیدھا کیمرے کی طرف دیکھیں','تھوڑا بائیں گھومیں','تھوڑا دائیں گھومیں'],
  noFace:'صاف چہرہ نہیں ملا۔ روشنی بہتر کریں، قریب آئیں اور دوبارہ کوشش کریں۔',enrolled:'چہرہ محفوظ ہو گیا۔',inconsistent:'تصاویر آپس میں نہیں ملیں۔ دوبارہ کوشش کریں۔',needConsent:'پہلے اجازت ضروری ہے۔',err:'کچھ غلط ہو گیا۔',statErr:'فہرست لوڈ نہیں ہو سکی۔'};
 function FL(){ return lang==='ur' ? FU : FE; }
-const faceSt={stable:0,cand:null,cool:0};
+const faceSt={stable:0,cand:null,cool:0,seen:{}}; const FACE_AUTO=true;
 let faceLoading=null, faceStat=null, faceStatErr=false;
 function loadFaceLib(){
   if(faceLoading) return faceLoading;
@@ -618,6 +618,12 @@ async function faceMatchDesc(desc){
     const {data,error}=await sb.rpc('face_match',{p_username:adminUser,p_password:adminPass,p_desc:desc}); if(error) throw error;
     const r=Array.isArray(data)?data[0]:data;
     if(!r){ scanState.result={error:FL().noMatch}; beep('bad'); faceSt.cool=Date.now()+2500; }
+    else if(FACE_AUTO){
+      const strong = r.r_dist<0.38 && r.r_margin>=0.10;
+      if(!strong){ scanState.result={error:FL().unsure}; faceSt.cool=Date.now()+1200; }
+      else if(faceSt.seen[r.r_student] && Date.now()-faceSt.seen[r.r_student]<300000){ faceSt.cool=Date.now()+1500; }
+      else { faceSt.seen[r.r_student]=Date.now(); await doScan(null,r.r_student); return; }
+    }
     else { faceSt.cand=r; scanState.result=null; beep('in'); setTimeout(()=>{ if(faceSt.cand===r){ faceSt.cand=null; faceSt.cool=Date.now()+1500; refreshScanLists(); } },20000); }
   }catch(e){ scanState.result={error:t().scanErr}; faceSt.cool=Date.now()+2500; }
   refreshScanLists();
@@ -650,7 +656,7 @@ function renderFacesPage(){
     const st=(faceStat&&faceStat[s.id])||{c:false,n:0}; const id=esc(s.id);
     return `<tr><td style="white-space:nowrap;">${avatar(s)}${esc(nmOf(s))}<span class="guard">#${esc(s.roll)} · ${esc(clsLbl(s.cls))}</span></td><td>${st.c?`<span style="color:var(--ok);">${esc(L.consentOn)}</span>`:`<span style="color:var(--muted);">${esc(L.consentOff)}</span>`}${st.n?` · ${st.n} ${esc(L.samples)}`:''}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;">${!st.c?`<button class="btn small fcOn" data-id="${id}" style="margin:0;">${esc(L.giveConsent)}</button>`:`<button class="btn small fcEnr" data-id="${id}" style="margin:0;">${esc(st.n?L.retake:L.enroll)}</button> ${st.n?`<button class="btn secondary small fcDel" data-id="${id}" style="margin:0;">${esc(L.del)}</button>`:''}<button class="btn secondary small fcOff" data-id="${id}" style="margin:0;">${esc(L.withdraw)}</button>`}</div></td></tr>`;
   }).join('');
-  return `<h2 class="page-title">${esc(L.title)}</h2><p class="page-sub">${esc(L.sub)}</p><div class="card" style="font-size:13px;color:var(--muted);">${esc(L.rules)}</div><div class="card">${faceStat===null?'…':(faceStatErr?`<div class="empty" style="color:var(--bad);">${esc(L.statErr)}</div>`:`<table>${rows}</table>`)}</div>`;
+  return `<h2 class="page-title">${esc(L.title)}</h2><p class="page-sub">${esc(L.sub)}</p><div class="card" style="font-size:13px;color:var(--muted);">${esc(L.rules)}</div><div class="card"><button class="btn" id="fcBulk" style="margin:0;">${esc(L.bulk)}</button><div id="fcBulkMsg" style="margin-top:10px;font-size:13px;white-space:pre-wrap;"></div></div><div class="card">${faceStat===null?'…':(faceStatErr?`<div class="empty" style="color:var(--bad);">${esc(L.statErr)}</div>`:`<table>${rows}</table>`)}</div>`;
 }
 function bindFacesEvents(){
   const L=FL(); if(faceStat===null) loadFaceStatus();
@@ -659,6 +665,38 @@ function bindFacesEvents(){
   document.querySelectorAll('.fcOff').forEach(b=>b.onclick=()=>{ if(confirm(L.withdrawAsk)) call('face_set_consent',{p_student:b.dataset.id,p_on:false}); });
   document.querySelectorAll('.fcDel').forEach(b=>b.onclick=()=>{ if(confirm(L.delAsk)) call('face_delete',{p_student:b.dataset.id}); });
   document.querySelectorAll('.fcEnr').forEach(b=>b.onclick=()=>faceEnrollModal(b.dataset.id));
+  const bk=el('fcBulk'); if(bk) bk.onclick=()=>{ if(confirm(L.bulkAsk)) faceBulkEnroll(); };
+}
+function faceLoadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('img')); i.src=src; }); }
+async function faceBulkEnroll(){
+  const L=FL(), out=el('fcBulkMsg'), btn=el('fcBulk'); const say=m=>{ const e=el('fcBulkMsg'); if(e) e.textContent=m; };
+  if(btn) btn.disabled=true;
+  try{
+    say(L.loading); await loadFaceLib();
+    if(!Object.keys(photos||{}).length) await loadPhotos();
+    if(faceStat===null) await loadFaceStatus();
+    const list=students.slice().sort((a,b)=>String(a.cls).localeCompare(String(b.cls))||((a.roll||0)-(b.roll||0)));
+    let ok=0; const noFace=[], noPhoto=[], skip=[]; let i=0;
+    for(const s of list){
+      i++; say(L.bulkRun+i+'/'+list.length);
+      const st=(faceStat&&faceStat[s.id])||{n:0};
+      if(st.n>0){ skip.push(s); continue; }
+      const ph=photos[s.id]; if(!ph){ noPhoto.push(s); continue; }
+      try{
+        const img=await faceLoadImg(ph); const descs=[];
+        for(const sz of [416,608]){ const f=await faceapi.detectSingleFace(img,new faceapi.TinyFaceDetectorOptions({inputSize:sz,scoreThreshold:0.4})).withFaceLandmarks(true).withFaceDescriptor(); if(f){ descs.push(Array.from(f.descriptor)); break; } }
+        if(!descs.length){ noFace.push(s); continue; }
+        const c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight; const cx=c.getContext('2d'); cx.translate(c.width,0); cx.scale(-1,1); cx.drawImage(img,0,0);
+        try{ const f2=await faceapi.detectSingleFace(c,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.4})).withFaceLandmarks(true).withFaceDescriptor(); if(f2) descs.push(Array.from(f2.descriptor)); }catch(e){}
+        if(!(faceStat[s.id]&&faceStat[s.id].c)){ const r1=await sb.rpc('face_set_consent',{p_username:adminUser,p_password:adminPass,p_student:s.id,p_on:true}); if(r1.error) throw r1.error; }
+        const r2=await sb.rpc('face_enroll',{p_username:adminUser,p_password:adminPass,p_student:s.id,p_descs:descs}); if(r2.error) throw r2.error; ok++;
+      }catch(e){ noFace.push(s); }
+    }
+    await loadFaceStatus();
+    const nm=a=>a.map(s=>nmOf(s)+' #'+s.roll).join(', ');
+    say(L.bulkDone+ok+'\n'+(skip.length?L.bulkSkip+skip.length+'\n':'')+(noFace.length?L.bulkNoFace+nm(noFace)+'\n':'')+(noPhoto.length?L.bulkNoPhoto+noPhoto.length+(noPhoto.length<=15?' ('+nm(noPhoto)+')':''):''));
+  }catch(e){ say(L.err); }
+  const b2=el('fcBulk'); if(b2) b2.disabled=false;
 }
 async function faceEnrollModal(id){
   const L=FL(); const s=students.find(x=>x.id===id); if(!s) return;
