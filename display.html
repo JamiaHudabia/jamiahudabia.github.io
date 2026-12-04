@@ -20,66 +20,68 @@ body.idle{cursor:none}
 .num{font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .gold{color:#E9C46A}
 /* header */
-#hdr{position:absolute;left:0;right:0;top:0;height:74px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;border-bottom:2px solid rgba(233,196,106,.45);background:rgba(0,0,0,.18)}
-#hdr .t1{font-size:25px;font-weight:700;letter-spacing:.02em}
-#hdr .t2{font-size:34px;line-height:1.2;display:block;text-align:left;unicode-bidi:plaintext}
-#hdr .mini{font-size:34px;font-weight:700;opacity:0;transition:opacity .5s;min-width:210px;text-align:right}
+#hdr{position:absolute;left:0;right:0;top:0;height:92px;display:flex;align-items:center;justify-content:center;border-bottom:2px solid rgba(233,196,106,.45);background:rgba(0,0,0,.2)}
+#hdr .hc{text-align:center;line-height:1.1}
+#hdr .t2{display:block;font-size:40px;line-height:1.25;text-align:center;unicode-bidi:plaintext}
+#hdr .t1{font-size:25px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+#hdr .mini{position:absolute;right:22px;top:0;height:100%;display:flex;align-items:center;font-size:30px;font-weight:800;opacity:0;transition:opacity .5s}
 body.notclock #hdr .mini{opacity:1}
 /* scenes */
-.scene{position:absolute;left:0;right:0;top:74px;height:556px;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s;padding:20px 48px}
+.scene{position:absolute;left:0;right:0;top:92px;height:508px;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s;padding:10px 40px}
 .scene.on{opacity:1;visibility:visible}
 /* clock scene */
 #sClock{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#bigTime{font-size:178px;font-weight:700;line-height:1;text-shadow:0 6px 30px rgba(0,0,0,.45)}
-#bigTime small{font-size:60px;font-weight:600;margin-left:14px;color:#E9C46A}
-#bigSec{font-size:44px;opacity:.7;margin-top:2px}
-#dEn{font-size:38px;margin-top:20px;font-weight:600}
-#dHi{font-size:30px;margin-top:6px;color:#E9C46A}
-#dUr{font-size:38px;margin-top:6px;line-height:1.5}
+#bigTime{font-size:262px;font-weight:700;line-height:1;text-shadow:0 6px 30px rgba(0,0,0,.45)}
+#bigTime small{font-size:96px;font-weight:700;margin-left:12px;color:#E9C46A}
+#bigSec{display:none}
+#dEn{font-size:62px;margin-top:0;font-weight:700}
+#dHi{font-size:52px;margin-top:0;color:#E9C46A;font-weight:600}
+#dUr{font-size:58px;margin-top:0;line-height:1.35}
 /* table scene */
-#sTable h2{text-align:center;font-size:34px;margin-bottom:14px}
+#sTable h2{text-align:center;font-size:38px;margin-bottom:0;line-height:1.2}
 #sTable h2 span{margin:0 14px}
-.tr{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.25fr;align-items:center;height:76px;margin-bottom:8px;border-radius:14px;padding:0 26px;background:rgba(255,255,255,.07);font-size:36px}
-.tr.head{height:48px;background:none;font-size:24px;color:#E9C46A;margin-bottom:0}
+.tr{display:grid;grid-template-columns:1.2fr 1.05fr 1.05fr 1fr;align-items:center;height:78px;margin-bottom:4px;border-radius:14px;padding:0 24px;background:rgba(255,255,255,.07);font-size:60px;line-height:1}
+.tr.head{height:34px;background:none;font-size:26px;margin-bottom:2px;color:#E9C46A;margin-bottom:0}
 .tr.head div:nth-child(1){text-align:left}
 .tr .en{font-weight:700;text-align:left}
-.tr .urn{font-size:42px;text-align:right}
+.tr .urn{font-size:76px;line-height:1;text-align:right}
 .tr div{text-align:center}
 .tr.next{background:linear-gradient(90deg,#E9C46A,#f5dc93);color:#0b2a24;box-shadow:0 0 0 3px rgba(233,196,106,.35)}
 .tr.past{opacity:.45}
 /* announcement */
 #sAnn{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#sAnn .lbl{font-size:30px;color:#E9C46A;margin-bottom:22px;letter-spacing:.04em}
+#sAnn .lbl{font-size:42px;color:#E9C46A;margin-bottom:22px;letter-spacing:.04em}
 #annTxt{font-weight:700;line-height:1.3;max-width:1100px;word-break:break-word}
 #annTxt.u{font-family:'Amiri','Noto Nastaliq Urdu',serif;direction:rtl;line-height:1.7}
 #sAnn .box{border:3px solid rgba(233,196,106,.6);border-radius:26px;padding:34px 48px;background:rgba(0,0,0,.2);max-width:1180px}
 /* footer */
-#ftr{position:absolute;left:0;right:0;bottom:0;height:90px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;background:linear-gradient(0deg,#E9C46A,#d9b254);color:#0b2a24}
-#ftr .n{display:flex;flex-direction:column;line-height:1.15}
-#ftr .n b{font-size:34px}
-#ftr .n .u2{font-size:36px}
-#ftr .at{font-size:40px;font-weight:700}
-#ftr .cd{font-size:60px;font-weight:800;letter-spacing:.02em}
-#ftr .sm{font-size:21px;opacity:.75;display:block;text-align:center;font-weight:600}
-#ftr .mid{text-align:center}
+#ftr{position:absolute;left:0;right:0;bottom:0;height:120px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 34px;background:linear-gradient(0deg,#E9C46A,#d9b254);color:#0b2a24}
+#ftr .col{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+#ftr .col.l{align-items:flex-start}#ftr .col.r{align-items:flex-end}
+#ftr .sm{font-size:25px;font-weight:700;opacity:.8;margin-bottom:6px;white-space:nowrap}
+#ftr .v{display:flex;align-items:center;gap:16px;white-space:nowrap}
+#ftr .v b{font-size:58px;font-weight:800}
+#ftr .v .u2{font-size:64px}
+#ftr .at{font-size:70px;font-weight:800}
+#ftr .cd{font-size:82px;font-weight:800;letter-spacing:.01em}
 /* takeover */
-.over{position:absolute;inset:74px 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;z-index:5}
+.over{position:absolute;inset:92px 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;z-index:5}
 .over.on{opacity:1;visibility:visible}
 #oPre{background:radial-gradient(ellipse at 50% 30%,#1b6b59,#0a2a24)}
-#oPre .h{font-size:44px;color:#E9C46A}
-#oPre .nm{font-size:80px;font-weight:800;margin:6px 0}
-#oPre .cdb{font-size:210px;font-weight:800;line-height:1;text-shadow:0 8px 40px rgba(0,0,0,.5)}
-#oPre .ju{font-size:46px;margin-top:6px}
+#oPre .h{font-size:60px;color:#E9C46A}
+#oPre .nm{font-size:120px;font-weight:800;margin:6px 0}
+#oPre .cdb{font-size:270px;font-weight:800;line-height:1;text-shadow:0 8px 40px rgba(0,0,0,.5)}
+#oPre .ju{font-size:76px;margin-top:6px}
 #oNow{background:radial-gradient(ellipse at 50% 30%,#0f4d3e,#041812)}
 #oNow .a{font-size:84px;font-weight:800;color:#E9C46A}
 #oNow .b{font-size:96px;line-height:1.5;margin:6px 0}
-#oNow .c{font-size:44px;opacity:.9}
+#oNow .c{font-size:56px;opacity:.9}
 #oTim{background:radial-gradient(ellipse at 50% 30%,#3a2d0b,#120d02);z-index:6}
-#oTim .h{font-size:44px;color:#E9C46A}
+#oTim .h{font-size:60px;color:#E9C46A}
 #oTim .cdb{font-size:250px;font-weight:800;line-height:1}
 #oTim.end .cdb{color:#ff6b5e;animation:bl .8s steps(2) infinite}
 @keyframes bl{50%{opacity:.2}}
-#dots{position:absolute;left:0;right:0;bottom:98px;display:flex;justify-content:center;gap:10px;z-index:2}
+#dots{position:absolute;left:0;right:0;bottom:126px;display:none;justify-content:center;gap:10px;z-index:2}
 #dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3)}
 #dots i.on{background:#E9C46A}
 #stat{position:absolute;right:10px;bottom:98px;font-size:13px;opacity:.55;z-index:9}
@@ -89,7 +91,7 @@ body.notclock #hdr .mini{opacity:1}
 <body class="notclock">
 <div id="stage">
   <div id="hdr">
-    <div><div class="t1">Jamia Masjid Hudabia &amp; Jamia Hudabia Taleem Al Quran</div><div class="t2 ur gold">جامعہ مسجد حدیبیہ و جامعہ حدیبیہ تعلیم القرآن</div></div>
+    <div class="hc"><div class="t2 ur gold">جامعہ مسجد حدیبیہ &nbsp;·&nbsp; جامعہ حدیبیہ تعلیم القرآن</div><div class="t1">Jamia Masjid Hudabia &nbsp;·&nbsp; Jamia Hudabia Taleem Al Quran</div></div>
     <div class="mini num" id="miniT">--:--</div>
   </div>
 
@@ -115,9 +117,9 @@ body.notclock #hdr .mini{opacity:1}
   <div id="dots"></div>
 
   <div id="ftr">
-    <div class="n"><span class="sm" style="text-align:left">NEXT NAMAZ · <span class="ur">اگلی نماز</span></span><span><b id="fEn">—</b> &nbsp;<span class="ur u2" id="fUr"></span></span></div>
-    <div class="at num" id="fAt"></div>
-    <div class="mid"><span class="sm">REMAINING · <span class="ur">باقی وقت</span></span><span class="cd num" id="fCd">--:--:--</span></div>
+    <div class="col l"><span class="sm">NEXT NAMAZ · <span class="ur">اگلی نماز</span></span><span class="v"><b id="fEn">—</b><span class="ur u2" id="fUr"></span></span></div>
+    <div class="col"><span class="sm">AT · <span class="ur">وقت</span></span><span class="at num" id="fAt"></span></div>
+    <div class="col r"><span class="sm">REMAINING · <span class="ur">باقی وقت</span></span><span class="cd num" id="fCd">--:--:--</span></div>
   </div>
 
   <div class="over" id="oPre">
@@ -228,7 +230,7 @@ function show(name){
     if(name==='table'){drawTable();$('sTable').classList.add('on')}
     else{var a=String(annList[+name.slice(3)]||'');var el=$('annTxt');el.textContent=a;
       var ar=/[؀-ۿ]/.test(a);el.className=ar?'u':'';
-      var L=a.length;el.style.fontSize=(L<30?86:L<70?66:L<130?50:L<220?40:32)+'px';$('sAnn').classList.add('on')}}
+      var L=a.length;el.style.fontSize=(L<30?120:L<70?96:L<130?74:L<220?58:44)+'px';$('sAnn').classList.add('on')}}
   var ord=sceneOrder();$('dots').innerHTML=ord.map(function(o){return '<i'+(o===name?' class="on"':'')+'></i>'}).join('');
 }
 function drawTable(){
@@ -269,7 +271,7 @@ function tick(){
   var h12=t.h%12===0?12:t.h%12,ap=t.h>=12?'PM':'AM';
   $('bigTime').innerHTML=h12+':'+pad(t.mi)+'<small>'+ap+'</small>';
   $('bigSec').textContent=pad(t.s);
-  $('miniT').textContent=h12+':'+pad(t.mi)+':'+pad(t.s)+' '+ap;
+  $('miniT').textContent=h12+':'+pad(t.mi)+' '+ap;
   if(t.s!==lastSec){lastSec=t.s;
     if(t.s===0||!$('dEn').textContent){var d=dates(t);$('dEn').textContent=d.en;$('dHi').textContent=d.hi;$('dUr').textContent=d.ur+(d.hu?'  ·  '+d.hu:'')}}
   /* footer + takeover */
