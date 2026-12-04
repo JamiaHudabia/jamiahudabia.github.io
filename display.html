@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<title>Jamia Masjid Hudabia — Display</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#04120f;overflow:hidden;cursor:default}
+body.idle{cursor:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;color:#F2F6EE;
+  font-family:'Segoe UI',Roboto,Arial,sans-serif;
+  background:radial-gradient(ellipse at 50% 0%,#1d6a58 0%,#0e332c 55%,#071f1a 100%)}
+#stage:before{content:"";position:absolute;inset:0;opacity:.07;pointer-events:none;
+  background-image:repeating-linear-gradient(45deg,#fff 0 1px,transparent 1px 36px),repeating-linear-gradient(-45deg,#fff 0 1px,transparent 1px 36px)}
+.ur{font-family:'Amiri','Noto Nastaliq Urdu','Times New Roman',serif;direction:rtl}
+.num{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.gold{color:#E9C46A}
+/* header */
+#hdr{position:absolute;left:0;right:0;top:0;height:74px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;border-bottom:2px solid rgba(233,196,106,.45);background:rgba(0,0,0,.18)}
+#hdr .t1{font-size:25px;font-weight:700;letter-spacing:.02em}
+#hdr .t2{font-size:34px;line-height:1.2;display:block;text-align:left;unicode-bidi:plaintext}
+#hdr .mini{font-size:34px;font-weight:700;opacity:0;transition:opacity .5s;min-width:210px;text-align:right}
+body.notclock #hdr .mini{opacity:1}
+/* scenes */
+.scene{position:absolute;left:0;right:0;top:74px;height:556px;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s;padding:20px 48px}
+.scene.on{opacity:1;visibility:visible}
+/* clock scene */
+#sClock{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#bigTime{font-size:178px;font-weight:700;line-height:1;text-shadow:0 6px 30px rgba(0,0,0,.45)}
+#bigTime small{font-size:60px;font-weight:600;margin-left:14px;color:#E9C46A}
+#bigSec{font-size:44px;opacity:.7;margin-top:2px}
+#dEn{font-size:38px;margin-top:20px;font-weight:600}
+#dHi{font-size:30px;margin-top:6px;color:#E9C46A}
+#dUr{font-size:38px;margin-top:6px;line-height:1.5}
+/* table scene */
+#sTable h2{text-align:center;font-size:34px;margin-bottom:14px}
+#sTable h2 span{margin:0 14px}
+.tr{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.25fr;align-items:center;height:76px;margin-bottom:8px;border-radius:14px;padding:0 26px;background:rgba(255,255,255,.07);font-size:36px}
+.tr.head{height:48px;background:none;font-size:24px;color:#E9C46A;margin-bottom:0}
+.tr.head div:nth-child(1){text-align:left}
+.tr .en{font-weight:700;text-align:left}
+.tr .urn{font-size:42px;text-align:right}
+.tr div{text-align:center}
+.tr.next{background:linear-gradient(90deg,#E9C46A,#f5dc93);color:#0b2a24;box-shadow:0 0 0 3px rgba(233,196,106,.35)}
+.tr.past{opacity:.45}
+/* announcement */
+#sAnn{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#sAnn .lbl{font-size:30px;color:#E9C46A;margin-bottom:22px;letter-spacing:.04em}
+#annTxt{font-weight:700;line-height:1.3;max-width:1100px;word-break:break-word}
+#annTxt.u{font-family:'Amiri','Noto Nastaliq Urdu',serif;direction:rtl;line-height:1.7}
+#sAnn .box{border:3px solid rgba(233,196,106,.6);border-radius:26px;padding:34px 48px;background:rgba(0,0,0,.2);max-width:1180px}
+/* footer */
+#ftr{position:absolute;left:0;right:0;bottom:0;height:90px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;background:linear-gradient(0deg,#E9C46A,#d9b254);color:#0b2a24}
+#ftr .n{display:flex;flex-direction:column;line-height:1.15}
+#ftr .n b{font-size:34px}
+#ftr .n .u2{font-size:36px}
+#ftr .at{font-size:40px;font-weight:700}
+#ftr .cd{font-size:60px;font-weight:800;letter-spacing:.02em}
+#ftr .sm{font-size:21px;opacity:.75;display:block;text-align:center;font-weight:600}
+#ftr .mid{text-align:center}
+/* takeover */
+.over{position:absolute;inset:74px 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;z-index:5}
+.over.on{opacity:1;visibility:visible}
+#oPre{background:radial-gradient(ellipse at 50% 30%,#1b6b59,#0a2a24)}
+#oPre .h{font-size:44px;color:#E9C46A}
+#oPre .nm{font-size:80px;font-weight:800;margin:6px 0}
+#oPre .cdb{font-size:210px;font-weight:800;line-height:1;text-shadow:0 8px 40px rgba(0,0,0,.5)}
+#oPre .ju{font-size:46px;margin-top:6px}
+#oNow{background:radial-gradient(ellipse at 50% 30%,#0f4d3e,#041812)}
+#oNow .a{font-size:84px;font-weight:800;color:#E9C46A}
+#oNow .b{font-size:96px;line-height:1.5;margin:6px 0}
+#oNow .c{font-size:44px;opacity:.9}
+#oTim{background:radial-gradient(ellipse at 50% 30%,#3a2d0b,#120d02);z-index:6}
+#oTim .h{font-size:44px;color:#E9C46A}
+#oTim .cdb{font-size:250px;font-weight:800;line-height:1}
+#oTim.end .cdb{color:#ff6b5e;animation:bl .8s steps(2) infinite}
+@keyframes bl{50%{opacity:.2}}
+#dots{position:absolute;left:0;right:0;bottom:98px;display:flex;justify-content:center;gap:10px;z-index:2}
+#dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3)}
+#dots i.on{background:#E9C46A}
+#stat{position:absolute;right:10px;bottom:98px;font-size:13px;opacity:.55;z-index:9}
+#hint{position:absolute;left:0;right:0;top:80px;text-align:center;font-size:20px;background:rgba(0,0,0,.6);padding:8px;z-index:20;display:none}
+</style>
+</head>
+<body class="notclock">
+<div id="stage">
+  <div id="hdr">
+    <div><div class="t1">Jamia Masjid Hudabia &amp; Jamia Hudabia Taleem Al Quran</div><div class="t2 ur gold">جامعہ مسجد حدیبیہ و جامعہ حدیبیہ تعلیم القرآن</div></div>
+    <div class="mini num" id="miniT">--:--</div>
+  </div>
+
+  <section class="scene" id="sClock">
+    <div id="bigTime" class="num">--:--<small>AM</small></div>
+    <div id="bigSec" class="num">00</div>
+    <div id="dEn"></div>
+    <div id="dHi"></div>
+    <div id="dUr" class="ur"></div>
+  </section>
+
+  <section class="scene" id="sTable">
+    <h2><span>Prayer Times</span><span class="gold">·</span><span class="ur">نماز کے اوقات</span></h2>
+    <div class="tr head"><div>Prayer</div><div>Entry <span class="ur">وقتِ داخلہ</span></div><div>Namaz <span class="ur">نماز</span></div><div class="ur" style="text-align:right">نماز</div></div>
+    <div id="rows"></div>
+  </section>
+
+  <section class="scene" id="sAnn">
+    <div class="lbl">ANNOUNCEMENT &nbsp;·&nbsp; <span class="ur">اعلان</span></div>
+    <div class="box"><div id="annTxt"></div></div>
+  </section>
+
+  <div id="dots"></div>
+
+  <div id="ftr">
+    <div class="n"><span class="sm" style="text-align:left">NEXT NAMAZ · <span class="ur">اگلی نماز</span></span><span><b id="fEn">—</b> &nbsp;<span class="ur u2" id="fUr"></span></span></div>
+    <div class="at num" id="fAt"></div>
+    <div class="mid"><span class="sm">REMAINING · <span class="ur">باقی وقت</span></span><span class="cd num" id="fCd">--:--:--</span></div>
+  </div>
+
+  <div class="over" id="oPre">
+    <div class="h">NAMAZ IN &nbsp;·&nbsp; <span class="ur">نماز میں باقی</span></div>
+    <div class="nm"><span id="pEn"></span> &nbsp;<span class="ur" id="pUr"></span></div>
+    <div class="cdb num" id="pCd">00:00</div>
+    <div class="ju num" id="pAt"></div>
+  </div>
+  <div class="over" id="oNow">
+    <div class="a ur">نماز کا وقت ہو گیا ہے</div>
+    <div class="b ur">براہِ کرم موبائل بند رکھیں</div>
+    <div class="c">Namaz time — please silence your mobile phones</div>
+  </div>
+  <div class="over" id="oTim">
+    <div class="h" id="tH">TIMER · <span class="ur">ٹائمر</span></div>
+    <div class="cdb num" id="tCd">00:00</div>
+  </div>
+  <div id="hint"></div>
+  <div id="stat"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var URL_='https://upoegzpuuwrgmcyfgtez.supabase.co/rest/v1/rpc/get_site_content',
+    KEY='sb_publishable_mJNXmVJV90NIFJUNVW_Dig_2wPCQcE_';
+var q=new URLSearchParams(location.search);
+var HIJRI_OFFSET=q.has('h')?parseInt(q.get('h'),10)||0:-1;   // Pakistan usually 1 day behind Saudi calendar; use ?h=0 to match Saudi
+var PRE_MIN=q.has('pre')?parseInt(q.get('pre'),10)||10:10;   // full-screen countdown starts this many minutes before namaz
+var NOW_MIN=3;                                              // "namaz time" screen stays this many minutes
+var SCENE_SEC={clock:15,table:15,ann:12};
+var UR={Fajr:'فجر',Dhuhr:'ظہر',Zuhr:'ظہر',Asr:'عصر',Maghrib:'مغرب',Isha:'عشاء',Jummah:'جمعہ',Jumuah:'جمعہ',Jumma:'جمعہ'};
+
+var $=function(i){return document.getElementById(i)};
+function pad(n){return String(n).padStart(2,'0')}
+function pMin(s){var m=/^\s*(\d{1,2}):(\d{2})\s*(AM|PM)?/i.exec(s||'');if(!m)return null;var h=+m[1],mi=+m[2],ap=(m[3]||'').toUpperCase();if(h>23||mi>59)return null;if(ap==='PM'&&h<12)h+=12;if(ap==='AM'&&h===12)h=0;return h*60+mi}
+function fmt(min){min=((min%1440)+1440)%1440;var h=Math.floor(min/60),mi=min%60;return (h%12===0?12:h%12)+':'+pad(mi)+' '+(h>=12?'PM':'AM')}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---- scale 1280x720 stage to any screen */
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/720),st=$('stage');st.style.transform='scale('+s+')';st.style.marginLeft=(-640*s)+'px';st.style.marginTop=(-360*s)+'px'}
+addEventListener('resize',fit);fit();
+
+/* ---- Pakistan time (UTC+5, no DST) */
+function now(){var k=new Date(Date.now()+5*3600e3);return{y:k.getUTCFullYear(),mo:k.getUTCMonth(),d:k.getUTCDate(),dow:k.getUTCDay(),h:k.getUTCHours(),mi:k.getUTCMinutes(),s:k.getUTCSeconds(),ms:k.getUTCMilliseconds(),raw:k}}
+
+/* ---- data */
+var data=null,lastOK=0;
+function load(){
+  try{var c=localStorage.getItem('disp_cache');if(c)data=JSON.parse(c)}catch(e){}
+}
+function fetchData(){
+  fetch(URL_,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:'{}'})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){var d=Array.isArray(j)?j[0]:j;if(d&&d.prayer_times){data=d;lastOK=Date.now();try{localStorage.setItem('disp_cache',JSON.stringify(d))}catch(e){}buildAnn()}})
+  .catch(function(){});
+}
+
+/* ---- schedule for a given Pakistan day */
+function schedule(dow){
+  var list=[];if(!data)return list;
+  var fri=dow===5, order={Fajr:0,Dhuhr:1,Zuhr:1,Jummah:1,Jumuah:1,Jumma:1,Asr:2,Maghrib:3,Isha:4};
+  data.prayer_times.forEach(function(p){
+    var n=String(p.name).trim(), isJ=/^jum/i.test(n);
+    if(isJ&&!fri)return; if(!isJ&&fri&&/^(dhuhr|zuhr)$/i.test(n))return;
+    var entry=isJ?null:pMin(p.time), jam=pMin(isJ?p.time:(p.jamaat||p.time));
+    if(jam==null)return;
+    if(entry!=null&&jam<entry&&n!=='Fajr'&&jam<720)jam+=720;           // typo guard: "1:15 AM" for Dhuhr -> 1:15 PM
+    if(isJ&&jam<720)jam+=720;
+    list.push({n:n,ur:UR[n]||n,entry:entry,jam:jam,o:order[n]==null?9:order[n]});
+  });
+  list.sort(function(a,b){return a.o-b.o});
+  return list;
+}
+function nextInfo(t){
+  var nowMin=t.h*60+t.mi+t.s/60;
+  var sch=schedule(t.dow),i,r;
+  for(i=0;i<sch.length;i++)if(sch[i].jam>nowMin){return{p:sch[i],left:(sch[i].jam-nowMin)*60,idx:i,sch:sch,tomorrow:false}}
+  var nd=(t.dow+1)%7,s2=schedule(nd);if(!s2.length)return null;
+  return{p:s2[0],left:(s2[0].jam+1440-nowMin)*60,idx:0,sch:sch,tomorrow:true};
+}
+function lastJamaatAgo(t){ // seconds since the most recent jamaat today (for "namaz time" screen)
+  var nowSec=t.h*3600+t.mi*60+t.s,best=null;
+  schedule(t.dow).forEach(function(p){var d=nowSec-p.jam*60;if(d>=0&&(best===null||d<best.d))best={d:d,p:p}});
+  return best;
+}
+
+/* ---- dates */
+function dates(t){
+  var base=new Date(Date.UTC(t.y,t.mo,t.d,12));
+  var en=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(base);
+  var ur=new Intl.DateTimeFormat('ur-PK-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(base);
+  var hb=new Date(base.getTime()+HIJRI_OFFSET*86400e3),hi='',hu='';
+  try{hi=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(hb).replace(/ AH$/,'')+' AH';
+      hu=new Intl.DateTimeFormat('ur-PK-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(hb)}catch(e){}
+  return{en:en,ur:ur,hi:hi,hu:hu};
+}
+
+/* ---- scenes */
+var scenes=[],cur=-1,sceneT=0,annList=[],annIdx=0;
+function buildAnn(){annList=(data&&data.announcements||[]).filter(function(a){return a&&String(a).trim()})}
+function sceneOrder(){var o=['clock','table'];annList.forEach(function(_,i){o.push('ann'+i)});return o}
+function show(name){
+  ['sClock','sTable','sAnn'].forEach(function(id){$(id).classList.remove('on')});
+  var b=document.body;
+  if(name==='clock'){$('sClock').classList.add('on');b.classList.remove('notclock')}
+  else{b.classList.add('notclock');
+    if(name==='table'){drawTable();$('sTable').classList.add('on')}
+    else{var a=String(annList[+name.slice(3)]||'');var el=$('annTxt');el.textContent=a;
+      var ar=/[؀-ۿ]/.test(a);el.className=ar?'u':'';
+      var L=a.length;el.style.fontSize=(L<30?86:L<70?66:L<130?50:L<220?40:32)+'px';$('sAnn').classList.add('on')}}
+  var ord=sceneOrder();$('dots').innerHTML=ord.map(function(o){return '<i'+(o===name?' class="on"':'')+'></i>'}).join('');
+}
+function drawTable(){
+  var t=now(),ni=nextInfo(t),sch=schedule(t.dow),h='';
+  sch.forEach(function(p){
+    var i=sch.indexOf(p),cls=(ni&&!ni.tomorrow&&i===ni.idx)?'next':(ni&&(ni.tomorrow||i<ni.idx))?'past':'';
+    h+='<div class="tr '+cls+'"><div class="en">'+esc(p.n==='Jummah'?'Jummah':p.n)+'</div><div class="num">'+(p.entry==null?'—':fmt(p.entry))+'</div><div class="num"><b>'+fmt(p.jam)+'</b></div><div class="urn ur">'+esc(p.ur)+'</div></div>';
+  });
+  $('rows').innerHTML=h||'<div class="tr"><div class="en">Loading…</div></div>';
+}
+function rotate(){
+  var ord=sceneOrder();cur=(cur+1)%ord.length;show(ord[cur]);
+  sceneT=(SCENE_SEC[ord[cur].slice(0,3)==='ann'?'ann':ord[cur]]||12)*1000;
+}
+
+/* ---- timer (keyboard: T cycles 5/10/15/30/45 min, Esc cancels) */
+var tmEnd=0,tmLen=0,tmDone=0,PRESETS=[5,10,15,30,45];
+function beep(){try{var C=window.AudioContext||window.webkitAudioContext,c=new C(),i=0;(function b(){if(i++>5)return;var o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.25);setTimeout(b,450)})()}catch(e){}}
+function hint(s){var h=$('hint');h.textContent=s;h.style.display='block';clearTimeout(hint.t);hint.t=setTimeout(function(){h.style.display='none'},2500)}
+addEventListener('keydown',function(e){
+  var k=e.key.toLowerCase();
+  if(k==='t'){var idx=PRESETS.indexOf(tmLen/60000);idx=(idx+1)%PRESETS.length;if(!tmEnd||Date.now()>tmEnd+30000)idx=0;else if(tmLen&&idx===0)idx=0;
+    tmLen=PRESETS[idx]*60000;tmEnd=Date.now()+tmLen;tmDone=0;hint('Timer: '+PRESETS[idx]+' min  (T = change, Esc = cancel)')}
+  else if(k==='escape'){tmEnd=0;tmLen=0;tmDone=0}
+  else if(k==='f'){fs()}
+});
+function fs(){var d=document.documentElement;if(!document.fullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}else{document.exitFullscreen&&document.exitFullscreen()}
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}}
+$('stage').addEventListener('dblclick',fs);
+var idleT;function wake(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(function(){document.body.classList.add('idle')},3000)}
+addEventListener('mousemove',wake);wake();
+document.addEventListener('visibilitychange',function(){try{if(!document.hidden&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){})}catch(e){}});
+
+/* ---- main tick */
+var lastSec=-1,lastTick=Date.now(),started=Date.now();
+function tick(){
+  var t=now(),n=Date.now(),dt=n-lastTick;lastTick=n;
+  var h12=t.h%12===0?12:t.h%12,ap=t.h>=12?'PM':'AM';
+  $('bigTime').innerHTML=h12+':'+pad(t.mi)+'<small>'+ap+'</small>';
+  $('bigSec').textContent=pad(t.s);
+  $('miniT').textContent=h12+':'+pad(t.mi)+':'+pad(t.s)+' '+ap;
+  if(t.s!==lastSec){lastSec=t.s;
+    if(t.s===0||!$('dEn').textContent){var d=dates(t);$('dEn').textContent=d.en;$('dHi').textContent=d.hi;$('dUr').textContent=d.ur+(d.hu?'  ·  '+d.hu:'')}}
+  /* footer + takeover */
+  var ni=nextInfo(t),preOn=false,nowOn=false;
+  if(ni){
+    var L=Math.max(0,Math.ceil(ni.left)),hh=Math.floor(L/3600),mm=Math.floor(L%3600/60),ss=L%60;
+    $('fEn').textContent=ni.p.n+(ni.tomorrow?' (tomorrow)':'');$('fUr').textContent=ni.p.ur;$('fAt').textContent=fmt(ni.p.jam);
+    $('fCd').textContent=pad(hh)+':'+pad(mm)+':'+pad(ss);
+    if(!ni.tomorrow&&ni.left<=PRE_MIN*60){preOn=true;$('pEn').textContent=ni.p.n;$('pUr').textContent=ni.p.ur;$('pAt').textContent=fmt(ni.p.jam);$('pCd').textContent=pad(Math.floor(L/60))+':'+pad(ss)}
+  }
+  var la=lastJamaatAgo(t);if(la&&la.d<NOW_MIN*60)nowOn=true;
+  /* timer */
+  var tmOn=false;
+  if(tmEnd){var rem=tmEnd-n;
+    if(rem>0){tmOn=true;var r=Math.ceil(rem/1000);$('tCd').textContent=pad(Math.floor(r/60))+':'+pad(r%60);$('oTim').classList.remove('end');$('tH').innerHTML='TIMER · <span class="ur">ٹائمر</span>'}
+    else if(rem>-20000){tmOn=true;$('tCd').textContent='00:00';$('oTim').classList.add('end');$('tH').innerHTML='TIME UP · <span class="ur">وقت ختم</span>';if(!tmDone){tmDone=1;beep()}}
+    else{tmEnd=0;tmLen=0}}
+  $('oTim').classList.toggle('on',tmOn);
+  $('oPre').classList.toggle('on',preOn&&!tmOn&&!nowOn);
+  $('oNow').classList.toggle('on',nowOn&&!tmOn);
+  /* rotation */
+  sceneT-=dt;if(sceneT<=0)rotate();
+  /* status + daily reload */
+  $('stat').textContent=(lastOK?'':'offline cache · ')+(data?'':'no data');
+  if(n-started>3600e3&&t.h===3&&t.mi===5&&t.s<2)location.reload();
+}
+load();buildAnn();fetchData();setInterval(fetchData,60000);
+rotate();tick();setInterval(tick,250);
+setTimeout(function(){window.__ready=1},0);
+})();
+</script>
+</body>
+</html>
