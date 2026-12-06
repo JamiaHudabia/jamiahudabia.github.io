@@ -590,7 +590,7 @@ function fsMonthName(m){ const E=['January','February','March','April','May','Ju
 function fsMonthShift(m,d){ const dt=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7)-1+d,1)); return dt.toISOString().slice(0,7); }
 function fsTime(t){ try{ return new Date(t).toLocaleTimeString('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',hour12:true}); }catch(e){ return ''; } }
 function fsErr(e){ const m=String((e&&e.message)||e); const M={student_is_free:fsX('This student is marked free.','یہ طالب علم مفت ہے۔'),invalid_amount:fsX('Check the amount.','رقم چیک کریں۔'),invalid_input:fsX('Check the details (no < > characters).','تفصیل چیک کریں (< > نہ ہوں)۔'),invalid_time:fsX('Enter a return time that is still ahead.','واپسی کا وقت آگے کا لکھیں۔'),already_in:fsX('Already marked in.','پہلے ہی حاضر ہے۔'),not_present:fsX('Not inside right now.','ابھی اندر نہیں ہے۔'),not_out:fsX('Not marked outside.','باہر درج نہیں ہے۔'),forbidden:fsX('Not allowed.','اجازت نہیں۔'),unauthorized:fsX('Log in again.','دوبارہ لاگ ان کریں۔'),too_many:fsX('Too many staff.','عملہ بہت زیادہ ہے۔')}; for(const k in M) if(m.includes(k)) return M[k]; return fsX('Something went wrong. Try again.','کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔'); }
-function phonesOf(c){var out=[];String(c||'').split(/[,;\/|\n]+/).forEach(function(p){var d=p.replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='92'+d.slice(1);else if(d.length===10&&d[0]==='3')d='92'+d;if(d.length>=10&&out.indexOf(d)<0)out.push(d)});return out.slice(0,3)}
+function phonesOf(c){var out=[];String(c||'').split(/[,;\/|\n\u060C]+/).forEach(function(p){var d=p.replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='92'+d.slice(1);else if(d.length===10&&d[0]==='3')d='92'+d;if(d.length>=10&&out.indexOf(d)<0)out.push(d)});return out.slice(0,3)}
 function fsWa(phone,text){ const d=phonesOf(phone)[0]||''; if(!d) return ''; return 'https://wa.me/'+d+'?text='+encodeURIComponent(text); }
 const FSCARD='border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;margin-bottom:8px;';
 const FSCHIP=(t,c)=>`<span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:${c};color:#fff;margin-inline-end:4px;">${t}</span>`;
@@ -1191,7 +1191,7 @@ function renderMadrissa(){
       <div class="section-heading">${t().secGuardianInfo}</div>
       <div class="grid2">
         <div><label>${t().fatherGuardian}</label><input name="guardian"></div>
-        <div><label>${t().contact}</label><input name="contact"></div>
+        <div><label>${t().contact}</label><input name="contact" inputmode="text" autocomplete="off" placeholder="0300 1234567, 0321 7654321"></div>
       </div>
       <label>${t().residence}</label><textarea name="residence"></textarea>
       <div class="section-heading">${t().secDocsClass}</div>
@@ -1243,7 +1243,7 @@ function renderMadrissa(){
       <p style="font-size:12.5px;color:var(--muted);margin:4px 0 0;">${t().urduHint}</p>
       <div class="photobox"><div>${avatar(students[editingStudent],'big')}</div><div><label>${t().photoL}</label><input type="file" id="photoOne" accept="image/*"><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">${photos[students[editingStudent].id] ? `<button class="btn secondary small" type="button" id="photoDel" style="margin:0;">${t().photoRemove}</button>` : ''}</div><div id="photoMsg" style="font-size:12.5px;margin-top:6px;"></div></div></div>
       <div class="grid2">
-        <div><label>${t().contact}</label><input name="contact" inputmode="tel" value="${esc(students[editingStudent].contact||'')}"></div>
+        <div><label>${t().contact}</label><input name="contact" inputmode="text" autocomplete="off" placeholder="0300 1234567, 0321 7654321" value="${esc(students[editingStudent].contact||'')}"></div>
         <div><label>${t().linkTitle}</label><div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn secondary small" type="button" id="copyLinkBtn" style="margin:0;">${t().copyLinkBtn}</button>
           <button class="btn secondary small" type="button" id="newLinkBtn" style="margin:0;">${t().newLinkBtn}</button></div>
