@@ -352,7 +352,7 @@ html[data-theme=classic] .tab.on{color:#241c05}
   html[data-theme=classic] body.many-tabs main{padding-bottom:110px}
 }
 @media (prefers-reduced-motion:reduce){.stat:hover,.prayer-card:hover{transform:none}.tab.on svg{transform:none}}
-</style></head>
+</style><style>.avatar-circle.hud-photo{width:64px;height:64px;padding:0;overflow:hidden;border:2px solid rgba(255,255,255,.55);box-shadow:0 6px 14px rgba(0,0,0,.35)}.avatar-circle.hud-photo img{width:100%;height:100%;object-fit:cover;display:block}</style><style>/*hud-anim*/@keyframes hudDrop{from{opacity:0;transform:translate3d(0,-38px,0) rotateX(65deg) scale(.9)}60%{opacity:1;transform:translate3d(0,5px,0) rotateX(-8deg)}to{opacity:1;transform:none}}@keyframes hudRise{from{opacity:0;transform:translate3d(0,46px,0) scale(.96)}to{opacity:1;transform:none}}@keyframes hudIcon{from{opacity:0;transform:translate3d(0,-44px,0) scale(.5) rotate(-18deg)}65%{opacity:1;transform:translate3d(0,6px,0) scale(1.12) rotate(4deg)}to{opacity:1;transform:none}}.hw{display:inline-block;animation:hudDrop .65s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i,0)*55ms)}.hud-top{animation:hudDrop .6s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--d,0)*45ms)}.hud-rise{animation:hudRise .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--d,0)*70ms)}.hud-icon{animation:hudIcon .75s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:calc(var(--d,0)*70ms + 150ms)}@media (prefers-reduced-motion:reduce){.hw,.hud-top,.hud-rise,.hud-icon{animation:none !important}}@media print{.hw,.hud-top,.hud-rise,.hud-icon{animation:none !important}}</style></head>
 <body>
 <div class="topnav">
   <div class="topnav-inner">
@@ -1393,7 +1393,7 @@ function studentCardHTML(match, mode){
   return `
   <div class="card">
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
-      <div class="avatar-circle">${esc(initials)}</div>
+      ${match.photo ? `<div class="avatar-circle hud-photo"><img src="${esc(match.photo)}" alt="${esc(nmOf(match))}"></div>` : `<div class="avatar-circle">${esc(initials)}</div>`}
       <div><h3 style="margin:0;">${esc(nmOf(match))} <span class="roll">#${esc(match.roll)}</span></h3>
       <p style="color:var(--muted);font-size:13.5px;margin:2px 0 0;">${esc(clsLbl(match.cls))}${gdOf(match) ? ' · ' + t().fatherGuardian + ': ' + esc(gdOf(match)) : ''}</p></div>
     </div>
@@ -1414,6 +1414,7 @@ async function loadPrivateReport(token){
     const {data, error} = await sb.rpc('get_student_by_token', {p_token:token});
     if(error) throw error;
     privateReport = (data && data.length) ? data[0] : 'notfound';
+    if(privateReport !== 'notfound'){ try{ const ph = await sb.rpc('get_photo_by_token', {p_token:token}); if(ph && !ph.error && ph.data) privateReport.photo = ph.data; }catch(_){} }
   }catch(e){ privateReport = 'notfound'; showDebugError(e.message || String(e)); }
   render();
 }
@@ -1965,7 +1966,7 @@ function renderMonthlyAttendance(){
     });
     const totalD = present+absent;
     const pct = totalD ? Math.round(present/totalD*100) : 0;
-    return `<tr><td class="roll">#${esc(s.roll)}</td><td>${esc(nmOf(s))}${gdOf(s)?`<span class="guard">${t().fatherGuardian}: ${esc(gdOf(s))}</span>`:''}</td><td>${present}</td><td>${absent}</td><td>${leave}</td><td>${pct}%</td></tr>`;
+    return `<tr><td class="roll">#${esc(s.roll)}</td><td>${avatar(s)}${esc(nmOf(s))}${gdOf(s)?`<span class="guard">${t().fatherGuardian}: ${esc(gdOf(s))}</span>`:''}</td><td>${present}</td><td>${absent}</td><td>${leave}</td><td>${pct}%</td></tr>`;
   }).join('');
   return `
     <label>${t().selectMonth}</label>
@@ -2769,6 +2770,7 @@ function bindEvents(){
       const {data, error} = await sb.rpc('get_public_student_v3', {p_query:q});
       if(error) throw error;
       if(!data || !data.length){ box.innerHTML = `<div class="card"><div class="empty">${t().noResult}</div></div>`; return; }
+      try{ const ph = await sb.rpc('get_public_photo', {p_query:q}); if(ph && !ph.error && ph.data) data.forEach(m=>{ m.photo = ph.data; }); }catch(_){}
       box.innerHTML = data.map(match=> studentCardHTML(match, 'summary')).join('');
     }catch(e){
       if(String((e && e.message) || e).includes('locked')){ box.innerHTML = `<div class="card"><div class="empty">${t().lockedMsg}</div></div>`; }
@@ -3020,5 +3022,51 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     if (b && !b.disabled) { e.preventDefault(); b.click(); }
   });
 })();
-</script></body>
+</script><script>/*hud-anim*/(function(){
+  if (window.__hudFall) return; window.__hudFall = true;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var lastKey = null, first = true, timer = 0;
+  function q(s, r){ return [].slice.call((r || document).querySelectorAll(s)); }
+  function again(e, cls){ e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); }
+  function splitWords(el){
+    if (el.__hw || !el.childNodes.length) return;
+    for (var i = 0; i < el.childNodes.length; i++) if (el.childNodes[i].nodeType !== 3) return;
+    var parts = el.textContent.split(/(\s+)/);
+    if (parts.filter(function(x){ return x.trim(); }).length > 16 || !el.textContent.trim()) return;
+    el.__hw = 1; el.textContent = ''; var n = 0;
+    parts.forEach(function(p){
+      if (!p.trim()) { el.appendChild(document.createTextNode(p)); return; }
+      var s = document.createElement('span'); s.className = 'hw'; s.style.setProperty('--i', n++); s.textContent = p; el.appendChild(s);
+    });
+  }
+  function root(){ return document.getElementById('pageRoot') || document.querySelector('main') || document.body; }
+  function run(){
+    var r = root();
+    q('.page-title,.page-sub,h2,h3,.search-hero p', r).forEach(splitWords);
+    q('.hw', r).forEach(function(s){ s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; });
+    q('[data-hr]', r).forEach(function(e){ e.removeAttribute('data-hr'); });
+    var d = 0;
+    q('.card,.stat,.prayer-card,.announce-card,.hero,.search-hero,.rcard,.class-chip,.lock,.att-toolbar,.tablewrap', r).forEach(function(e){
+      if (e.parentElement && e.parentElement.closest('[data-hr]')) return;
+      e.setAttribute('data-hr', 1); e.style.setProperty('--d', Math.min(d++, 8)); again(e, 'hud-rise');
+    });
+    d = 0;
+    q('.stat .icon,.lock-icon,.stat .num', r).forEach(function(e){ e.style.setProperty('--d', Math.min(d++, 8)); again(e, 'hud-icon'); });
+    if (first) {
+      first = false; d = 0;
+      q('.brand-text .b1,.brand-text .b2').forEach(splitWords);
+      q('.brand .hw').forEach(function(s){ s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; });
+      q('nav.mainnav button,.nav-right > *,.topnav-inner > button').forEach(function(e){ e.style.setProperty('--d', Math.min(d++, 12)); again(e, 'hud-top'); });
+      d = 0;
+      q('.tabbar .tab').forEach(function(e){ e.style.setProperty('--d', Math.min(d++, 12)); again(e, 'hud-rise'); });
+    }
+  }
+  function key(){
+    var h = document.querySelector('#pageRoot .page-title,#pageRoot h2,main .page-title,main h2');
+    return document.title + '|' + location.hash + '|' + (h ? h.textContent.trim().slice(0, 40) : '');
+  }
+  function maybe(){ clearTimeout(timer); timer = setTimeout(function(){ var k = key(); if (k !== lastKey) { lastKey = k; run(); } }, 70); }
+  new MutationObserver(maybe).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('hashchange', maybe); window.addEventListener('load', maybe); maybe();
+})();</script></body>
 </html>
