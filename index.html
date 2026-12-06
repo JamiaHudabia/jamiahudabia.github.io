@@ -306,7 +306,53 @@ html[data-theme=classic] .bg,html[data-theme=classic] .cg,html[data-theme=classi
 </style>
 <script>(function(){var t='midnight';try{t=localStorage.getItem('hud_theme')||'midnight'}catch(e){}if(['midnight','emerald','light','classic'].indexOf(t)<0)t='midnight';document.documentElement.setAttribute('data-theme',t);var s=document.getElementById('glass-css');if(s)s.media=t==='classic'?'not all':'all'})();</script>
 <link rel="manifest" id="appManifest" href="madrassa-manifest.webmanifest"><script>try{if(/[?&]app=staff/.test(location.search)){document.getElementById("appManifest").setAttribute("href","madrassa-staff-manifest.webmanifest");}}catch(e){}</script><meta name="theme-color" content="#0E332C"><link rel="apple-touch-icon" href="madrassa-icon-192.png?v=2"><link rel="icon" href="madrassa-icon-192.png?v=2"><meta name="mobile-web-app-capable" content="yes">
-<style>/*hud-glass*/.tabbar{-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}html:not([data-theme=light]):not([data-theme=classic]) .tabbar{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 38px rgba(0,0,0,.4)}.tabbar .ind{background:linear-gradient(160deg,rgba(244,216,132,.96),rgba(214,170,72,.86));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 16px rgba(232,200,114,.35)}html:not([data-theme=classic]) .card,html:not([data-theme=classic]) .stat,html:not([data-theme=classic]) .prayer-card,html:not([data-theme=classic]) .announce-card{-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 24px rgba(0,0,0,.22)}</style><style>/*hud-tabs*/@media (max-width:860px){.tabbar{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.tabbar::-webkit-scrollbar{display:none}.tabbar .tab{flex:1 0 auto;min-width:64px;padding:8px 10px;white-space:nowrap}.tabbar .tab span{white-space:nowrap}.tabbar .ind{width:0;transition:left .4s cubic-bezier(.3,1.2,.5,1),width .4s cubic-bezier(.3,1.2,.5,1),opacity .3s}.stat-row{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}.stat{min-width:0!important;padding:14px 14px!important}.stat .icon{width:34px!important;height:34px!important;margin-bottom:6px!important}.stat .num{font-size:26px!important}.stat .lbl{font-size:12px!important}}</style><style>/*hud-nav*/nav.mainnav{flex-wrap:nowrap;min-width:0;flex:1 1 auto;overflow-x:auto;scrollbar-width:none}nav.mainnav::-webkit-scrollbar{display:none}nav.mainnav button{white-space:nowrap;flex:0 0 auto;padding:9px 11px;font-size:13.5px}.topnav-inner{flex-wrap:nowrap;gap:10px}</style><style>/*hud-many*/@media (min-width:861px){body.many-tabs nav.mainnav{display:none!important}body.many-tabs .tabbar{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;left:50%;right:auto;transform:translateX(-50%);width:min(980px,calc(100% - 24px))}body.many-tabs .tabbar::-webkit-scrollbar{display:none}body.many-tabs .tabbar .tab{flex:1 0 auto;min-width:84px;padding:8px 14px;white-space:nowrap;font-size:12px}body.many-tabs main{padding-bottom:110px}body.many-tabs .brand-text .b1{white-space:nowrap}}</style><style>/*hud-many2*/body.many-tabs #pwaBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)!important}</style><style>/*hud-many3*/@media (min-width:861px){html[data-theme=classic] body.many-tabs .tabbar{display:flex!important}}</style><style>/*hud-many4*/@media (min-width:861px){html[data-theme=classic] body.many-tabs .tabbar{display:none!important}html[data-theme=classic] body.many-tabs nav.mainnav{display:flex!important;flex:1 1 100%;order:3;width:100%;flex-wrap:wrap;overflow:visible;gap:2px 4px;padding:0 0 8px}html[data-theme=classic] body.many-tabs .topnav-inner{height:auto;flex-wrap:wrap;padding-top:8px;padding-bottom:0;row-gap:2px}html[data-theme=classic] body.many-tabs main{padding-bottom:70px}}</style></head>
+<style>/*hud-glass*/.tabbar{-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}html:not([data-theme=light]):not([data-theme=classic]) .tabbar{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 38px rgba(0,0,0,.4)}.tabbar .ind{background:linear-gradient(160deg,rgba(244,216,132,.96),rgba(214,170,72,.86));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 16px rgba(232,200,114,.35)}html:not([data-theme=classic]) .card,html:not([data-theme=classic]) .stat,html:not([data-theme=classic]) .prayer-card,html:not([data-theme=classic]) .announce-card{-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 24px rgba(0,0,0,.22)}</style><style>/*hud-tabs*/@media (max-width:860px){.tabbar{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.tabbar::-webkit-scrollbar{display:none}.tabbar .tab{flex:1 0 auto;min-width:64px;padding:8px 10px;white-space:nowrap}.tabbar .tab span{white-space:nowrap}.tabbar .ind{width:0;transition:left .4s cubic-bezier(.3,1.2,.5,1),width .4s cubic-bezier(.3,1.2,.5,1),opacity .3s}.stat-row{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}.stat{min-width:0!important;padding:14px 14px!important}.stat .icon{width:34px!important;height:34px!important;margin-bottom:6px!important}.stat .num{font-size:26px!important}.stat .lbl{font-size:12px!important}}</style><style>/*hud-nav*/nav.mainnav{flex-wrap:nowrap;min-width:0;flex:1 1 auto;overflow-x:auto;scrollbar-width:none}nav.mainnav::-webkit-scrollbar{display:none}nav.mainnav button{white-space:nowrap;flex:0 0 auto;padding:9px 11px;font-size:13.5px}.topnav-inner{flex-wrap:nowrap;gap:10px}</style><style>/*hud-many*/@media (min-width:861px){body.many-tabs nav.mainnav{display:none!important}body.many-tabs .tabbar{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;left:50%;right:auto;transform:translateX(-50%);width:min(980px,calc(100% - 24px))}body.many-tabs .tabbar::-webkit-scrollbar{display:none}body.many-tabs .tabbar .tab{flex:1 0 auto;min-width:84px;padding:8px 14px;white-space:nowrap;font-size:12px}body.many-tabs main{padding-bottom:110px}body.many-tabs .brand-text .b1{white-space:nowrap}}</style><style>/*hud-many2*/body.many-tabs #pwaBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)!important}</style><style>/*hud-many3*/@media (min-width:861px){html[data-theme=classic] body.many-tabs .tabbar{display:flex!important}}</style><style>/*hud-many4*/@media (min-width:861px){html[data-theme=classic] body.many-tabs .tabbar{display:none!important}html[data-theme=classic] body.many-tabs nav.mainnav{display:flex!important;flex:1 1 100%;order:3;width:100%;flex-wrap:wrap;overflow:visible;gap:2px 4px;padding:0 0 8px}html[data-theme=classic] body.many-tabs .topnav-inner{height:auto;flex-wrap:wrap;padding-top:8px;padding-bottom:0;row-gap:2px}html[data-theme=classic] body.many-tabs main{padding-bottom:70px}}</style><style>/*hud-3d*//* ===== 3D look (text + icons + buttons) for ALL themes, and the floating tab bar styled for the classic theme ===== */
+/* --- 3D text: stacked highlight/shadow layers that read as embossed on both light and dark backgrounds --- */
+.page-title,h1,h2,.card h3,.hero h1,.search-hero h2,.brand-text .b1,.lock h2,.rp-mosque{
+  text-shadow:0 1px 0 rgba(255,255,255,.45),0 2px 0 rgba(0,0,0,.16),0 3px 0 rgba(0,0,0,.10),0 6px 10px rgba(0,0,0,.28);
+  letter-spacing:.2px}
+.stat .num,.rcard .num,.prayer-card h3,.prayer-card .nm{
+  text-shadow:0 1px 0 rgba(255,255,255,.35),0 2px 0 rgba(0,0,0,.35),0 3px 0 rgba(0,0,0,.2),0 7px 12px rgba(0,0,0,.45)}
+.brand-text .b1,.stat .lbl,.page-sub{text-shadow:0 1px 0 rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.18)}
+/* --- 3D icons: layered drop-shadows give depth to every inline svg icon --- */
+.stat .icon,.lock-icon,.tab svg,.btn svg,.nav-right svg,.thbtn svg,.icon svg{
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.4)) drop-shadow(0 2px 1px rgba(0,0,0,.5)) drop-shadow(0 5px 6px rgba(0,0,0,.35))}
+.stat .icon,.lock .lock-icon,.thbtn{
+  background:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.04)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 5px rgba(0,0,0,.25),0 8px 14px rgba(0,0,0,.38) !important}
+.tab svg{stroke-width:2.1 !important;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.tab.on svg{transform:translateY(-2px) scale(1.12)}
+.tab:hover svg{transform:translateY(-2px) scale(1.08)}
+/* --- 3D buttons: bevel + press --- */
+.btn,.tabs button,.lang-toggle button.on{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.22),0 6px 12px rgba(0,0,0,.28) !important;
+  transition:transform .12s,box-shadow .12s,filter .2s}
+.btn:active,.tabs button:active{transform:translateY(2px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.3) !important}
+/* --- 3D cards: lift + tilt on hover (desktop) --- */
+.stat,.prayer-card,.announce-card,.card{transition:transform .3s,box-shadow .3s}
+@media (hover:hover){.stat:hover,.prayer-card:hover{transform:perspective(800px) translateY(-4px) rotateX(3deg);box-shadow:0 18px 30px rgba(0,0,0,.35) !important}}
+.stat,.prayer-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 22px rgba(0,0,0,.28)}
+/* --- classic theme: its glass stylesheet is switched off, so give the floating tab bar its own styling --- */
+html[data-theme=classic] .tabbar{position:fixed;z-index:40;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);padding:6px;border-radius:24px;
+  background:linear-gradient(180deg,rgba(22,66,57,.96),rgba(8,26,23,.96));border:1px solid rgba(255,255,255,.2);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 34px rgba(0,0,0,.4)}
+html[data-theme=classic] .tabbar .ind{position:absolute;top:6px;bottom:6px;left:6px;border-radius:18px;
+  background:linear-gradient(160deg,#f6dc8c,#d6aa48);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 16px rgba(232,200,114,.35);
+  transition:left .4s cubic-bezier(.3,1.2,.5,1),width .4s cubic-bezier(.3,1.2,.5,1),opacity .3s}
+html[data-theme=classic] .tab{z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;
+  color:#9fc0b6;font-family:inherit;font-weight:600;font-size:10.5px;line-height:1.25;text-align:center;padding:8px 1px;min-height:52px;cursor:pointer;transition:color .3s}
+html[data-theme=classic] .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme=classic] .tab.on{color:#241c05}
+@media (min-width:861px){
+  html[data-theme=classic] body.many-tabs .tabbar{display:flex !important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;left:50%;right:auto;transform:translateX(-50%);width:min(980px,calc(100% - 24px))}
+  html[data-theme=classic] body.many-tabs nav.mainnav{display:none !important}
+  html[data-theme=classic] body.many-tabs .topnav-inner{height:66px;flex-wrap:nowrap;padding-top:0;row-gap:0}
+  html[data-theme=classic] body.many-tabs main{padding-bottom:110px}
+}
+@media (prefers-reduced-motion:reduce){.stat:hover,.prayer-card:hover{transform:none}.tab.on svg{transform:none}}
+</style></head>
 <body>
 <div class="topnav">
   <div class="topnav-inner">
@@ -2951,5 +2997,28 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   if(!standalone()) setTimeout(function(){if(!dp)show()},2500);
 })();
 </script>
-</body>
+<script>/*hud-enter*//* Enter key logs in: press Enter in the username/password box (they are not inside a <form>). Also any password box
+   whose surrounding block has exactly one primary button. Boxes already inside a <form> keep their own behaviour. */
+(function(){
+  if (window.__hudEnter) return; window.__hudEnter = true;
+  var MAP = {adminUser:'adminLoginBtn', adminPass:'adminLoginBtn', finUser:'finLoginBtn', finPass:'finLoginBtn'};
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' || e.repeat || e.isComposing) return;
+    var t = e.target; if (!t || t.tagName !== 'INPUT' || t.closest('form')) return;
+    var b = MAP[t.id] ? document.getElementById(MAP[t.id]) : null;
+    if (b && /User$/.test(t.id)) {                       // Enter in username: go to the password box first
+      var pw = document.getElementById(t.id.replace(/User$/, 'Pass'));
+      if (pw && !pw.value) { e.preventDefault(); pw.focus(); return; }
+    }
+    if (!b && t.type === 'password') {
+      var box = t.parentElement;
+      for (var i = 0; i < 5 && box && !b; i++, box = box.parentElement) {
+        var bs = [].slice.call(box.querySelectorAll('button.btn:not(.secondary)')).filter(function(x){ return !x.disabled; });
+        if (bs.length === 1) b = bs[0];
+      }
+    }
+    if (b && !b.disabled) { e.preventDefault(); b.click(); }
+  });
+})();
+</script></body>
 </html>
