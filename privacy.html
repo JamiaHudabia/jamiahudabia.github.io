@@ -37,7 +37,9 @@
   <li><strong>Donors and receipts (finance site):</strong> donor name, phone, amounts, months and receipt numbers.</li>
   <li><strong>Accounts:</strong> usernames and password hashes for staff accounts. Passwords are stored hashed, never as plain text.</li>
   <li><strong>Notifications:</strong> if you turn on notifications, your device's push address is stored so we can send prayer-time, attendance and notice alerts.</li>
+  <li><strong>Android app announcements:</strong> the app uses Google Firebase Cloud Messaging to deliver madrassa announcements. Firebase creates an app installation ID (a device identifier) for this. No name, phone number or student data is sent to Firebase. You can turn these notifications off in your phone's settings.</li>
   <li><strong>Leave requests</strong> sent by parents (student code, dates, reason).</li>
+  <li><strong>Admission applications:</strong> child's name, date of birth, class, B-Form number, father's name and CNIC number, address, phone number and previous schooling, as entered by the person applying.</li>
 </ul>
 
 <h2>3. Why we use it</h2>
@@ -53,7 +55,7 @@
   <li>Parents see only their own child, using a code made from the roll number and the last digits of the registered phone number, or a private link sent to them. Full lesson reports are available only through that private link.</li>
   <li>Finance staff see finance data only if given that permission.</li>
 </ul>
-<p>We do not share personal data with other organisations, except our hosting provider, which stores it for us (see Section 6), or when the law requires it.</p>
+<p>We do not share personal data with other organisations, except our service providers (Supabase for hosting, see Section 6, and Google Firebase for delivering app announcements), or when the law requires it.</p>
 
 <h2>6. Where data is stored and security</h2>
 <p>Data is stored in a managed database (Supabase) with access limited by roles. Connections use HTTPS. Database tables are not directly accessible from the internet; the app can only perform actions that the server checks for permission. Accounts lock after repeated wrong passwords, and staff can turn on two-step verification. No system is perfectly secure, but we work to keep the data protected.</p>
@@ -88,6 +90,8 @@
   <li><strong>ڈونرز اور رسیدیں:</strong> نام، فون، رقم، مہینہ اور رسید نمبر۔</li>
   <li><strong>اکاؤنٹس:</strong> سٹاف کے یوزر نیم اور پاس ورڈ (پاس ورڈ سادہ شکل میں نہیں، محفوظ شکل میں رکھے جاتے ہیں)۔</li>
   <li><strong>نوٹیفکیشن:</strong> اگر آپ آن کریں تو آپ کے فون کا پتہ محفوظ ہوتا ہے تاکہ نماز، حاضری اور اطلاعات بھیجی جا سکیں۔</li>
+  <li><strong>اینڈرائیڈ ایپ کے اعلانات:</strong> اعلانات پہنچانے کے لیے ایپ Google Firebase استعمال کرتی ہے، جو ایپ انسٹالیشن کی ایک شناخت (ڈیوائس آئی ڈی) بناتا ہے۔ نام، فون نمبر یا طلبہ کا ڈیٹا Firebase کو نہیں بھیجا جاتا۔ فون کی سیٹنگ سے یہ نوٹیفکیشن بند کیے جا سکتے ہیں۔</li>
+  <li><strong>داخلہ درخواست:</strong> بچے کا نام، تاریخِ پیدائش، کلاس، ب فارم نمبر، والد کا نام اور شناختی کارڈ نمبر، پتہ، فون نمبر اور سابقہ تعلیم، جو درخواست دینے والا خود لکھتا ہے۔</li>
 </ul>
 
 <h2>استعمال کا مقصد</h2>
@@ -97,7 +101,7 @@
 <p>کیمرہ صرف شناختی کارڈ کا QR سکین کرنے اور اختیاری چہرہ سکین کے لیے استعمال ہوتا ہے۔ تصویر ڈیوائس ہی پر پروسیس ہوتی ہے، سرور کو صرف چہرے کے اعداد جاتے ہیں، وہ بھی صرف اجازت والوں کے۔ کیمرے کے بغیر بھی ایپ چلتی ہے۔</p>
 
 <h2>ڈیٹا کون دیکھ سکتا ہے</h2>
-<p>ایڈمن مدرسہ چلانے کے لیے ضروری ڈیٹا دیکھتا ہے۔ استاد صرف اپنی اجازت والے طلبہ اور صفحات دیکھتا ہے۔ والدین صرف اپنے بچے کی معلومات دیکھتے ہیں (رول نمبر اور فون کے آخری ہندسوں کے کوڈ سے، یا انہیں بھیجے گئے نجی لنک سے)۔ فنانس کا ڈیٹا صرف اسے ملتا ہے جسے اجازت ہو۔ ہم ذاتی ڈیٹا کسی اور ادارے کو نہیں دیتے، سوائے ہوسٹنگ سروس کے جو ہمارے لیے اسے محفوظ رکھتی ہے، یا جب قانون تقاضا کرے۔</p>
+<p>ایڈمن مدرسہ چلانے کے لیے ضروری ڈیٹا دیکھتا ہے۔ استاد صرف اپنی اجازت والے طلبہ اور صفحات دیکھتا ہے۔ والدین صرف اپنے بچے کی معلومات دیکھتے ہیں (رول نمبر اور فون کے آخری ہندسوں کے کوڈ سے، یا انہیں بھیجے گئے نجی لنک سے)۔ فنانس کا ڈیٹا صرف اسے ملتا ہے جسے اجازت ہو۔ ہم ذاتی ڈیٹا کسی اور ادارے کو نہیں دیتے، سوائے ہماری سروس فراہم کرنے والی کمپنیوں کے (ہوسٹنگ کے لیے Supabase، اور اعلانات پہنچانے کے لیے Google Firebase)، یا جب قانون تقاضا کرے۔</p>
 
 <h2>حفاظت</h2>
 <p>ڈیٹا ایک منظم ڈیٹا بیس (Supabase) میں رکھا جاتا ہے اور رسائی کردار کے مطابق محدود ہے۔ تمام رابطہ HTTPS پر ہوتا ہے۔ غلط پاس ورڈ کی بار بار کوشش پر اکاؤنٹ بند ہو جاتا ہے، اور سٹاف دو مرحلہ تصدیق آن کر سکتا ہے۔</p>
