@@ -1685,7 +1685,7 @@ function changeMyLogin(){
 function adminsCardHTML(){
   const L=XL(), list=accounts.filter(a=>a.role==='admin');
   return `<div class="card"><h3>${L.admins}</h3><p class="note" style="font-size:12.5px;color:var(--muted);margin-top:0;">${L.adminsNote}</p>
-  <div class="tablewrap"><table>${list.map(a=>`<tr><td><b>${esc(a.username)}</b> ${a.username===adminUser?`<span class="note">${L.you}</span>`:''}<div>${a.active?`<span class="rchip ok">${L.activeS}</span>`:`<span class="rchip bad">${L.stopped}</span>`}</div></td><td>${esc(a.display_name||'')}</td><td style="white-space:nowrap;"><button class="xbtn admEdit" data-u="${esc(a.username)}">${L.edit}</button><button class="xbtn admPw" data-u="${esc(a.username)}">${L.resetPw}</button>${a.username!==adminUser?`<button class="xbtn admDel" data-u="${esc(a.username)}">${L.del}</button>`:''}</td></tr>`).join('')}</table></div>
+  <div class="tablewrap"><table>${list.map(a=>`<tr><td><b>${esc(a.username)}</b> <span class="rchip" style="background:#f3e6b8;color:#6b4e00;font-weight:800;">${lang==='ur'?'ایڈمن':'ADMIN'}</span> ${a.username===adminUser?`<span class="note">${L.you}</span>`:''}<div>${a.active?`<span class="rchip ok">${L.activeS}</span>`:`<span class="rchip bad">${L.stopped}</span>`}</div></td><td>${esc(a.display_name||'')}</td><td style="white-space:nowrap;"><button class="xbtn admEdit" data-u="${esc(a.username)}">${L.edit}</button><button class="xbtn admPw" data-u="${esc(a.username)}">${L.resetPw}</button>${a.username!==adminUser?`<button class="xbtn admDel" data-u="${esc(a.username)}">${L.del}</button>`:''}</td></tr>`).join('')}</table></div>
   <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn small" id="admAdd" style="margin:0;">${L.addAdmin}</button><button class="btn secondary small" id="admMine" style="margin:0;">${L.myLogin}</button></div></div>`;
 }
 async function reloadTeam(){ await loadAccounts(); await loadActivity(true); render(); }
@@ -3068,5 +3068,23 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   function maybe(){ clearTimeout(timer); timer = setTimeout(function(){ var k = key(); if (k !== lastKey) { lastKey = k; run(); } }, 70); }
   new MutationObserver(maybe).observe(document.body, { childList: true, subtree: true });
   window.addEventListener('hashchange', maybe); window.addEventListener('load', maybe); maybe();
-})();</script></body>
+})();</script><script>
+/* "Show password" tick under every password box. The server accepts ANY characters (capital letters, symbols, digits), only 8 to 72 long. */
+(function(){
+  function eye(){
+    document.querySelectorAll('input[type=password]:not([data-eye])').forEach(function(i){
+      i.setAttribute('data-eye','1');
+      var l=document.createElement('label'); l.style.cssText='display:flex;gap:6px;align-items:center;font-size:12.5px;margin:4px 0 8px;font-weight:400;cursor:pointer;text-transform:none';
+      var c=document.createElement('input'); c.type='checkbox'; c.style.cssText='width:auto;margin:0';
+      c.onchange=function(){ i.type=c.checked?'text':'password'; i.focus(); };
+      var u=false; try{ u=(typeof lang!=='undefined'&&lang==='ur'); }catch(e){}
+      l.appendChild(c); l.appendChild(document.createTextNode(u?'\u067e\u0627\u0633 \u0648\u0631\u0688 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba':'Show password'));
+      i.insertAdjacentElement('afterend', l);
+    });
+  }
+  new MutationObserver(eye).observe(document.body,{childList:true,subtree:true});
+  eye();
+})();
+</script>
+</body>
 </html>
