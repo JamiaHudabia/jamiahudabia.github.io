@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ur-Latn" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jamia Hudabia - Apps</title>
+<style>
+  :root{--bg:#f4f1e8;--card:#ffffff;--ink:#1d2a25;--muted:#5b6b64;--line:#e1dccb;--green:#1f6b45;--gold:#b8892b;--warn:#8a5a00;--warnbg:#fff4d6}
+  @media (prefers-color-scheme: dark){:root{--bg:#121a17;--card:#1b2622;--ink:#eaf1ed;--muted:#9fb3aa;--line:#2b3a34;--green:#4fbf86;--gold:#e0b657;--warn:#f1c76b;--warnbg:#2c2410}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+  h1{font-size:24px;margin:8px 0 4px}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+  .card h2{font-size:19px;margin:0 0 2px}
+  .for{color:var(--muted);font-size:14px;margin:0 0 12px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:0 16px}
+  .btn:active{opacity:.85}
+  .meta{color:var(--muted);font-size:13px;margin-top:8px}
+  ol{padding-left:22px;margin:8px 0 0}
+  li{margin:6px 0}
+  .warn{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:12px 14px;font-size:14.5px;margin:0 0 14px}
+  h3{font-size:17px;margin:0}
+  small{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Jamia Hudabia - Apps</h1>
+  <p class="sub">Apne phone ke browser mein ye page kholein. Jis app ki zaroorat ho, us ka button dabayein.</p>
+
+  <section class="card">
+    <h2>Hudabia Finance</h2>
+    <p class="for">Chanda, raseed aur hisab. Finance admin aur collectors ke liye. Login chahiye.</p>
+    <a class="btn" id="dl-finance" href="apk/Hudabia-Finance-2.1.8.apk" download>Finance app download karein</a>
+    <div class="meta" id="v-finance">Version 2.1.8 &middot; takreeban 4 MB</div>
+  </section>
+
+  <section class="card">
+    <h2>Hudabia Staff</h2>
+    <p class="for">Hazri, bachay, fees, hifz aur daily reports. Admin aur ustaadon ke liye. Login chahiye.</p>
+    <a class="btn" id="dl-staff" href="apk/Hudabia-Staff-2.1.7.apk" download>Staff app download karein</a>
+    <div class="meta" id="v-staff">Version 2.1.7 &middot; takreeban 28 MB</div>
+  </section>
+
+  <section class="card">
+    <h2>Jamia Hudabia (walidain ki app)</h2>
+    <p class="for">Bachay ki hazri, chhutti, namaz ke auqaat, Quran aur ailanat. Login ki zaroorat nahi.</p>
+    <a class="btn" id="dl-parent" href="apk/Hudabia-Parent-2.1.8.apk" download>Walidain ki app download karein</a>
+    <div class="meta" id="v-parent">Version 2.1.8 &middot; takreeban 3 MB</div>
+  </section>
+
+  <section class="card">
+    <h3>Install kaise karein</h3>
+    <ol>
+      <li>Upar app ka button dabayein. File download hogi.</li>
+      <li>Download hui file kholein (browser ke neeche ya Downloads mein).</li>
+      <li>Phone poochay "is source se install allow karein?" to <b>Allow</b> dabayein, phir <b>Install</b>.</li>
+      <li>Install ho jaye to app kholein. Finance aur Staff mein apne username aur password se login karein.</li>
+    </ol>
+    <p class="meta">Nayi version aane par app khud "Update" ka sawal poochti hai. Bas Update dabana hai.</p>
+  </section>
+
+  <div class="warn"><b>Dhyan:</b> agar phone mein pehle se madrassa site wali purani "Jamia Hudabia" app lagi hai, to walidain ki nayi app lagane se pehle usay hata dein (Settings, Apps, Uninstall). Ye apps Google Play par nahi hain, is liye seedhe file se lagti hain. Ye page sirf apne logon ko bhejein.</div>
+</main>
+
+<script>
+/* The buttons always point at the newest build: the version table on the server is the one place that is updated. */
+(function(){
+  var URL_='https://upoegzpuuwrgmcyfgtez.supabase.co/rest/v1/rpc/get_app_version';
+  var KEY='sb_publishable_mJNXmVJV90NIFJUNVW_Dig_2wPCQcE_';
+  ['finance','staff','parent'].forEach(function(app){
+    fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify({p_app:app})})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if(!d || !d.url || String(d.url).indexOf('https://jamiahudabia.github.io/')!==0) return;
+        var a=document.getElementById('dl-'+app), v=document.getElementById('v-'+app);
+        if(a) a.href=d.url;
+        if(v && d.latest_name) v.textContent='Version '+String(d.latest_name).replace(/[<>&]/g,'');
+      })
+      .catch(function(){});
+  });
+})();
+</script>
+</body>
+</html>
