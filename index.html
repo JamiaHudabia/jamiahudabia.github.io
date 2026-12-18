@@ -531,7 +531,7 @@ const LOGO_IMG = "data:image/webp;base64,UklGRgxpAQBXRUJQVlA4WAoAAAAQAAAAgwMAVQE
 
 let lang='en', page='home';
 let adminOK=false, financeOK=false;
-let userRole=null, userInfo=null, accounts=[], attBy={}, activity=[], activityMore=true, actFilter='', editingTeacher=null, teamLoaded=false, teamMsg={text:'',cls:''};
+let userRole=null, userInfo=null, accounts=[], attBy={}, activity=[], activityMore=true, actFilter='', actKind='', actDay='', actQ='', actPeople=[], editingTeacher=null, teamLoaded=false, teamMsg={text:'',cls:''};
 /* ===== Two-step verification (TOTP) + 12-hour session token ===== */
 let sessTok=false;
 function mfaL(){ return (typeof lang!=='undefined'&&lang==='ur') ? {
@@ -2063,9 +2063,24 @@ async function loadActivity(reset){
   if(userRole!=='admin') return;
   try{
     const before = reset||!activity.length ? null : activity[activity.length-1].id;
-    const {data,error} = await sb.rpc('get_activity', {p_username:adminUser, p_password:adminPass, p_limit:100, p_before:before}); if(error) throw error;
-    activity = reset ? (data||[]) : activity.concat(data||[]); activityMore = (data||[]).length>=100;
+    const {data,error} = await sb.rpc('get_activity_v2', {p_username:adminUser, p_password:adminPass, p_limit:100, p_before:before, p_actor:actFilter||null, p_day:actDay||null, p_kind:actKind||null, p_q:actQ.trim()||null}); if(error) throw error;
+    const got=(data&&data.rows)||[]; if(!before&&data&&data.people) actPeople=data.people;
+    activity = reset ? got : activity.concat(got); activityMore = got.length>=100;
   }catch(e){ showDebugError(e.message||String(e)); }
+}
+/* one activity line with every detail the server kept */
+function actShow(r){
+  if(!r) return; const ur=lang==='ur', d=r.detail||{};
+  const KW={status:ur?'حاضری':'Attendance',date:ur?'تاریخ':'Date',month:ur?'مہینہ':'Month',amount:ur?'رقم':'Amount',note:ur?'نوٹ':'Note',reason:ur?'وجہ':'Reason',cls:ur?'کلاس':'Class',para:ur?'پارہ':'Para',target:ur?'کس کا اکاؤنٹ':'Whose account'};
+  const SW={present:ur?'آیا':'Present',absent:ur?'نہیں آیا':'Absent',late:ur?'لیٹ':'Late',leave:ur?'چھٹی':'Leave'};
+  const lines=Object.keys(d).sort().filter(k=>d[k]!=null&&d[k]!=='').map(k=>'<div>'+esc(KW[k]||k)+': <b>'+esc(k==='status'?(SW[d[k]]||d[k]):typeof d[k]==='object'?JSON.stringify(d[k]):d[k])+'</b></div>').join('');
+  const m=document.createElement('div'); m.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:14px';
+  m.innerHTML='<div class="card" style="max-width:460px;width:100%;margin:0;line-height:2;"><h3 style="margin-top:0">'+esc(actText(r))+'</h3>'+
+    '<div>'+(ur?'کس نے':'By')+': <b>'+esc(staffName(r.actor))+'</b> (@'+esc(r.actor)+') '+roleChip(r.actor_role)+'</div><div>'+(ur?'کب':'When')+': <b>'+esc(fmtDateTime(r.at))+'</b></div>'+
+    (r.student_name?'<div>'+(ur?'بچہ':'Child')+': <b>'+esc(r.student_name)+'</b></div>':'')+lines+
+    '<div style="font-size:12px;color:var(--muted)">'+(ur?'کام کا کوڈ':'Action code')+': '+esc(r.action)+' · #'+esc(r.id)+'</div>'+
+    '<div style="text-align:right"><button class="btn secondary small" style="margin:0">'+(ur?'بند کریں':'Close')+'</button></div></div>';
+  m.onclick=e=>{ if(e.target===m||e.target.tagName==='BUTTON') m.remove(); }; document.body.appendChild(m);
 }
 function doLogout(){
   mfaBye(adminUser,adminPass); faceStat=null; faceStatErr=false; faceSt.cand=null;
@@ -2112,8 +2127,8 @@ function renderTeam(){
   const L=TL();
   if(!teamLoaded){ teamLoaded=true; Promise.all([loadAccounts(), loadActivity(true)]).then(()=>{ if(page==='team') render(); }); }
   const teachers=accounts.filter(a=>a.role==='teacher'), others=accounts.filter(a=>a.role!=='teacher');
-  const actors=[...new Set(activity.map(a=>a.actor))];
-  const rows=activity.filter(a=>!actFilter||a.actor===actFilter);
+  const actors=actPeople.length?actPeople.map(p=>p.actor):[...new Set(activity.map(a=>a.actor))];
+  const rows=activity;
   const ed = editingTeacher ? accounts.find(a=>a.username===editingTeacher) : null;
   return `
   <h2 class="page-title">${L.title}</h2><p class="page-sub">${L.sub}</p>
@@ -2151,8 +2166,10 @@ function renderTeam(){
   ${adminsCardHTML()}
   <div class="card"><h3>${L.activity}</h3>
     <div style="max-width:320px;"><label>${L.who}</label><select id="actWho"><option value="">${L.everyone}</option>${actors.map(a=>`<option value="${esc(a)}" ${actFilter===a?'selected':''}>${esc(staffName(a))}</option>`).join('')}</select></div>
-    ${rows.length ? `<div class="tablewrap"><table class="act-table">${rows.map(r=>`<tr><td class="actt">${esc(fmtDateTime(r.at))}</td><td><b>${esc(staffName(r.actor))}</b> ${roleChip(r.actor_role)}</td><td>${esc(actText(r))}</td></tr>`).join('')}</table></div>
-      ${activityMore && !actFilter?`<button class="btn secondary small" id="actMore">${L.more}</button>`:''}` : `<div class="empty">${L.noAct}</div>`}
+    <div class="grid2" style="margin-top:8px;"><div><label>${lang==='ur'?'کام کی قسم':'Kind of work'}</label><select id="actKind">${[['',lang==='ur'?'سب کام':'Everything'],['hazri',lang==='ur'?'حاضری':'Attendance'],['fees',lang==='ur'?'فیس':'Fees'],['parhai',lang==='ur'?'پڑھائی / چھٹی':'Studies / leave'],['accounts',lang==='ur'?'اکاؤنٹس اور باقی':'Accounts and the rest']].map(([k,l])=>`<option value="${k}" ${actKind===k?'selected':''}>${l}</option>`).join('')}</select></div><div><label>${lang==='ur'?'دن':'Day'}</label><input type="date" id="actDayIn" value="${esc(actDay)}"></div></div>
+    <label>${lang==='ur'?'تلاش: بچے کا نام، بندہ یا کام':'Search: child, person or action'}</label><input id="actQIn" value="${esc(actQ)}" maxlength="60">
+    ${rows.length ? `<div class="tablewrap"><table class="act-table">${rows.map((r,i)=>`<tr class="actr" data-i="${i}" style="cursor:pointer;"><td class="actt">${esc(fmtDateTime(r.at))}</td><td><b>${esc(staffName(r.actor))}</b> ${roleChip(r.actor_role)}</td><td>${esc(actText(r))}</td></tr>`).join('')}</table></div>
+      ${activityMore?`<button class="btn secondary small" id="actMore">${L.more}</button>`:''}` : `<div class="empty">${L.noAct}</div>`}
   </div>`;
 }
 function teamErr(e){ const m=String((e&&e.message)||e); const L=TL(); const k=['username_taken','weak_password','invalid_username','no_permission','too_many_accounts','invalid_input'].find(x=>m.includes(x)); return k ? L['e_'+k] : L.e_default; }
@@ -2161,8 +2178,13 @@ function bindTeamEvents(){
   const L=TL(); bindAdminsEvents();
   document.querySelectorAll('.tcEdit').forEach(b=> b.onclick=()=>{ editingTeacher=b.dataset.u; teamMsg={text:'',cls:''}; render(); const c=el('teamEditCard'); if(c&&c.scrollIntoView) c.scrollIntoView({behavior:'smooth',block:'start'}); });
   const tc=el('tCancel'); if(tc) tc.onclick=()=>{ editingTeacher=null; render(); };
-  const who=el('actWho'); if(who) who.onchange=()=>{ actFilter=who.value; render(); };
+  const who=el('actWho'); if(who) who.onchange=()=>{ actFilter=who.value; reAct(); };
   const more=el('actMore'); if(more) more.onclick=async()=>{ await loadActivity(false); render(); };
+  const reAct=async()=>{ await loadActivity(true); render(); };
+  if(el('actKind')) el('actKind').onchange=e=>{ actKind=e.target.value; reAct(); };
+  if(el('actDayIn')) el('actDayIn').onchange=e=>{ actDay=e.target.value; reAct(); };
+  if(el('actQIn')) { let tm; el('actQIn').oninput=e=>{ actQ=e.target.value; clearTimeout(tm); tm=setTimeout(async()=>{ await loadActivity(true); const p=el('actQIn')&&el('actQIn').selectionStart; render(); const q=el('actQIn'); if(q){ q.focus(); try{ q.setSelectionRange(p,p); }catch(_e){} } },450); }; }
+  document.querySelectorAll('.actr').forEach(tr=>tr.onclick=()=>actShow(activity[+tr.dataset.i]));
   const add=el('teacherAddForm');
   if(add) add.onsubmit=async e=>{
     e.preventDefault(); const f=new FormData(add), p=readPerm(f,'n'), err=el('tAddErr'); err.textContent='';
