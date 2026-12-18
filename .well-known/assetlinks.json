@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.get_login_creds"],
+    "target": { "namespace": "web", "site": "https://jamiahudabia.github.io" }
+  },
+  {
+    "relation": ["delegate_permission/common.get_login_creds"],
+    "target": { "namespace": "android_app", "package_name": "pk.hudabia.finance", "sha256_cert_fingerprints": ["72:45:BC:5D:24:A3:4B:F5:0D:AB:D8:25:2C:F9:51:10:84:77:09:BB:9E:9F:6E:F1:B2:03:3B:EE:FE:2F:CD:81"] }
+  },
+  {
+    "relation": ["delegate_permission/common.get_login_creds"],
+    "target": { "namespace": "android_app", "package_name": "pk.hudabia.staff", "sha256_cert_fingerprints": ["72:45:BC:5D:24:A3:4B:F5:0D:AB:D8:25:2C:F9:51:10:84:77:09:BB:9E:9F:6E:F1:B2:03:3B:EE:FE:2F:CD:81"] }
+  }
+]
