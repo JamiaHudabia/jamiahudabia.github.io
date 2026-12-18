@@ -1132,6 +1132,7 @@ function render(){
   if(page==='admin') root.innerHTML = adminOK ? renderAdminPanel() : renderAdminLogin();
   if(page==='reports') root.innerHTML = canRep() ? renderReports() : renderAdminLogin();
   if(page==='attendance') root.innerHTML = canAtt() ? renderAttendancePage() : renderAdminLogin();
+  if(page==='madad') root.innerHTML = adminOK ? guidesHTML(MAD_GUIDES,'mg') : renderAdminLogin();
   if(page==='rozana') root.innerHTML = (adminOK && userRole==='admin') ? renderMadRozana() : renderAdminLogin();
   if(page==='team') root.innerHTML = (adminOK && userRole==='admin') ? renderTeam() : renderAdminLogin();
   if(page==='report') root.innerHTML = renderPrivateReport();
@@ -1165,6 +1166,7 @@ function render(){
   if(page==='reports' && canRep()) bindReportEvents();
   if(page==='team' && adminOK && userRole==='admin') bindTeamEvents();
   if(page==='rozana' && adminOK && userRole==='admin') bindMadRozana();
+  if(page==='madad' && adminOK) bindGuides('mg');
   renderBell();
 }
 
@@ -2043,11 +2045,11 @@ const canRep = ()=> adminOK && (userRole==='admin' || (userInfo && userInfo.perm
 function staffName(u){ const a=accounts.find(x=>x.username===u); return a ? (a.display_name||a.username) : (userInfo && u===adminUser && userInfo.display_name ? userInfo.display_name : (u||'')); }
 function navItems(){
   if(STAFF_APP && !adminOK) return [['admin',XL().loginNav,'home']];
-  if(STAFF_APP && adminOK && !isTeacher()) return [['admin',XL().dash,'home'],['madrissa',t().nav.madrissa,'madrissa'],['reports',t().nav.reports,'reports'],['rozana',lang==='ur'?'روزانہ':'Daily','progress'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results']];
+  if(STAFF_APP && adminOK && !isTeacher()) return [['admin',XL().dash,'home'],['madrissa',t().nav.madrissa,'madrissa'],['reports',t().nav.reports,'reports'],['rozana',lang==='ur'?'روزانہ':'Daily','progress'],['madad',lang==='ur'?'کیسے کریں؟':'How to','check'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results']];
   if(isTeacher()){
     const it=[]; if(canAtt()) it.push(['attendance',t().nav.attendance,'attendance']); if(canAtt()) it.push(['scan',t().nav.scan,'scan']); if(canAtt()) it.push(['staff',lang==='ur'?'عملہ':'Staff','team']); if(canAtt()) it.push(['hifz',t().nav.hifz,'hifz']); if(canRep()) it.push(['reports',t().nav.reports,'reports']); return it;
   }
-  return [['home',t().nav.home,'home'],['madrissa',t().nav.madrissa,'madrissa']].concat(adminOK?[['reports',t().nav.reports,'reports'],['rozana',lang==='ur'?'روزانہ':'Daily','progress'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results']]:[]).concat([['check',t().nav.check,'check'],['progress',t().nav.progress,'progress'],['leave',t().nav.leave,'leave'],['mycontrib',t().nav.mycontrib,'mycontrib']]);
+  return [['home',t().nav.home,'home'],['madrissa',t().nav.madrissa,'madrissa']].concat(adminOK?[['reports',t().nav.reports,'reports'],['rozana',lang==='ur'?'روزانہ':'Daily','progress'],['madad',lang==='ur'?'کیسے کریں؟':'How to','check'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results']]:[]).concat([['check',t().nav.check,'check'],['progress',t().nav.progress,'progress'],['leave',t().nav.leave,'leave'],['mycontrib',t().nav.mycontrib,'mycontrib']]);
 }
 function guardPage(){
   if(!isTeacher()) return;
@@ -2126,6 +2128,24 @@ function bindMadRozana(){
   const q=g('mrzQ'); if(q){ let tm; q.oninput=e=>{ mrz.q=e.target.value; clearTimeout(tm); tm=setTimeout(()=>{ const d=mrzDate(mrz.q); if(d&&d!==mrz.day){ open(d); } else if(mrz.q.trim().length>1&&!mrz.day){ open(todayInPakistan()); } else render(); const x=el('mrzQ'); if(x){ x.focus(); x.setSelectionRange(x.value.length,x.value.length); } },450); }; }
 }
 /* ===== end rozana ===== */
+/* ===== "How to" guides (same idea as the apps' "Kaise karein") ===== */
+function guidesHTML(list, id){
+  const ur=lang==='ur';
+  return `<h2 class="page-title">${ur?'کیسے کریں؟':'How to'}</h2><p class="page-sub">${ur?'ہر کام کے آسان قدم۔ اوپر لکھ کر ڈھونڈیں۔':'Easy steps for every job. Type above to find one.'}</p>
+  <div class="card" style="padding:14px 18px"><input id="${id}Q" placeholder="${ur?'تلاش: رسید، خرچ، جمعہ، پی ڈی ایف…':'Search: receipt, expense, juma, PDF…'}" autocomplete="off"></div>
+  <div id="${id}List">${list.map((g,i)=>`<details class="card gd" data-k="${esc((g[0]+' '+g[1]).toLowerCase())}" style="padding:14px 18px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:700;font-size:16px">${i+1}. ${esc(ur?g[1]:g[0])}</summary><ol style="margin:10px 0 0;line-height:1.9">${(ur?g[3]:g[2]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`).join('')}</div>`;
+}
+function bindGuides(id){ const q=document.getElementById(id+'Q'); if(!q) return; q.oninput=()=>{ const v=q.value.trim().toLowerCase(); document.querySelectorAll('#'+id+'List .gd').forEach(d=>{ const hit=!v||d.dataset.k.includes(v)||d.textContent.toLowerCase().includes(v); d.style.display=hit?'':'none'; if(v&&hit) d.open=true; }); }; }
+const MAD_GUIDES=[
+ ['Mark attendance','حاضری لگائیں',['Open "Attendance" (or "Scan" for QR / face).','Tap each child: present, absent, late or leave.','Save. Parents of absent children can be sent WhatsApp.'],['"حاضری" کھولیں (یا QR / چہرے کے لیے "اسکین")۔','ہر بچے پر: حاضر، غیر حاضر، لیٹ یا چھٹی۔','محفوظ کریں۔ غیر حاضر بچوں کے والدین کو واٹس ایپ بھیج سکتے ہیں۔']],
+ ['See one day (who was absent, fees, leaves)','ایک دن دیکھیں (کون نہیں آیا، فیس، چھٹیاں)',['Open "Daily".','Click a date, or type in search: today, yesterday, 12 dec.','Type a child\'s name to find him on that day.'],['"روزانہ" کھولیں۔','تاریخ پر کلک کریں، یا تلاش میں لکھیں: آج، کل، 12 dec۔','اس دن کسی بچے کو ڈھونڈنے کے لیے اس کا نام لکھیں۔']],
+ ['Approve or reject a leave','چھٹی منظور یا رد کریں',['Open the Admin page.','In leave requests press Approve or Reject.'],['ایڈمن صفحہ کھولیں۔','چھٹی کی درخواستوں میں منظور یا رد دبائیں۔']],
+ ['Mark fees as paid','فیس وصول کریں',['Open "Fees" and choose the month.','Find the child and mark paid.','It is counted in the finance accounts by itself.'],['"فیس" کھولیں اور مہینہ چنیں۔','بچہ ڈھونڈیں اور ادا شدہ کریں۔','یہ خود بخود مالیات میں شمار ہوتی ہے۔']],
+ ['Write hifz lesson and daily report','حفظ کا سبق اور ڈیلی رپورٹ لکھیں',['Open "Hifz" or "Reports".','Pick the child and write sabaq, sabqi, manzil.','Save.'],['"حفظ" یا "رپورٹس" کھولیں۔','بچہ چنیں اور سبق، سبقی، منزل لکھیں۔','محفوظ کریں۔']],
+ ['Add a teacher and give permissions','استاد شامل کریں اور اجازت دیں',['Open "Team".','Under "Add" write username, name and password.','Tick attendance / reports and the classes.','Create.'],['"ٹیم" کھولیں۔','"شامل کریں" میں یوزر نیم، نام اور پاس ورڈ لکھیں۔','حاضری / رپورٹس اور کلاسیں ٹک کریں۔','بنائیں۔']],
+ ['Who did what (Activity log)','کس نے کیا کیا (سرگرمی)',['Open "Team" and go down to Activity.','Choose a person, kind of work or day, or search a child.','Click any line to see every detail. "More" shows older work.'],['"ٹیم" کھولیں اور نیچے سرگرمی تک جائیں۔','بندہ، کام کی قسم یا دن چنیں، یا بچہ تلاش کریں۔','کسی لائن پر کلک کریں: پوری تفصیل۔ "مزید" سے پرانا کام۔']],
+];
+
 /* one activity line with every detail the server kept */
 function actShow(r){
   if(!r) return; const ur=lang==='ur', d=r.detail||{};
@@ -3164,6 +3184,57 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   }
   new MutationObserver(eye).observe(document.body,{childList:true,subtree:true});
   eye();
+})();
+</script>
+<!-- ===== motion (same feel as the apps): theme wipe, number roll, toast stack + check, press squash, magnetic buttons, tilt, origin-aware popups, button-to-progress, search expand, nav pill glide. Off with "reduce motion". ===== -->
+<style id="hud-fx">
+@media (prefers-reduced-motion:no-preference){
+  .btn,button,.logout-btn{transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+  .btn:active,button:active,.logout-btn:active{transform:scale(.94)!important}
+  input[type=checkbox]{transition:transform .15s}input[type=checkbox]:active{transform:scale(.78)}
+  #toastBox .toast{animation:fxToastIn .35s cubic-bezier(.2,1.4,.4,1);transition:transform .25s,opacity .25s;display:flex;align-items:center;gap:8px}
+  #toastBox .toast:not(:last-child){transform:scale(.93);opacity:.8}
+  @keyframes fxToastIn{from{transform:translateY(24px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+  .fxcheck{width:18px;height:18px;flex:none}.fxcheck path{stroke-dasharray:24;stroke-dashoffset:24;animation:fxDraw .45s .1s ease-out forwards}
+  @keyframes fxDraw{to{stroke-dashoffset:0}}
+  .fxpop{animation:fxPop .28s cubic-bezier(.2,1.3,.4,1)}@keyframes fxPop{from{transform:scale(.55);opacity:0}to{transform:none;opacity:1}}
+  #fsIn,#mrzQ,#raseedSearch,#actQIn{transition:box-shadow .25s,transform .25s}
+  #fsIn:focus,#mrzQ:focus,#raseedSearch:focus,#actQIn:focus{transform:scale(1.02);box-shadow:0 0 0 3px var(--gold-soft,rgba(201,162,75,.3)),0 10px 28px rgba(0,0,0,.25)}
+  .fxbusy{position:relative;color:transparent!important}.fxbusy::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border:2px solid currentColor;border-color:var(--btnt,#fff) transparent var(--btnt,#fff) transparent;border-radius:50%;animation:fxSpin .7s linear infinite}
+  @keyframes fxSpin{to{transform:rotate(360deg)}}
+  #navList{position:relative}.fxpill{position:absolute;bottom:2px;height:3px;border-radius:3px;background:var(--gold,#c9a24b);transition:left .35s cubic-bezier(.3,1.4,.5,1),width .35s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+  .stat,.khbox{transition:transform .2s ease-out;transform-style:preserve-3d}
+  ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+}
+</style>
+<script>
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var px=innerWidth/2, py=0, fine=matchMedia('(pointer:fine)').matches;
+  addEventListener('pointerdown',function(e){ px=e.clientX; py=e.clientY; },true);
+  // dark mode wipe: the new theme grows in a circle from where you tapped
+  if(typeof window.setTheme==='function'&&document.startViewTransition){ var st=window.setTheme; window.setTheme=function(t){ var x=px,y=py,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)); var vt=document.startViewTransition(function(){ st(t); }); vt.ready.then(function(){ document.documentElement.animate({clipPath:['circle(0 at '+x+'px '+y+'px)','circle('+r+'px at '+x+'px '+y+'px)']},{duration:550,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'}); }).catch(function(){}); }; }
+  // number roll: big figures count up to their new value
+  function num(s){ var m=String(s).replace(/,/g,'').match(/-?\d+(\.\d+)?/); return m?parseFloat(m[0]):null; }
+  function roll(el){ var txt=el.textContent, to=num(txt); if(to===null||el.dataset.fxv===txt) return; var from=el.dataset.fxn?parseFloat(el.dataset.fxn):0; el.dataset.fxn=to; if(from===to){ el.dataset.fxv=txt; return; }
+    var t0=performance.now(), d=650; (function step(t){ var k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3), v=Math.round(from+(to-from)*e); el.textContent=txt.replace(/-?[\d,]+(\.\d+)?/, v.toLocaleString('en-US')); el.dataset.fxv=el.textContent; if(k<1) requestAnimationFrame(step); else { el.textContent=txt; el.dataset.fxv=txt; } })(t0); }
+  // toast: drawn check on success toasts
+  function decorateToast(n){ if(!n.classList||!n.classList.contains('toast')||n.classList.contains('err')||n.querySelector('.fxcheck')) return; n.insertAdjacentHTML('afterbegin','<svg class="fxcheck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'); }
+  // popups open from where you tapped
+  function popup(n){ if(!(n instanceof HTMLElement)) return; var s=n.style; if(s.position==='fixed'&&/rgba\(0, ?0, ?0/.test(s.background||s.backgroundColor||'')){ var c=n.firstElementChild; if(c){ var r=c.getBoundingClientRect(); c.style.transformOrigin=(px-r.left)+'px '+(py-r.top)+'px'; c.classList.add('fxpop'); } } }
+  // nav pill glides to the chosen tab
+  function pill(){ var nl=document.getElementById('navList'); if(!nl) return; var a=nl.querySelector('button.active'); var p=nl.querySelector('.fxpill'); if(!a){ if(p) p.style.width='0'; return; } if(!p){ p=document.createElement('div'); p.className='fxpill'; nl.appendChild(p); } p.style.left=a.offsetLeft+8+'px'; p.style.width=Math.max(0,a.offsetWidth-16)+'px'; p.style.top=(a.offsetTop+a.offsetHeight-3)+'px'; p.style.bottom='auto'; }
+  var lastPill=null;
+  function sweep(root){ (root.querySelectorAll?root:document).querySelectorAll('.stat .num, .khbox b').forEach(roll); }
+  new MutationObserver(function(ms){ var nav=false; ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType!==1) return; decorateToast(n); popup(n); if(n.querySelectorAll) sweep(n); if(n.id==='navList'||(n.closest&&n.closest('#navList'))) nav=true; }); if(m.target&&m.target.id==='navList') nav=true; }); if(nav) requestAnimationFrame(pill); }).observe(document.body,{childList:true,subtree:true});
+  addEventListener('resize',pill); setTimeout(function(){ pill(); sweep(document); },300);
+  // button to progress: a button that goes "disabled" right after a tap shows a spinner until it is free again
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('button.btn'); if(!b) return; setTimeout(function(){ if(b.disabled&&b.isConnected){ b.classList.add('fxbusy'); var o=new MutationObserver(function(){ if(!b.disabled){ b.classList.remove('fxbusy'); o.disconnect(); } }); o.observe(b,{attributes:true,attributeFilter:['disabled']}); } },120); },true);
+  if(!fine) return;
+  // magnetic buttons and a little tilt on figures (mouse only)
+  document.addEventListener('pointermove',function(e){ var b=e.target.closest&&e.target.closest('.btn'); if(b){ var r=b.getBoundingClientRect(); b.style.transform='translate('+((e.clientX-r.left-r.width/2)/r.width*6)+'px,'+((e.clientY-r.top-r.height/2)/r.height*5)+'px)'; }
+    var s=e.target.closest&&e.target.closest('.stat,.khbox'); if(s){ var q=s.getBoundingClientRect(); s.style.transform='perspective(600px) rotateX('+(-(e.clientY-q.top-q.height/2)/q.height*6)+'deg) rotateY('+((e.clientX-q.left-q.width/2)/q.width*6)+'deg)'; } });
+  document.addEventListener('pointerout',function(e){ var b=e.target.closest&&e.target.closest('.btn,.stat,.khbox'); if(b&&!b.contains(e.relatedTarget)) b.style.transform=''; });
 })();
 </script>
 </body>
