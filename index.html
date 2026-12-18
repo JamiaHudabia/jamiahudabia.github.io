@@ -1132,6 +1132,7 @@ function render(){
   if(page==='admin') root.innerHTML = adminOK ? renderAdminPanel() : renderAdminLogin();
   if(page==='reports') root.innerHTML = canRep() ? renderReports() : renderAdminLogin();
   if(page==='attendance') root.innerHTML = canAtt() ? renderAttendancePage() : renderAdminLogin();
+  if(page==='rozana') root.innerHTML = (adminOK && userRole==='admin') ? renderMadRozana() : renderAdminLogin();
   if(page==='team') root.innerHTML = (adminOK && userRole==='admin') ? renderTeam() : renderAdminLogin();
   if(page==='report') root.innerHTML = renderPrivateReport();
   if(page==='finance') root.innerHTML = financeOK ? renderFinance() : renderFinanceLogin();
@@ -1163,6 +1164,7 @@ function render(){
   if(page==='staff' && canAtt()) staffMount();
   if(page==='reports' && canRep()) bindReportEvents();
   if(page==='team' && adminOK && userRole==='admin') bindTeamEvents();
+  if(page==='rozana' && adminOK && userRole==='admin') bindMadRozana();
   renderBell();
 }
 
@@ -2041,11 +2043,11 @@ const canRep = ()=> adminOK && (userRole==='admin' || (userInfo && userInfo.perm
 function staffName(u){ const a=accounts.find(x=>x.username===u); return a ? (a.display_name||a.username) : (userInfo && u===adminUser && userInfo.display_name ? userInfo.display_name : (u||'')); }
 function navItems(){
   if(STAFF_APP && !adminOK) return [['admin',XL().loginNav,'home']];
-  if(STAFF_APP && adminOK && !isTeacher()) return [['admin',XL().dash,'home'],['madrissa',t().nav.madrissa,'madrissa'],['reports',t().nav.reports,'reports'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results']];
+  if(STAFF_APP && adminOK && !isTeacher()) return [['admin',XL().dash,'home'],['madrissa',t().nav.madrissa,'madrissa'],['reports',t().nav.reports,'reports'],['rozana',lang==='ur'?'روزانہ':'Daily','progress'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results']];
   if(isTeacher()){
     const it=[]; if(canAtt()) it.push(['attendance',t().nav.attendance,'attendance']); if(canAtt()) it.push(['scan',t().nav.scan,'scan']); if(canAtt()) it.push(['staff',lang==='ur'?'عملہ':'Staff','team']); if(canAtt()) it.push(['hifz',t().nav.hifz,'hifz']); if(canRep()) it.push(['reports',t().nav.reports,'reports']); return it;
   }
-  return [['home',t().nav.home,'home'],['madrissa',t().nav.madrissa,'madrissa']].concat(adminOK?[['reports',t().nav.reports,'reports'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results']]:[]).concat([['check',t().nav.check,'check'],['progress',t().nav.progress,'progress'],['leave',t().nav.leave,'leave'],['mycontrib',t().nav.mycontrib,'mycontrib']]);
+  return [['home',t().nav.home,'home'],['madrissa',t().nav.madrissa,'madrissa']].concat(adminOK?[['reports',t().nav.reports,'reports'],['rozana',lang==='ur'?'روزانہ':'Daily','progress'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results']]:[]).concat([['check',t().nav.check,'check'],['progress',t().nav.progress,'progress'],['leave',t().nav.leave,'leave'],['mycontrib',t().nav.mycontrib,'mycontrib']]);
 }
 function guardPage(){
   if(!isTeacher()) return;
@@ -2068,6 +2070,62 @@ async function loadActivity(reset){
     activity = reset ? got : activity.concat(got); activityMore = got.length>=100;
   }catch(e){ showDebugError(e.message||String(e)); }
 }
+/* ===== Rozana (one page per day) + search, same as the staff app ===== */
+let mrz={month:'',days:null,day:'',book:null,loading:false,err:'',q:''};
+function mrzT(e,u){ return lang==='ur'?u:e; }
+function mrzDay(d){ try{ return new Date(d+'T00:00:00Z').toLocaleDateString(lang==='ur'?'ur-PK':'en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}); }catch(e){ return d; } }
+function mrzShiftM(m,n){ const [y,mo]=m.split('-').map(Number); return new Date(Date.UTC(y,mo-1+n,1)).toISOString().slice(0,7); }
+function mrzShiftD(d,n){ const x=new Date(d+'T00:00:00Z'); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10); }
+function mrzDate(q){
+  const t=todayInPakistan(); if(/\b(aaj|aj|today)\b|آج/i.test(q)) return t; if(/\b(kal|kl|yesterday)\b|کل/i.test(q)) return mrzShiftD(t,-1);
+  const MO=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']; let m=q.match(/\b(\d{1,2})\s*([a-z]{3})/i);
+  if(m&&MO.indexOf(m[2].toLowerCase())>=0) return t.slice(0,4)+'-'+String(MO.indexOf(m[2].toLowerCase())+1).padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  m=q.match(/\b(\d{1,2})\/(\d{1,2})\b/); if(m) return t.slice(0,4)+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  m=q.match(/\b(\d{4}-\d{2}-\d{2})\b/); return m?m[1]:'';
+}
+async function mrzLoad(){
+  mrz.loading=true; mrz.err='';
+  try{
+    if(mrz.day){ const r=await sb.rpc('mad_day',{p_username:adminUser,p_password:adminPass,p_day:mrz.day}); if(r.error) throw r.error; mrz.book=r.data; }
+    else { const r=await sb.rpc('mad_days',{p_username:adminUser,p_password:adminPass,p_month:mrz.month}); if(r.error) throw r.error; mrz.days=r.data||[]; }
+  }catch(e){ mrz.err=e.message||String(e); }
+  mrz.loading=false; if(page==='rozana') render();
+}
+function renderMadRozana(){
+  if(!mrz.month) mrz.month=todayInPakistan().slice(0,7);
+  if(!mrz.loading&&!mrz.err&&((mrz.day&&(!mrz.book||mrz.book.day!==mrz.day))||(!mrz.day&&!mrz.days))) mrzLoad();
+  const load=`<div class="empty">${mrzT('Loading…','لوڈ ہو رہا ہے…')}</div>`, err=mrz.err?`<div class="dr-msg err">${esc(mrz.err)}</div>`:'';
+  const search=`<div class="card" style="padding:14px 18px"><input id="mrzQ" placeholder="${mrzT('Search: today, yesterday, 12 dec, child name…','تلاش: آج، کل، 12 dec، بچے کا نام…')}" value="${esc(mrz.q)}" autocomplete="off"></div>`;
+  const SW={present:mrzT('Present','آیا'),absent:mrzT('Absent','نہیں آیا'),late:mrzT('Late','لیٹ'),leave:mrzT('Leave','چھٹی'),'':mrzT('Not marked','نہیں لگی')};
+  const SC={present:'var(--ok)',absent:'var(--bad)',late:'#d9772b',leave:'#4527a0','':'var(--muted)'};
+  if(mrz.day){
+    const b=mrz.book&&mrz.book.day===mrz.day?mrz.book:null, q=mrz.q.trim().toLowerCase(), qd=mrzDate(mrz.q);
+    const names=b?(b.names||[]).filter(n=>!q||qd||String(n.name||'').toLowerCase().includes(q)||String(n.roll)===q):[];
+    const order={absent:0,late:1,leave:2,'':3,present:4};
+    return `<h2 class="page-title">${esc(mrzDay(mrz.day))}</h2>${search}
+    <div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary small" id="mrzBack" style="margin:0">‹ ${mrzT('All days','سب دن')}</button><button class="btn secondary small" id="mrzPrevD" style="margin:0">‹ ${mrzT('Day before','پچھلا دن')}</button><button class="btn secondary small" id="mrzNextD" style="margin:0" ${mrz.day>=todayInPakistan()?'disabled':''}>${mrzT('Next day','اگلا دن')} ›</button></div>${err}
+    ${b?`<div class="stat-row" style="margin-top:12px"><div class="stat"><div class="num">${b.present}</div><div class="lbl">${SW.present}</div></div><div class="stat"><div class="num">${b.absent}</div><div class="lbl">${SW.absent}</div></div><div class="stat"><div class="num">${b.late}</div><div class="lbl">${SW.late}</div></div><div class="stat"><div class="num">${b.leave}</div><div class="lbl">${SW.leave}</div></div></div>`:''}</div>
+    ${b?`<div class="card"><h3>${mrzT('Children','بچے')} (${names.length})</h3>${names.slice().sort((x,y)=>(order[x.status||'']-order[y.status||''])||(x.roll-y.roll)).map(n=>`<div class="wrow"><div class="wmain"><b>${esc(n.roll)}. ${esc(n.name)}</b><div class="wsub">${esc(clsLbl(n.cls||''))}${n.contact?' · <span dir="ltr">'+esc(n.contact)+'</span>':''}</div></div><b style="color:${SC[n.status||'']}">${SW[n.status||'']}</b></div>`).join('')||`<div class="empty">${mrzT('Nothing found.','کچھ نہیں ملا۔')}</div>`}</div>
+    ${(b.fees||[]).length?`<div class="card"><h3>${mrzT('Fees received','فیس وصول')}</h3>${b.fees.map(f=>`<div class="wrow"><div class="wmain"><b>${esc(f.roll)}. ${esc(f.name)}</b><div class="wsub">${esc(f.month||'')}</div></div><b style="color:var(--ok)">Rs ${Number(f.amount||0).toLocaleString('en-US')}</b></div>`).join('')}</div>`:''}
+    ${(b.leaves||[]).length?`<div class="card"><h3>${mrzT('Leaves','چھٹیاں')}</h3>${b.leaves.map(l=>`<div class="wrow"><div class="wmain"><b>${esc(l.roll)}. ${esc(l.name)}</b><div class="wsub">${esc(l.from)} → ${esc(l.to)} · ${esc(l.reason||'')}</div></div><span>${esc(l.status)}</span></div>`).join('')}</div>`:''}
+    ${(b.staff||[]).length?`<div class="card"><h3>${mrzT('Staff','عملہ')}</h3>${b.staff.map(s=>`<div class="wrow"><div class="wmain"><b>${esc(s.name)}</b><div class="wsub">${esc(s.title||'')}</div></div><span>${esc(s.state||'')}</span></div>`).join('')}</div>`:''}`:load}`;
+  }
+  const days=mrz.days;
+  return `<h2 class="page-title">${mrzT('Daily madrassa','روزانہ مدرسہ')}</h2><p class="page-sub">${mrzT('Every date on its own: attendance, fees, leaves.','ہر تاریخ الگ: حاضری، فیس، چھٹیاں۔')}</p>${search}
+  <div class="card"><div style="display:flex;gap:8px;align-items:center"><button class="btn secondary small" id="mrzPrevM" style="margin:0">‹</button><b style="flex:1;text-align:center;font-size:18px">${esc(mrz.month)}</b><button class="btn secondary small" id="mrzNextM" style="margin:0" ${mrz.month>=todayInPakistan().slice(0,7)?'disabled':''}>›</button></div>${err}</div>
+  <div class="card">${days?(days.slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))).map(x=>`<div class="wrow mrzday" data-d="${esc(x.d)}" style="cursor:pointer"><div class="wmain"><b>${esc(mrzDay(x.d))}</b><div class="wsub"><span style="color:var(--ok)">${SW.present} ${x.present}</span> · <span style="color:var(--bad)">${SW.absent} ${x.absent}</span> · ${SW.late} ${x.late} · ${SW.leave} ${x.leave}${x.fees?' · '+mrzT('Fees','فیس')+' Rs '+Number(x.fees).toLocaleString('en-US'):''}</div></div><div style="font-size:22px">›</div></div>`).join('')||`<div class="empty">${mrzT('Nothing this month.','اس مہینے کچھ نہیں۔')}</div>`):load}</div>`;
+}
+function bindMadRozana(){
+  const g=id=>el(id), open=d=>{ mrz.day=d; mrz.book=null; render(); };
+  document.querySelectorAll('.mrzday').forEach(r=>r.onclick=()=>open(r.dataset.d));
+  if(g('mrzBack')) g('mrzBack').onclick=()=>{ mrz.day=''; mrz.days=null; mrz.q=''; render(); };
+  if(g('mrzPrevD')) g('mrzPrevD').onclick=()=>open(mrzShiftD(mrz.day,-1));
+  if(g('mrzNextD')) g('mrzNextD').onclick=()=>open(mrzShiftD(mrz.day,1));
+  if(g('mrzPrevM')) g('mrzPrevM').onclick=()=>{ mrz.month=mrzShiftM(mrz.month,-1); mrz.days=null; render(); };
+  if(g('mrzNextM')) g('mrzNextM').onclick=()=>{ mrz.month=mrzShiftM(mrz.month,1); mrz.days=null; render(); };
+  const q=g('mrzQ'); if(q){ let tm; q.oninput=e=>{ mrz.q=e.target.value; clearTimeout(tm); tm=setTimeout(()=>{ const d=mrzDate(mrz.q); if(d&&d!==mrz.day){ open(d); } else if(mrz.q.trim().length>1&&!mrz.day){ open(todayInPakistan()); } else render(); const x=el('mrzQ'); if(x){ x.focus(); x.setSelectionRange(x.value.length,x.value.length); } },450); }; }
+}
+/* ===== end rozana ===== */
 /* one activity line with every detail the server kept */
 function actShow(r){
   if(!r) return; const ur=lang==='ur', d=r.detail||{};
