@@ -3710,11 +3710,12 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     const m=modal(`<h3 style="margin-top:0">#${esc(t.roll)} ${esc(t.name)} · ${esc(t.test_date)}</h3>
       <p>${[['Pare',t.paras],['Darja',t.grade],['Number',t.marks],['Ghaltiyan',t.mistakes],['Atkan',t.atkan],['Raye',t.remarks],['Test liya',t.tester_name]].filter(x=>x[1]!=null&&x[1]!=='').map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join('<br>')}</p>
       ${t.voice?`<button class="btn secondary" id="vPl">▶ ${T('Play voice','آواز سنیں')}</button> <audio id="vAu" controls style="display:none;vertical-align:middle"></audio>`:''}
-      ${admin()?`<label>${T('Written from the voice','آواز کی لکھائی')}</label><textarea id="vTr" rows="4" style="width:100%">${esc(t.transcript||'')}</textarea><button class="btn secondary small" id="vTs">${T('Save writing','لکھائی محفوظ کریں')}</button>`:(t.transcript?`<p><b>${T('Writing','لکھائی')}:</b> ${esc(t.transcript)}</p>`:'')}
+      ${admin()&&t.voice?`<button class="btn secondary small" id="vTx">${T('Write it from the voice automatically','آواز سے خود لکھائی بنائیں')}</button>`:''}${admin()?`<label>${T('Written from the voice','آواز کی لکھائی')}</label><textarea id="vTr" rows="4" style="width:100%">${esc(t.transcript||'')}</textarea><button class="btn secondary small" id="vTs">${T('Save writing','لکھائی محفوظ کریں')}</button>`:(t.transcript?`<p><b>${T('Writing','لکھائی')}:</b> ${esc(t.transcript)}</p>`:'')}
       <div id="vE" style="margin-top:8px"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="vPr">${T('Print / PDF','پرنٹ / پی ڈی ایف')}</button>${t.can_edit?`<button class="btn secondary" id="vEd">${T('Change','بدلیں')}</button>`:''}${admin()?`<button class="btn secondary" id="vDel" style="color:var(--bad)">${T('Delete','مٹائیں')}</button>`:''}<button class="btn secondary" id="vX">${T('Close','بند')}</button></div>`);
     const q=s=>m.querySelector(s), msg=(s,ok)=>{ q('#vE').style.color=ok?'var(--ok)':'var(--bad)'; q('#vE').textContent=s; };
     if(q('#vPl')) q('#vPl').onclick=async()=>{ try{ const r=await voice('get',t.id); const a=q('#vAu'); a.src=URL.createObjectURL(await r.blob()); a.style.display=''; a.play(); }catch(e){ msg(err(e)); } };
+    if(q('#vTx')) q('#vTx').onclick=async()=>{ q('#vTx').disabled=true; msg(T('Writing it…','لکھائی بن رہی ہے…'),1); try{ const j=await (await voice('tx',t.id)).json(); q('#vTr').value=j.text||''; t.transcript=j.text; msg(T('Saved.','محفوظ ہو گئی۔'),1); }catch(e){ msg(/no_key/.test(e.message)?T('Automatic writing is not on yet (Google key not set).','خود لکھائی ابھی چالو نہیں (گوگل کی کی نہیں لگی)۔'):err(e)); } q('#vTx').disabled=false; };
     if(q('#vTs')) q('#vTs').onclick=async()=>{ try{ await rpc('test_transcribe',{p_id:t.id,p_text:q('#vTr').value}); t.transcript=q('#vTr').value; msg(T('Saved.','محفوظ ہو گئی۔'),1); }catch(e){ msg(err(e)); } };
     q('#vPr').onclick=()=>printHTML(`<div class="diary"><h1>Jamia Hudabia</h1><div style="font-size:18px;color:#0b6b3a">جامعہ حدیبیہ</div><h3>Test report · ${esc(t.test_date)}</h3><p style="font-size:15px"><b>${esc(t.name)}</b> ${esc(t.name_ur||'')}<br>Roll ${esc(t.roll)} · ${esc(t.cls)}</p><table><tr><th>Pare</th><th>Darja</th><th>Number</th><th>Ghaltiyan</th><th>Atkan</th></tr><tr><td>${esc(t.paras||'')}</td><td>${esc(t.grade||'')}</td><td>${esc(t.marks??'')}</td><td>${esc(t.mistakes??'')}</td><td>${esc(t.atkan??'')}</td></tr></table>${t.remarks?`<h3>Raye</h3><p>${esc(t.remarks)}</p>`:''}${t.transcript?`<h3>Awaaz ki likhai</h3><p>${esc(t.transcript)}</p>`:''}<div class="sig"><span>Test lene wale: ${esc(t.tester_name||'')}</span><span>Mohtamim ke dastakhat</span></div></div>`);
     if(q('#vEd')) q('#vEd').onclick=()=>{ m.remove(); testForm(t); };
@@ -3821,6 +3822,68 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       try{ await rpc('leave_delete',{p_id:b.dataset.id}); await loadAdminData(); await loadLeaves(); render(); }catch(e){ alert(err(e)); } });
     document.querySelectorAll('.dyBtn').forEach(b=>b.onclick=()=>diaryModal(b.dataset.id));
   };
+})();
+</script>
+
+<style id="hud-venom">
+.btn,button{-webkit-touch-callout:none}
+#venomFx{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:visible;pointer-events:none;z-index:2147483000}
+</style>
+<script>
+/* Venom on buttons (same as the apps): hold a button, then drag - a black glossy liquid stretches from the button to the
+   finger/mouse with tendrils and snaps back when you let go. A normal click is unchanged; after a venom drag the click is
+   swallowed. Off when the phone/PC asks for reduced motion. */
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const NS='http://www.w3.org/2000/svg';
+  let st=null;
+  function svg(){ let s=document.getElementById('venomFx'); if(s) return s;
+    s=document.createElementNS(NS,'svg'); s.id='venomFx';
+    s.innerHTML='<defs><filter id="venomGoo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter><radialGradient id="venomShine" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#2a2f45"/><stop offset="1" stop-color="#06060b"/></radialGradient></defs><g id="venomBody" filter="url(#venomGoo)" fill="url(#venomShine)"></g><g id="venomTend" fill="none" stroke="#06060b" stroke-linecap="round"></g><g id="venomGloss" fill="#fff" opacity=".3"></g>';
+    document.body.appendChild(s); return s; }
+  function draw(){
+    if(!st) return; const s=svg(), body=s.querySelector('#venomBody'), tend=s.querySelector('#venomTend'), gl=s.querySelector('#venomGloss');
+    const t=(performance.now()-st.t0)/1000, grow=Math.min(1,t/0.18);
+    const ax=st.ax, ay=st.ay, bx=st.ax+st.px, by=st.ay+st.py, len=Math.hypot(st.px,st.py);
+    const wA=Math.min(st.h*0.42,26)*(0.5+0.5*grow), rB=(15+Math.sin(t*7)*1.6)*(0.4+0.6*grow);
+    let h=`<circle cx="${ax}" cy="${ay}" r="${wA}"/>`, tt='', g='';
+    if(len>2){ const n=Math.max(4,Math.round(len/14)); for(let i=1;i<=n;i++){ const f=i/n, w=Math.sin(t*5+f*6)*len*0.04*(1-Math.abs(0.5-f)*2);
+        const nx=-st.py/len, ny=st.px/len, r=wA+(rB-wA)*f-Math.sin(Math.PI*f)*Math.min(wA,rB)*0.45*Math.min(1,len/220);
+        h+=`<circle cx="${ax+st.px*f+nx*w}" cy="${ay+st.py*f+ny*w}" r="${Math.max(3,r)}"/>`; }
+      h+=`<circle cx="${bx}" cy="${by}" r="${rB}"/>`;
+      for(let k=0;k<5;k++){ const a=t*2+k*1.2566, cx=Math.cos(a), cy=Math.sin(a), L=rB+5+3*Math.sin(t*6+k);
+        h+=`<polygon points="${bx+cx*rB-cy*4},${by+cy*rB+cx*4} ${bx+cx*L},${by+cy*L} ${bx+cx*rB+cy*4},${by+cy*rB-cx*4}"/>`; }
+      const nx=-st.py/len, ny=st.px/len;
+      for(let i=0;i<4;i++){ const sd=(i-1.5)/1.5, ph=t*(4+i)+i*1.7, s0x=ax+nx*sd*wA*0.8, s0y=ay+ny*sd*wA*0.8, e0x=bx+nx*sd*rB*0.7, e0y=by+ny*sd*rB*0.7;
+        const c1x=ax+st.px*0.33+nx*(Math.sin(ph)*14), c1y=ay+st.py*0.33+ny*(Math.sin(ph)*14), c2x=ax+st.px*0.66-nx*(Math.sin(ph*1.3)*12), c2y=ay+st.py*0.66-ny*(Math.sin(ph*1.3)*12);
+        tt+=`<path d="M${s0x} ${s0y} C${c1x} ${c1y} ${c2x} ${c2y} ${e0x} ${e0y}" stroke-width="${3.2-i*0.6}"/>`; }
+      g=`<circle cx="${bx-rB*0.38}" cy="${by-rB*0.38}" r="${rB*0.28}"/>`; }
+    body.innerHTML=h; tend.innerHTML=tt; gl.innerHTML=g;
+    st.el.style.transform=`translate(${st.px*0.10}px,${st.py*0.10}px)`;
+    st.raf=requestAnimationFrame(draw);
+  }
+  function end(){ if(!st) return; const s=st; s.back=true;
+    const vx0=s.px, vy0=s.py, t0=performance.now();
+    (function spring(){ const t=(performance.now()-t0)/1000, k=Math.exp(-6*t)*Math.cos(14*t); s.px=vx0*k; s.py=vy0*k;
+      if(t<0.9){ requestAnimationFrame(spring); } else { cancelAnimationFrame(s.raf); s.el.style.transform=''; const v=document.getElementById('venomFx'); if(v) v.remove(); if(st===s) st=null; } })();
+  }
+  let hold=null;
+  document.addEventListener('pointerdown',e=>{
+    const el=e.target.closest&&e.target.closest('.btn,button'); if(!el||el.disabled||e.button>0) return;
+    const sx=e.clientX, sy=e.clientY;
+    clearTimeout(hold&&hold.tm);
+    hold={el,sx,sy,tm:setTimeout(()=>{ const r=el.getBoundingClientRect(); st={el,ax:sx,ay:sy,px:0,py:0,h:r.height,t0:performance.now(),moved:false};
+      try{ navigator.vibrate&&navigator.vibrate(15); }catch(_){} st.raf=requestAnimationFrame(draw); },380)};
+  },true);
+  document.addEventListener('pointermove',e=>{
+    if(hold&&!st&&Math.hypot(e.clientX-hold.sx,e.clientY-hold.sy)>10){ clearTimeout(hold.tm); hold=null; }
+    if(st&&!st.back){ st.px=e.clientX-st.ax; st.py=e.clientY-st.ay; if(Math.hypot(st.px,st.py)>8) st.moved=true; }
+  },true);
+  function up(){ if(hold){ clearTimeout(hold.tm); hold=null; }
+    if(st&&!st.back){ if(st.moved){ const swallow=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click',swallow,{capture:true,once:true}); setTimeout(()=>document.removeEventListener('click',swallow,true),400); } end(); } }
+  document.addEventListener('pointerup',up,true); document.addEventListener('pointercancel',up,true);
+  document.addEventListener('touchmove',e=>{ if(st&&!st.back) e.preventDefault(); },{passive:false});
+  document.addEventListener('contextmenu',e=>{ if(st||(hold&&e.target.closest&&e.target.closest('.btn,button'))) e.preventDefault(); },true);
 })();
 </script>
 
