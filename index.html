@@ -1746,6 +1746,7 @@ function beep(kind){
   }catch(e){}
 }
 function scanResultHTML(){
+  if(scanState.mode==='fee') return feeResultHTML();
   if(faceSt.cand) return faceCandHTML();
   const r = scanState.result;
   if(!r) return `<div class="card" style="text-align:center;color:var(--muted);">${scanState.flash?`<div style="color:var(--bad);font-weight:700;">${esc(scanState.flash)}</div>`:(scanState.mode==='face'?esc(FL().faceHelp):t().scanWait)}</div>`;
@@ -1764,7 +1765,7 @@ function scanListHTML(){
 }
 function renderScanPage(){
   return `<h2 class="page-title">${t().scanTitle}</h2><p class="page-sub">${t().scanHelp}</p>
-  <div style="display:flex;gap:8px;justify-content:center;margin:0 0 10px;"><button class="btn ${scanState.mode==='qr'?'':'secondary'} small" id="scanModeQr" style="margin:0;">${esc(FL().qrMode)}</button><button class="btn ${scanState.mode==='face'?'':'secondary'} small" id="scanModeFace" style="margin:0;">${esc(FL().faceMode)}</button></div>
+  <div style="display:flex;gap:8px;justify-content:center;margin:0 0 10px;"><button class="btn ${scanState.mode==='qr'?'':'secondary'} small" id="scanModeQr" style="margin:0;">${esc(FL().qrMode)}</button><button class="btn ${scanState.mode==='face'?'':'secondary'} small" id="scanModeFace" style="margin:0;">${esc(FL().faceMode)}</button>${userRole==='admin'?`<button class="btn ${scanState.mode==='fee'?'':'secondary'} small" id="scanModeFee" style="margin:0;">${lang==='ur'?'فیس':'Fees'}</button>`:''}</div>
   <div class="card"><div style="position:relative;max-width:420px;margin:0 auto;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:3/4;"><video id="scanVideo" playsinline muted style="width:100%;height:100%;object-fit:cover;display:block;"></video><div style="position:absolute;inset:18%;border:3px solid rgba(232,200,114,.9);border-radius:18px;pointer-events:none;"></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;"><button class="btn" id="scanToggle" style="margin:0;">${scanState.on?t().scanStop:t().scanStart}</button><button class="btn secondary" id="scanFlip" style="margin:0;">${t().scanFlip}</button></div></div>
   <div id="scanResult">${scanResultHTML()}</div>${userRole==='admin' ? `<div class="card" id="attCfgBox">${attCfgHTML()}</div>` : ''}<div class="section-heading">${t().scanToday}</div><div id="scanList">${scanListHTML()}</div>`;
@@ -1818,12 +1819,39 @@ async function scanTick(){
   if(scanState.on) scanState.timer = setTimeout(scanTick, 140);
 }
 function onCode(text){
+  if(scanState.mode==='fee') return feeCode(text);
   const m = /^HUDS:([0-9a-f]{16})$/.exec(text.trim());
   const now = Date.now();
   if(!m){ if(now - scanState.last.t > 3000){ scanState.last = {tok:'?', t:now}; scanState.result={error:t().scanBadQr}; beep('bad'); refreshScanLists(); } return; }
   if(m[1]===scanState.last.tok && now - scanState.last.t < 4000) return;
   scanState.last = {tok:m[1], t:now}; doScan(m[1]);
 }
+/* Fees mode on the scan page (admin): a child's QR card marks this month's fee received at once (server fin_scan). */
+async function feeCode(text){
+  const now=Date.now(), tx=String(text).trim();
+  if(!/^HUDS:[0-9a-f]{16}$/.test(tx)){ if(now-scanState.last.t>3000){ scanState.last={tok:'?',t:now}; scanState.feeRes=null; scanState.flash=t().scanBadQr; beep('bad'); refreshScanLists(); } return; }
+  if(tx===scanState.last.tok && now-scanState.last.t<5000) return;
+  scanState.last={tok:tx,t:now}; scanState.busy=true;
+  try{ const {data,error}=await sb.rpc('fin_scan',{p_username:adminUser,p_password:adminPass,p_text:tx}); if(error) throw error;
+    scanState.feeRes=data; scanState.feeUndone=false; scanState.flash=''; beep(data.status==='done'||data.status==='already'?'in':'bad'); }
+  catch(e){ const m=String((e&&e.message)||e); scanState.feeRes=null;
+    scanState.flash=/not_found/.test(m)?(lang==='ur'?'یہ کارڈ کسی بچے کا نہیں ملا۔':'No child found for this card.'):/forbidden|unauthorized/.test(m)?(lang==='ur'?'اس اکاؤنٹ کو فیس کی اجازت نہیں۔':'This account may not take fees.'):m; beep('bad'); }
+  scanState.busy=false; refreshScanLists();
+}
+function feeResultHTML(){
+  const r=scanState.feeRes, ur=lang==='ur';
+  if(!r) return `<div class="card" style="text-align:center;color:var(--muted);">${scanState.flash?`<div style="color:var(--bad);font-weight:700;">${esc(scanState.flash)}</div>`:(ur?'فیس: بچے کے کارڈ کا کیو آر کیمرے کے سامنے رکھیں۔ اس مہینے کی فیس فوراً وصول لکھ دی جائے گی۔':"Fees: hold the child's card QR in front of the camera. This month's fee is marked received at once.")}</div>`;
+  const s=r.status, k=r.student||{}, f=r.fee||{}, und=scanState.feeUndone;
+  const [msg,col]= und?[ur?'واپس لے لیا گیا':'Taken back','var(--bad)']: s==='done'?[ur?'✓ فیس وصول ہو گئی':'✓ Fee received','var(--ok)']: s==='already'?[ur?'اس مہینے کی فیس پہلے ہی وصول ہے':'Already received this month','#b8860b']:
+    s==='free'?[ur?'اس بچے کی فیس معاف ہے۔':"This child's fee is waived.",'#b8860b']: s==='no_fee'?[ur?'اس بچے کی فیس مقرر نہیں۔':'No fee is set for this child.','var(--bad)']:[s,'inherit'];
+  return `<div class="card"><div style="font-size:20px;font-weight:800;color:${col}">${msg}</div><b>#${esc(k.roll)} ${esc(k.name||'')}</b><div class="hint">${esc(k.cls||'')}${k.guardian?' · '+esc(k.guardian):''}</div>`+
+    (f.no?`<div style="color:var(--ok);font-weight:700">${ur?'رسید':'Raseed'} #${esc(f.no)} · Rs ${Math.round(+f.paid||0).toLocaleString('en-US')}</div>`:'')+
+    `<div>${(r.months||[]).map(m=>`<span style="margin-inline-end:8px;color:${m.paid?'var(--ok)':'var(--bad)'}">${esc(m.month)} ${m.paid?'✓':'✗'}</span>`).join('')}</div>`+
+    (s==='done'&&!und?`<button class="btn secondary small" id="feeUndo" style="color:var(--bad)">${ur?'غلطی سے ہوا؟ واپس لیں':'Done by mistake? Take back'}</button>`:'')+`</div>`;
+}
+document.addEventListener('click', async e=>{ const b=e.target&&e.target.closest&&e.target.closest('#feeUndo'); if(!b) return; const r=scanState.feeRes; if(!r) return; b.disabled=true;
+  try{ const {error}=await sb.rpc('fee_mark',{p_username:adminUser,p_password:adminPass,p_student:r.student.id,p_month:r.month,p_paid:false}); if(error) throw error; scanState.feeUndone=true; refreshScanLists(); }
+  catch(x){ alert((x&&x.message)||x); b.disabled=false; } });
 async function doScan(tok, sid){
   scanState.busy = true;
   try{
@@ -1844,7 +1872,8 @@ async function doScan(tok, sid){
 }
 function bindScanEvents(){
   attachVideo(); if(userRole==='admin'){ if(!attCfg) loadAttSettings(); bindCfg(); }
-  const mq = el('scanModeQr'), mf = el('scanModeFace');
+  const mq = el('scanModeQr'), mf = el('scanModeFace'), mfe = el('scanModeFee');
+  if(mfe) mfe.onclick = ()=>{ if(scanState.mode==='fee') return; scanState.mode='fee'; scanState.facing='environment'; stopScan(); faceSt.cand=null; scanState.result=null; scanState.feeRes=null; scanState.flash=''; render(); };
   if(mq) mq.onclick = ()=>{ if(scanState.mode==='qr') return; scanState.mode='qr'; scanState.facing='environment'; stopScan(); faceSt.cand=null; scanState.result=null; scanState.flash=''; render(); };
   if(mf) mf.onclick = ()=>{ if(scanState.mode==='face') return; scanState.mode='face'; scanState.facing='user'; stopScan(); faceSt.cand=null; scanState.result=null; scanState.flash=''; render(); };
   const tg = el('scanToggle'); if(tg) tg.onclick = ()=>{ if(scanState.on){ stopScan(); tg.textContent=t().scanStart; } else startScan(); };
