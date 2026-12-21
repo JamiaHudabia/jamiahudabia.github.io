@@ -3887,5 +3887,15 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
 })();
 </script>
 
+<script>
+/* First visit: Pakistan (time zone / browser language Urdu) opens in Urdu, everybody else in English; the choice is remembered (same key as the finance site). */
+(function(){
+  let saved=null; try{ saved=localStorage.getItem("hud_lang"); }catch(e){}
+  const tz=((Intl.DateTimeFormat().resolvedOptions()||{}).timeZone)||"", nl=(navigator.language||"").toLowerCase();
+  const want=(saved==="ur"||saved==="en")?saved:((tz==="Asia/Karachi"||nl.indexOf("ur")===0)?"ur":"en");
+  const _set=setLang; setLang=function(l){ _set(l); try{ localStorage.setItem("hud_lang",l); }catch(e){} };
+  if(want!==lang) setLang(want); else { try{ localStorage.setItem("hud_lang",want); }catch(e){} }
+})();
+</script>
 </body>
 </html>
