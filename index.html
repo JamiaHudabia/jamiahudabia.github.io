@@ -3514,16 +3514,50 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   const TAR={hifz:'شهادة حفظ القرآن الكريم',nazira:'شهادة ناظرة القرآن الكريم',qaida:'شهادة القاعدة النورانية',tajweed:'شهادة التجويد',qiraat:'شهادة القراءات',tarjuma:'شهادة ترجمة القرآن الكريم',tafseer:'شهادة تفسير القرآن الكريم','alim course':'شهادة العالمية','aalima course':'شهادة العالمية'};
   const GAR={mumtaz:'ممتاز','jayyid jiddan':'جيد جدًا',jayyid:'جيد',maqbool:'مقبول'};
   const FLOWER=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><g transform="translate(15 15)">'+[0,60,120,180,240,300].map(a=>'<ellipse rx="3.2" ry="5.6" cy="-6.2" fill="#1E88C8" stroke="#0F5A8C" stroke-width=".5" transform="rotate('+a+')"/>').join('')+'<circle r="2.6" fill="#E59A1E"/></g></svg>');
+  // border, seal and stamp drawn as SVG in a 842 x 595 box (same drawing as the staff app)
+  function sanadSvg(){
+    const W=842,H=595,B='#1E88C8',BD='#0F5A8C',BL='#8CC8F0',BG='#EAF4FB',O='#E8892A',OL='#FAD9A8',GD='#B86E00';
+    let g='';
+    const ros=(x,y,r)=>{ let p=''; for(let i=0;i<8;i++){ p+='<ellipse cx="'+x+'" cy="'+(y-r*0.56)+'" rx="'+(r*0.26)+'" ry="'+(r*0.44)+'" fill="'+B+'" stroke="'+BD+'" stroke-width=".7" transform="rotate('+(i*45)+' '+x+' '+y+')"/>'; } return p+'<circle cx="'+x+'" cy="'+y+'" r="'+(r*0.3)+'" fill="'+BD+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*0.16)+'" fill="'+BL+'"/>'; };
+    const lv=(x,y,r,vert)=>'<g transform="rotate('+(vert?90:0)+' '+x+' '+y+')">'+[-1,1].map(sg=>'<path d="M'+x+' '+y+' Q'+(x+sg*r*0.9)+' '+(y-r*0.9)+' '+(x+sg*r*1.5)+' '+y+' Q'+(x+sg*r*0.9)+' '+(y+r*0.9)+' '+x+' '+y+'Z" fill="'+BL+'" stroke="'+BD+'" stroke-width=".6"/>').join('')+'<circle cx="'+x+'" cy="'+y+'" r="'+(r*0.22)+'" fill="'+BD+'"/></g>';
+    const kn=(x,y,r,vert)=>'<g transform="rotate('+(vert?90:0)+' '+x+' '+y+')"><ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+(r*0.62)+'" fill="'+OL+'" stroke="'+O+'" stroke-width="1.6"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+(r-2)+'" ry="'+(r*0.62-2)+'" fill="none" stroke="'+GD+'" stroke-width=".5"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*0.18)+'" fill="'+O+'"/></g>';
+    const run=(x0,y0,x1,y1,vert,step,f)=>{ const n=Math.max(1,Math.floor(Math.hypot(x1-x0,y1-y0)/step)); let o=''; for(let i=0;i<=n;i++) o+=f(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,i,vert); return o; };
+    // watermark
+    g+='<g fill="#146B3A" opacity=".07" font-size="11" font-family="Amiri,serif">'; for(let y=90,row=0;y<H-78;y+=22,row++) for(let x=80+(row%2)*30;x<W-110;x+=86) g+='<text x="'+x+'" y="'+y+'">جامعة الحديبية</text>'; g+='</g>';
+    const b0=10,b1=44,m=(b0+b1)/2;
+    g+='<path d="M'+b0+' '+b0+'H'+(W-b0)+'V'+(H-b0)+'H'+b0+'Z M'+b1+' '+b1+'V'+(H-b1)+'H'+(W-b1)+'V'+b1+'Z" fill="'+BG+'" fill-rule="evenodd"/>';
+    g+='<rect x="'+b0+'" y="'+b0+'" width="'+(W-2*b0)+'" height="'+(H-2*b0)+'" fill="none" stroke="'+BD+'" stroke-width="1.2"/><rect x="'+b1+'" y="'+b1+'" width="'+(W-2*b1)+'" height="'+(H-2*b1)+'" fill="none" stroke="'+BD+'" stroke-width="1.2"/>';
+    const step=34, ed=(x,y,i,vert)=>i%2===0?ros(x,y,13):lv(x,y,9,vert);
+    g+=run(m,m,W-m,m,false,step,ed)+run(m,H-m,W-m,H-m,false,step,ed)+run(m,m+step,m,H-m-step,true,step,ed)+run(W-m,m+step,W-m,H-m-step,true,step,ed);
+    const k0=48,k1=64,km=(k0+k1)/2;
+    g+='<rect x="'+k0+'" y="'+k0+'" width="'+(W-2*k0)+'" height="'+(H-2*k0)+'" fill="none" stroke="'+O+'"/><rect x="'+k1+'" y="'+k1+'" width="'+(W-2*k1)+'" height="'+(H-2*k1)+'" fill="none" stroke="'+O+'"/>';
+    const ch=(x,y,i,vert)=>kn(x,y,7.5,vert);
+    g+=run(km+10,km,W-km-10,km,false,15,ch)+run(km+10,H-km,W-km-10,H-km,false,15,ch)+run(km,km+10,km,H-km-10,true,15,ch)+run(W-km,km+10,W-km,H-km-10,true,15,ch);
+    g+='<rect x="70" y="70" width="'+(W-140)+'" height="'+(H-140)+'" fill="none" stroke="#222" stroke-width="2"/><rect x="74" y="74" width="'+(W-148)+'" height="'+(H-148)+'" fill="none" stroke="#222" stroke-width=".7"/>';
+    const seal=(cx,cy,r,col,id)=>'<g fill="none" stroke="'+col+'"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" stroke-width="1.6"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r-4)+'" stroke-width=".8"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*0.56)+'" stroke-width=".8"/></g>'+
+      '<defs><path id="'+id+'a" d="M'+(cx-r*0.8)+' '+cy+' A'+(r*0.8)+' '+(r*0.8)+' 0 0 1 '+(cx+r*0.8)+' '+cy+'"/><path id="'+id+'b" d="M'+(cx-r*0.75)+' '+(cy+r*0.25)+' A'+(r*0.8)+' '+(r*0.8)+' 0 0 0 '+(cx+r*0.75)+' '+(cy+r*0.25)+'"/></defs>'+
+      '<text fill="'+col+'" font-family="Amiri,serif" font-weight="700" font-size="'+(r*0.27)+'" text-anchor="middle"><textPath href="#'+id+'a" startOffset="50%">جامعة الحديبية</textPath></text>'+
+      '<text fill="'+col+'" font-family="Amiri,serif" font-size="'+(r*0.2)+'" text-anchor="middle"><textPath href="#'+id+'b" startOffset="50%">كوجرانواله · باكستان</textPath></text>'+
+      '<text x="'+cx+'" y="'+(cy+r*0.11)+'" fill="'+col+'" font-size="'+(r*0.3)+'" text-anchor="middle">★</text>';
+    g+=seal(122,116,34,'#0B6B3A','sl')+seal(170,H-128,32,'#1A3F9A','st');
+    if(typeof LOGO_IMG!=='undefined') g+='<image href="'+LOGO_IMG+'" x="'+(W-84-150)+'" y="84" width="150" height="60" preserveAspectRatio="xMidYMin meet"/>';
+    return '<svg class="s3bg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>';
+  }
+  function hijriYear(d){ try{ return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z')).replace(/\D/g,''); }catch(e){ return ''; } }
   function sanadHTML(c){
-    const k=(c.course||'').toLowerCase(), son=c.son!==false, nA=c.name_ur||c.name, fA=c.guardian_ur||c.guardian, gk=(c.grade||'').toLowerCase();
+    const k=(c.course||'').toLowerCase(), son=c.son!==false, nA=c.name_ur||c.name, fA=c.guardian_ur||c.guardian, gk=(c.grade||'').toLowerCase(), hy=hijriYear(c.date_to);
     const title=TAR[k]||('شهادة إتمام '+(CAR[k]||esc(c.course)));
-    const body='الحمد لله رب العالمين، والصلاة والسلام على خاتم النبيين سيدنا محمد وعلى آله وصحبه أجمعين، وبعد:<br>تشهد إدارة <span class="g">جامعة الحديبية</span> بأن '+(son?'الطالب':'الطالبة')+' <b>'+esc(nA)+'</b>'+(fA?' '+(son?'بن':'بنت')+' <b>'+esc(fA)+'</b>':'')+(c.dob?' '+(son?'المولود':'المولودة')+' عام <b>'+esc(String(c.dob).slice(0,4))+'</b>':'')+(c.city?' من <b>'+esc(c.city)+'</b>':'')+' '+(son?'قد أتمّ':'قد أتمّت')+' <span class="g">'+(CAR[k]||esc(c.course))+'</span>'+(c.date_from?' في الفترة من <b><bdi>'+day(c.date_from)+'</bdi></b> إلى <b><bdi>'+day(c.date_to)+'</bdi></b>':' بتاريخ <b><bdi>'+day(c.date_to)+'</bdi></b>')+' في الجامعة'+(c.grade?'، '+(son?'ونجح':'ونجحت')+' في الاختبار بتقدير <span class="gr">'+esc(GAR[gk]||c.grade)+'</span>':'')+'، وبناءً على ذلك '+(son?'منحته':'منحتها')+' الجامعة هذه الشهادة.<br><span class="g">نسأل الله تعالى أن يجعل القرآن الكريم ربيع قلبه، وأن يوفقه للعمل به، وأن ينفع به الإسلام والمسلمين. والله الموفق.</span>';
-    const ph=photos[c.student_id];
-    return '<div class="sanad2" style="-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#FFFDF5 url(\'data:image/svg+xml;utf8,'+FLOWER+'\') repeat;background-size:9mm 9mm"><div style="position:absolute;inset:10mm;background:#FFFDF5;border:2.6mm dotted #E59A1E"></div><div class="bd3"></div><div class="wm">'+'جامعة الحديبية &nbsp; '.repeat(260)+'</div>'+
-      '<div class="no">رقم الشهادة: '+esc(c.no)+'<br><small style="font-family:Arial">No. '+esc(c.no)+'</small></div>'+(ph?'<img class="ph" src="'+ph+'" alt="">':'<div class="ph">صورة</div>')+
-      '<div class="in">'+(typeof LOGO_IMG!=='undefined'?'<img class="logo" src="'+LOGO_IMG+'" alt="">':'')+'<div class="bis">بسم الله الرحمن الرحيم</div><div class="ti">'+title+'</div><div class="bo">'+body+'</div></div>'+
-      '<div class="sg"><div>توقيع المدرّس<small>'+esc(c.teacher||'')+'</small></div><div>التاريخ: <bdi>'+day(c.issued_on||c.date_to)+'</bdi></div><div>توقيع المدير<small>Omer Chugtai Saab</small></div></div>'+
-      (c.verify_code?'<div class="qr"><div data-q="https://jamiahudabia.github.io/sanad.html?n='+esc(c.no)+'&c='+esc(c.verify_code)+'"></div>Scan to verify</div>':'')+'</div>';
+    const bd=x=>'<bdi>'+x+'</bdi>';
+    const body='الحمد لله رب العالمين، والصلاة والسلام على خاتم النبيين سيدنا محمد وعلى آله وصحبه أجمعين، وبعد:<br>'+
+      'تشهد رئاسة <span class="g">جامعة الحديبية، باكستان</span> بأنّ '+(son?'الطالب':'الطالبة')+': <b>'+esc(nA)+'</b>'+(fA?'  '+(son?'بن':'بنت')+': <b>'+esc(fA)+'</b>':'')+(c.dob?'  '+(son?'المولود':'المولودة')+' عام: <b>'+bd(esc(String(c.dob).slice(0,4)))+'</b>':'')+(c.city?'  من: <b>'+esc(c.city)+'</b>':'')+'<br>'+
+      (son?'قد أتمّ':'قد أتمّت')+' <span class="g">'+(CAR[k]||esc(c.course))+'</span> '+(son?'ونجح':'ونجحت')+' في الاختبار الذي انعقد تحت إشراف الجامعة'+(c.grade?' بتقدير: <span class="gr">'+esc(GAR[gk]||c.grade)+'</span>':'')+'  عام: <b>'+(hy?bd(hy)+'هـ  ':'')+bd(esc(String(c.date_to).slice(0,4)))+'م</b><br>'+
+      'وبناءً على ذلك قرّر مجلس الجامعة منح'+(son?'ه':'ها')+' هذه الشهادة، ونوصي'+(son?'ه':'ها')+' بتقوى الله عزّ وجلّ، وأن '+(son?'يتعاهد':'تتعاهد')+' القرآن الكريم بتلاوته آناء الليل وأطراف النهار، وأن '+(son?'يعمل':'تعمل')+' به. والله الموفق.';
+    return '<div class="sanad3" style="-webkit-print-color-adjust:exact;print-color-adjust:exact">'+sanadSvg()+
+      '<div class="s3no">'+esc(c.no)+'</div>'+
+      '<div class="s3in"><div class="s3bis">بسم الله الرحمن الرحيم</div><div class="s3ti">'+title+'</div><div class="s3bo">'+body+'</div></div>'+
+      '<div class="s3sg"><div>توقيع المدرّس<small>'+esc(c.teacher||'')+'</small></div><div>ناظم التعليمات<small>&nbsp;</small></div><div>مهتمم الجامعة<small>Omer Chugtai Saab</small></div></div>'+
+      '<div class="s3ft"><span>رقم الشهادة: '+bd(esc(c.no))+'</span><span>التاريخ: '+bd(day(c.issued_on||c.date_to))+'</span></div>'+
+      (c.verify_code?'<div class="s3qr"><div data-q="https://jamiahudabia.github.io/sanad.html?n='+esc(c.no)+'&c='+esc(c.verify_code)+'"></div>Scan to verify</div>':'')+'</div>';
   }
   function oldSanadHTML(c){
     const nU=c.name_ur||c.name, gU=c.guardian_ur||c.guardian, rel=c.son?'ولد':'بنت', cu=CUR[(c.course||'').toLowerCase()]||c.course, gr=c.grade?(GUR[c.grade.toLowerCase()]||c.grade):'';
@@ -3534,13 +3568,13 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       <div class="signs"><div class="sg"><span class="ur">دستخط</span><br><b>Omer Chugtai Saab</b></div><div class="seal ur">مہر</div><div class="sg"><span class="ur">دستخط استاد</span><br><b>${esc(c.teacher||'')}</b></div></div>
       <div class="foot"><span>Sanad No. ${esc(c.no)}</span><span>Tareekh: ${day(c.issued_on)}</span></div></div>`;
   }
-  function printSanad(c){ const p=el('sanadPrint'); p.innerHTML=sanadHTML(c); p.querySelectorAll('[data-q]').forEach(d=>{ if(window.QRCode) new QRCode(d,{text:d.dataset.q,width:88,height:88,correctLevel:QRCode.CorrectLevel.M}); }); document.body.classList.add('sanadprint'); setTimeout(()=>{ window.print(); setTimeout(()=>document.body.classList.remove('sanadprint'),500); },300); }
+  function printSanad(c){ const p=el('sanadPrint'); p.innerHTML=sanadHTML(c); p.querySelectorAll('[data-q]').forEach(d=>{ if(window.QRCode) new QRCode(d,{text:d.dataset.q,width:120,height:120,correctLevel:QRCode.CorrectLevel.M}); }); document.body.classList.add('sanadprint'); setTimeout(()=>{ window.print(); setTimeout(()=>document.body.classList.remove('sanadprint'),500); },300); }
   function sanadPage(){
     if(!admin()) return `<div class="card">${T('','Only an admin can give certificates.','صرف ایڈمن سند دے سکتا ہے۔')}</div>`;
     if(certs===null){ rpc('cert_list',{}).then(d=>{ certs=d||[]; if(page==='sanad') render(); }).catch(()=>{ certs=[]; }); }
     const teachers=[...new Set((shobaData||[]).flatMap(s=>(s.groups||[]).flatMap(g=>g.teachers||[])))];
     if(certForm) return `<h2 class="page-title">${T('','New certificate','نئی سند')}</h2><button class="btn secondary small" id="cfBack">← ${T('','Certificates','اسناد')}</button>
-      <div class="card"><label>${T('','Child','بچہ')}</label><select id="cfKid"><option value="">—</option>${students.slice().sort((a,b)=>a.roll-b.roll).map(s=>`<option value="${esc(s.id)}">#${esc(s.roll)} ${esc(s.name)} (${esc(s.cls)})</option>`).join('')}</select>
+      <div class="card"><label>${T('','Child (or leave empty and write the name below, e.g. your own certificate)','بچہ (یا خالی چھوڑیں اور نیچے نام لکھیں، جیسے اپنی سند)')}</label><select id="cfKid"><option value="">${T('','— not in the list —','— فہرست میں نہیں —')}</option>${students.slice().sort((a,b)=>a.roll-b.roll).map(s=>`<option value="${esc(s.id)}">#${esc(s.roll)} ${esc(s.name)} (${esc(s.cls)})</option>`).join('')}</select>
       <label>${T('','Name (English)','نام (انگریزی)')}</label><input id="cfN"><label>${T('','Name (Urdu)','نام (اردو)')}</label><input id="cfNu">
       <label>${T('','Son / daughter','ولد / بنت')}</label><select id="cfSon"><option value="1">ولد (son)</option><option value="0">بنت (daughter)</option></select>
       <label>${T('','Father','والد')}</label><input id="cfG"><label>${T('','Father (Urdu)','والد (اردو)')}</label><input id="cfGu">
@@ -3552,12 +3586,15 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       <div id="cfErr" style="color:var(--bad);margin-top:8px"></div><button class="btn" id="cfSave" style="margin-top:12px">${T('','Make certificate','سند بنائیں')}</button></div>`;
     return `<h2 class="page-title">${T('','Certificates (Sanad)','اسناد')}</h2><p class="page-sub">${T('','For a child who completed a course. Print, then the teacher and Omer Chugtai Saab sign with a pen.','کورس مکمل ہونے پر۔ پرنٹ کے بعد استاد اور عمر چغتائی صاحب قلم سے دستخط کریں۔')}</p>
       <button class="btn" id="cfNew">+ ${T('','New certificate','نئی سند')}</button>`+
-      (certs===null?`<div class="card">…</div>`:certs.length?`<div class="card">${certs.map((c,i)=>`<div class="hskid"><div style="flex:1"><b>#${esc(c.no)} ${esc(c.name)}</b><br><small style="color:var(--muted)">${esc(c.course)} · ${day(c.date_from)||'?'} - ${day(c.date_to)}</small></div><button class="btn secondary small cfPr" data-i="${i}">${T('','Print','پرنٹ')}</button> <button class="btn secondary small cfDel" data-i="${i}" style="color:var(--bad)">${T('','Delete','مٹائیں')}</button></div>`).join('')}</div>`:`<div class="card">${T('','No certificate given yet.','ابھی کوئی سند نہیں دی گئی۔')}</div>`);
+      (certs===null?`<div class="card">…</div>`:certs.length?`<div class="card">${certs.map((c,i)=>`<div class="hskid"><div style="flex:1"><b>#${esc(c.no)} ${esc(c.name)}</b><br><small style="color:var(--muted)">${esc(c.course)} · ${day(c.date_from)||'?'} - ${day(c.date_to)}</small></div><button class="btn secondary small cfPr" data-i="${i}">${T('','Print','پرنٹ')}</button> <button class="btn secondary small cfEd" data-i="${i}">${T('','Change','بدلیں')}</button> <button class="btn secondary small cfDel" data-i="${i}" style="color:var(--bad)">${T('','Delete','مٹائیں')}</button></div>`).join('')}</div>`:`<div class="card">${T('','No certificate given yet.','ابھی کوئی سند نہیں دی گئی۔')}</div>`);
   }
   function bindSanad(){
     const nb=el('cfNew'); if(nb) nb.onclick=()=>{ certForm=true; render(); };
     const bk=el('cfBack'); if(bk) bk.onclick=()=>{ certForm=false; render(); };
     document.querySelectorAll('.cfPr').forEach(b=>b.onclick=()=>printSanad(certs[+b.dataset.i]));
+    document.querySelectorAll('.cfEd').forEach(b=>b.onclick=()=>{ certForm=Object.assign({},certs[+b.dataset.i]); render(); });
+    if(certForm&&typeof certForm==='object'){ const c=certForm, sv2=(id,x)=>{ const e=el(id); if(e) e.value=x==null?'':x; };
+      sv2('cfKid',c.student_id||''); sv2('cfN',c.name); sv2('cfNu',c.name_ur); sv2('cfG',c.guardian); sv2('cfGu',c.guardian_ur); sv2('cfSon',c.son===false?'0':'1'); sv2('cfC',c.course); sv2('cfF',c.date_from); sv2('cfT',c.date_to); sv2('cfTe',c.teacher); sv2('cfGr',c.grade||''); sv2('cfDob',c.dob); sv2('cfCity',c.city); const kk=el('cfKid'); if(kk) kk.disabled=true; }
     document.querySelectorAll('.cfDel').forEach(b=>b.onclick=async()=>{ const c=certs[+b.dataset.i]; if(!confirm(T('','Delete certificate #'+c.no+'? Its QR will then say "not real".','سند نمبر '+c.no+' مٹا دیں؟ اس کا QR پھر "اصلی نہیں" دکھائے گا۔'))) return; try{ await rpc('cert_delete',{p_id:c.id}); certs=null; render(); }catch(e){ alert(errText(e)); } });
     const kid=el('cfKid'); if(kid) kid.onchange=()=>{ const s=students.find(x=>x.id===kid.value); if(!s) return;
       el('cfN').value=s.name||''; el('cfNu').value=s.name_ur||''; el('cfG').value=s.guardian||''; el('cfGu').value=s.guardian_ur||'';
@@ -3565,9 +3602,9 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       const g=(shobaData||[]).flatMap(x=>x.groups||[]).find(g=>g.classes.includes(s.cls)&&g.teachers.length); if(g) el('cfTe').value=g.teachers.join(' / ');
       const k=Object.keys(CUR).find(k=>s.cls.toLowerCase().includes(k)); if(k) el('cfC').value=k.replace(/\b\w/g,x=>x.toUpperCase()); };
     const sv=el('cfSave'); if(sv) sv.onclick=async()=>{ const v=id=>el(id).value.trim(); const err=el('cfErr'); err.textContent='';
-      if(!v('cfKid')||!v('cfC')||!v('cfT')){ err.textContent=T('','Choose the child, course and end date.','بچہ، کورس اور آخری تاریخ لکھیں۔'); return; }
+      if(!v('cfN')||!v('cfC')||!v('cfT')){ err.textContent=T('','Write the name, course and end date.','نام، کورس اور آخری تاریخ لکھیں۔'); return; }
       sv.disabled=true;
-      try{ const c=await rpc('cert_issue_v2',{p_dob:v('cfDob')||null,p_city:v('cfCity'),p_student:v('cfKid'),p_course:v('cfC'),p_from:v('cfF')||null,p_to:v('cfT'),p_teacher:v('cfTe'),p_grade:v('cfGr')||null,p_son:v('cfSon')==='1',p_name:v('cfN'),p_name_ur:v('cfNu'),p_guardian:v('cfG'),p_guardian_ur:v('cfGu')});
+      try{ const ed=(certForm&&typeof certForm==='object')?certForm:null; const c=await rpc(ed?'cert_update':'cert_issue_v2',{...(ed?{p_id:ed.id}:{p_student:v('cfKid')||null}),p_dob:v('cfDob')||null,p_city:v('cfCity'),p_course:v('cfC'),p_from:v('cfF')||null,p_to:v('cfT'),p_teacher:v('cfTe'),p_grade:v('cfGr')||null,p_son:v('cfSon')==='1',p_name:v('cfN'),p_name_ur:v('cfNu'),p_guardian:v('cfG'),p_guardian_ur:v('cfGu')});
         certs=null; certForm=false; render(); printSanad(c);
       }catch(e){ err.textContent=errText(e); sv.disabled=false; } };
   }
@@ -3590,6 +3627,21 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
 .diary table{width:100%;border-collapse:collapse;font-size:11px}.diary td,.diary th{border:1px solid #bbb;padding:3px 5px;vertical-align:top}.diary th{background:#e8f3ee}
 .diary .sig{display:flex;justify-content:space-between;margin-top:40px}.diary .sig span{border-top:1px solid #111;width:60mm;padding-top:2px;font-size:11px}
 /* Arabic sanad (our own border; Jamia Hudabia instead of Wifaq) */
+.sanad3{width:297mm;height:210mm;position:relative;background:#FFFEF8;color:#222;overflow:hidden;font-family:'Amiri','Traditional Arabic','Times New Roman',serif;box-sizing:border-box}
+.sanad3 .s3bg{position:absolute;inset:0;width:100%;height:100%}
+.sanad3 bdi{unicode-bidi:isolate;direction:ltr}
+.sanad3 .s3no{position:absolute;left:24.7mm;top:53.6mm;width:36.7mm;text-align:center;color:#B3261E;font:700 17px Arial,sans-serif}
+.sanad3 .s3in{position:absolute;left:36.7mm;right:36.7mm;top:26mm;text-align:center;direction:rtl}
+.sanad3 .s3bis{color:#0B6B3A;font-size:13px}
+.sanad3 .s3ti{color:#0B6B3A;font-size:48px;font-weight:700;line-height:1.25}
+.sanad3 .s3bo{font-size:20px;line-height:2.05;margin-top:2mm}
+.sanad3 .s3bo b{color:#143C78;border-bottom:1px dotted #143C78;padding:0 4px}.sanad3 .s3bo .g{color:#0B6B3A}.sanad3 .s3bo .gr{color:#B86E00;font-weight:700}
+.sanad3 .s3sg{position:absolute;bottom:40mm;left:85mm;right:30mm;display:flex;justify-content:space-between;direction:rtl}
+.sanad3 .s3sg div{width:50mm;border-top:1px solid #222;text-align:center;font-size:15px;color:#0B6B3A;font-weight:700}
+.sanad3 .s3sg small{display:block;color:#222;font:700 11px Arial,sans-serif}
+.sanad3 .s3ft{position:absolute;right:32mm;left:80mm;bottom:27mm;font-size:14px;font-weight:700;direction:rtl;display:flex;justify-content:space-between}
+.sanad3 .s3qr{position:absolute;left:29.6mm;bottom:25mm;text-align:center;font:7px Arial,sans-serif}
+.sanad3 .s3qr img,.sanad3 .s3qr canvas{width:16mm!important;height:16mm!important}
 .sanad2{width:297mm;height:210mm;box-sizing:border-box;position:relative;background:#FFFDF5;color:#222;overflow:hidden;font-family:'Amiri','Traditional Arabic','Times New Roman',serif}
 .sanad2 .bd1{position:absolute;inset:4mm;border:7mm solid transparent;border-image:repeating-radial-gradient(circle at 50% 50%,#1E88C8 0 2.2mm,#0F5A8C 2.2mm 2.6mm,#fffdf5 2.6mm 3.4mm) 30 round}
 .sanad2 .bd2{position:absolute;inset:12.5mm;border:3.5mm dotted #E59A1E}
@@ -3743,7 +3795,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
         <div id="pmE" style="margin-top:8px"></div><button class="btn" id="pmSend" style="margin-top:8px">${T('Send','بھیجیں')}</button></div>`;
     } else {
       if(preqs===null){ rpc('preq_list').then(d=>{ preqs=d||[]; if(page==='parents') render(); }).catch(e=>{ preqs=[]; alert(err(e)); }); return h+'<div class="card">…</div>'; }
-      h+=`<div class="card">${preqs.length?preqs.map(r=>`<div class="v24row"><div class="grow"><b>#${esc(r.roll)} ${esc(r.name)}</b> · ${esc(r.cls)}<br>${r.kind==='diary'?T('Diary','ڈائری'):T('Attendance report','حاضری رپورٹ')}: ${esc(r.from)} – ${esc(r.to)}${r.note?'<br><small>'+esc(r.note)+'</small>':''}</div>${r.status==='pending'?`<button class="btn small prOk" data-id="${esc(r.id)}">${T('Approve','منظور')}</button><button class="btn secondary small prNo" data-id="${esc(r.id)}">${T('Reject','رد')}</button>`:`<span class="rchip ${r.status==='approved'?'ok':'bad'}">${esc(r.status)}</span>`}</div>`).join(''):T('No requests.','کوئی درخواست نہیں۔')}</div>`;
+      h+=`<div class="card">${preqs.length?preqs.map(r=>`<div class="v24row"><div class="grow"><b>#${esc(r.roll)} ${esc(r.name)}</b> · ${esc(r.cls)}<br>${r.kind==='diary'?T('Diary','ڈائری'):T('Attendance report','حاضری رپورٹ')}: ${esc(r.from)} – ${esc(r.to)}${r.note?'<br><small>'+esc(r.note)+'</small>':''}</div>${r.status==='pending'?`<button class="btn small prOk" data-id="${esc(r.id)}">${T('Approve','منظور')}</button><button class="btn secondary small prNo" data-id="${esc(r.id)}">${T('Reject','رد')}</button>`:`<span class="rchip ${r.status==='approved'?'ok':'bad'}">${esc(r.status)}</span>`} <button class="btn secondary small prDel" data-id="${esc(r.id)}" style="color:var(--bad)">${T('Delete','مٹائیں')}</button></div>`).join(''):T('No requests.','کوئی درخواست نہیں۔')}</div>`;
     }
     return h;
   }
@@ -3757,7 +3809,8 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       const txt=`Assalamu Alaikum. Jamia Hudabia app mein ${a.name} ka account:\nUsername: ${a.username}\nPIN: ${a.pin}\nApp: https://jamiahudabia.github.io/apps.html`;
       const ph=phonesOf(s.contact||'');
       const m=modal(`<h3 style="margin-top:0">#${esc(a.roll)} ${esc(a.name)}</h3><p class="mono">Username: ${esc(a.username)}<br>PIN: ${esc(a.pin)}</p>${ph.map((n,i)=>`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(txt)}">WhatsApp ${ph.length>1?i+1:''}</a> `).join('')}
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn secondary" id="p1Pr">${T('Print card','کارڈ پرنٹ')}</button><button class="btn secondary" id="p1Pin">${T('New PIN','نیا پن')}</button><button class="btn secondary" id="p1Act">${a.active?T('Switch off','بند کریں'):T('Switch on','چالو کریں')}</button><button class="btn secondary" id="p1X">${T('Close','بند')}</button></div>`);
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn secondary" id="p1Pr">${T('Print card','کارڈ پرنٹ')}</button><button class="btn secondary" id="p1Pin">${T('New PIN','نیا پن')}</button><button class="btn secondary" id="p1Act">${a.active?T('Switch off','بند کریں'):T('Switch on','چالو کریں')}</button><button class="btn secondary" id="p1Del" style="color:var(--bad)">${T('Delete account','اکاؤنٹ مٹائیں')}</button><button class="btn secondary" id="p1X">${T('Close','بند')}</button></div>`);
+      m.querySelector('#p1Del').onclick=async()=>{ if(!confirm(T('Delete this account? The phone login ends.','یہ اکاؤنٹ مٹا دیں؟ فون سے لاگ اِن ختم ہو جائے گا۔'))) return; try{ await rpc('pa_delete',{p_student:a.student_id}); m.remove(); pacc=null; render(); }catch(e){ alert(err(e)); } };
       m.querySelector('#p1Pr').onclick=()=>printCards([a]);
       m.querySelector('#p1Pin').onclick=async()=>{ if(!confirm(T('Make a new PIN? The old phone login stops.','نیا پن بنائیں؟ پرانے فون کا لاگ اِن ختم ہو جائے گا۔'))) return; try{ await rpc('pa_reset',{p_student:a.student_id}); m.remove(); pacc=null; render(); }catch(e){ alert(err(e)); } };
       m.querySelector('#p1Act').onclick=async()=>{ try{ await rpc('pa_set_active',{p_student:a.student_id,p_on:!a.active}); m.remove(); pacc=null; render(); }catch(e){ alert(err(e)); } };
@@ -3771,6 +3824,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       el('pmSend').onclick=async()=>{ const t=el('pmT').value.trim(), e=el('pmE'); if(!t||!picked.size){ e.style.color='var(--bad)'; e.textContent=T('Write a message and tick children.','پیغام لکھیں اور بچے چنیں۔'); return; }
         try{ const n=await rpc('msg_send',{p_students:[...picked],p_body:t}); e.style.color='var(--ok)'; e.textContent=T('Sent to '+n+'.',n+' بچوں کو بھیج دیا۔'); el('pmT').value=''; picked.clear(); draw(); }catch(x){ e.style.color='var(--bad)'; e.textContent=err(x); } };
     }
+    q('.prDel',b=>b.onclick=async()=>{ if(!confirm(T('Delete this request?','یہ درخواست مٹا دیں؟'))) return; try{ await rpc('preq_delete',{p_id:b.dataset.id}); preqs=null; render(); }catch(e){ alert(err(e)); } });
     q('.prOk,.prNo',b=>b.onclick=async()=>{ try{ await rpc('preq_decide',{p_id:b.dataset.id,p_ok:b.classList.contains('prOk'),p_answer:''}); preqs=null; render(); }catch(e){ alert(err(e)); } });
   }
 
@@ -3822,70 +3876,24 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       try{ await rpc('leave_delete',{p_id:b.dataset.id}); await loadAdminData(); await loadLeaves(); render(); }catch(e){ alert(err(e)); } });
     document.querySelectorAll('.dyBtn').forEach(b=>b.onclick=()=>diaryModal(b.dataset.id));
   };
+  // bell: what is waiting, by kind (same as the staff app); a click opens the page where it is handled
+  let inbox=null;
+  async function loadInbox(){ if(!adminOK) return; try{ inbox=await rpc('staff_inbox'); renderBell(); }catch(e){} }
+  const _rb=renderBell;
+  renderBell=function(){ _rb.apply(this,arguments); try{
+    if(!inbox||!adminOK) return; const g=(inbox.groups||[]).filter(x=>x.count>0&&['leaves','requests','admissions'].includes(x.key));
+    const L={leaves:['Leave requests','چھٹی کی درخواستیں','attendance'],requests:["Parents' requests",'والدین کی درخواستیں','parents'],admissions:['Admission forms','داخلہ فارم','madrissa']};
+    const dot=el('bellDot'); if(dot&&g.length) dot.style.display='block';
+    const panel=el('bellPanel'); if(!panel||!g.length) return;
+    panel.insertAdjacentHTML('afterbegin', g.map(x=>'<div class="bn-item ibx" data-k="'+x.key+'" style="cursor:pointer;font-weight:700">'+(UR()?L[x.key][1]:L[x.key][0])+' <span class="rchip bad">'+x.count+'</span></div>').join(''));
+    panel.querySelectorAll('.ibx').forEach(d=>d.onclick=()=>{ const k=d.dataset.k; if(k==='requests'){ ptab='req'; preqs=null; } page=L[k][2]; render(); renderNav(); });
+  }catch(e){} };
+  const _lad2=loadAdminData; loadAdminData=async function(){ await _lad2.apply(this,arguments); loadInbox(); };
+  setInterval(loadInbox, 60000);
 })();
 </script>
 
-<style id="hud-venom">
-.btn,button{-webkit-touch-callout:none}
-#venomFx{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:visible;pointer-events:none;z-index:2147483000}
-</style>
-<script>
-/* Venom on buttons (same as the apps): hold a button, then drag - a black glossy liquid stretches from the button to the
-   finger/mouse with tendrils and snaps back when you let go. A normal click is unchanged; after a venom drag the click is
-   swallowed. Off when the phone/PC asks for reduced motion. */
-(function(){
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const NS='http://www.w3.org/2000/svg';
-  let st=null;
-  function svg(){ let s=document.getElementById('venomFx'); if(s) return s;
-    s=document.createElementNS(NS,'svg'); s.id='venomFx';
-    s.innerHTML='<defs><filter id="venomGoo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter><radialGradient id="venomShine" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#2a2f45"/><stop offset="1" stop-color="#06060b"/></radialGradient></defs><g id="venomBody" filter="url(#venomGoo)" fill="url(#venomShine)"></g><g id="venomTend" fill="none" stroke="#06060b" stroke-linecap="round"></g><g id="venomGloss" fill="#fff" opacity=".3"></g>';
-    document.body.appendChild(s); return s; }
-  function draw(){
-    if(!st) return; const s=svg(), body=s.querySelector('#venomBody'), tend=s.querySelector('#venomTend'), gl=s.querySelector('#venomGloss');
-    const t=(performance.now()-st.t0)/1000, grow=Math.min(1,t/0.18);
-    const ax=st.ax, ay=st.ay, bx=st.ax+st.px, by=st.ay+st.py, len=Math.hypot(st.px,st.py);
-    const wA=Math.min(st.h*0.42,26)*(0.5+0.5*grow), rB=(15+Math.sin(t*7)*1.6)*(0.4+0.6*grow);
-    let h=`<circle cx="${ax}" cy="${ay}" r="${wA}"/>`, tt='', g='';
-    if(len>2){ const n=Math.max(4,Math.round(len/14)); for(let i=1;i<=n;i++){ const f=i/n, w=Math.sin(t*5+f*6)*len*0.04*(1-Math.abs(0.5-f)*2);
-        const nx=-st.py/len, ny=st.px/len, r=wA+(rB-wA)*f-Math.sin(Math.PI*f)*Math.min(wA,rB)*0.45*Math.min(1,len/220);
-        h+=`<circle cx="${ax+st.px*f+nx*w}" cy="${ay+st.py*f+ny*w}" r="${Math.max(3,r)}"/>`; }
-      h+=`<circle cx="${bx}" cy="${by}" r="${rB}"/>`;
-      for(let k=0;k<5;k++){ const a=t*2+k*1.2566, cx=Math.cos(a), cy=Math.sin(a), L=rB+5+3*Math.sin(t*6+k);
-        h+=`<polygon points="${bx+cx*rB-cy*4},${by+cy*rB+cx*4} ${bx+cx*L},${by+cy*L} ${bx+cx*rB+cy*4},${by+cy*rB-cx*4}"/>`; }
-      const nx=-st.py/len, ny=st.px/len;
-      for(let i=0;i<4;i++){ const sd=(i-1.5)/1.5, ph=t*(4+i)+i*1.7, s0x=ax+nx*sd*wA*0.8, s0y=ay+ny*sd*wA*0.8, e0x=bx+nx*sd*rB*0.7, e0y=by+ny*sd*rB*0.7;
-        const c1x=ax+st.px*0.33+nx*(Math.sin(ph)*14), c1y=ay+st.py*0.33+ny*(Math.sin(ph)*14), c2x=ax+st.px*0.66-nx*(Math.sin(ph*1.3)*12), c2y=ay+st.py*0.66-ny*(Math.sin(ph*1.3)*12);
-        tt+=`<path d="M${s0x} ${s0y} C${c1x} ${c1y} ${c2x} ${c2y} ${e0x} ${e0y}" stroke-width="${3.2-i*0.6}"/>`; }
-      g=`<circle cx="${bx-rB*0.38}" cy="${by-rB*0.38}" r="${rB*0.28}"/>`; }
-    body.innerHTML=h; tend.innerHTML=tt; gl.innerHTML=g;
-    st.el.style.transform=`translate(${st.px*0.10}px,${st.py*0.10}px)`;
-    st.raf=requestAnimationFrame(draw);
-  }
-  function end(){ if(!st) return; const s=st; s.back=true;
-    const vx0=s.px, vy0=s.py, t0=performance.now();
-    (function spring(){ const t=(performance.now()-t0)/1000, k=Math.exp(-6*t)*Math.cos(14*t); s.px=vx0*k; s.py=vy0*k;
-      if(t<0.9){ requestAnimationFrame(spring); } else { cancelAnimationFrame(s.raf); s.el.style.transform=''; const v=document.getElementById('venomFx'); if(v) v.remove(); if(st===s) st=null; } })();
-  }
-  let hold=null;
-  document.addEventListener('pointerdown',e=>{
-    const el=e.target.closest&&e.target.closest('.btn,button'); if(!el||el.disabled||e.button>0) return;
-    const sx=e.clientX, sy=e.clientY;
-    clearTimeout(hold&&hold.tm);
-    hold={el,sx,sy,tm:setTimeout(()=>{ const r=el.getBoundingClientRect(); st={el,ax:sx,ay:sy,px:0,py:0,h:r.height,t0:performance.now(),moved:false};
-      try{ navigator.vibrate&&navigator.vibrate(15); }catch(_){} st.raf=requestAnimationFrame(draw); },380)};
-  },true);
-  document.addEventListener('pointermove',e=>{
-    if(hold&&!st&&Math.hypot(e.clientX-hold.sx,e.clientY-hold.sy)>10){ clearTimeout(hold.tm); hold=null; }
-    if(st&&!st.back){ st.px=e.clientX-st.ax; st.py=e.clientY-st.ay; if(Math.hypot(st.px,st.py)>8) st.moved=true; }
-  },true);
-  function up(){ if(hold){ clearTimeout(hold.tm); hold=null; }
-    if(st&&!st.back){ if(st.moved){ const swallow=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click',swallow,{capture:true,once:true}); setTimeout(()=>document.removeEventListener('click',swallow,true),400); } end(); } }
-  document.addEventListener('pointerup',up,true); document.addEventListener('pointercancel',up,true);
-  document.addEventListener('touchmove',e=>{ if(st&&!st.back) e.preventDefault(); },{passive:false});
-  document.addEventListener('contextmenu',e=>{ if(st||(hold&&e.target.closest&&e.target.closest('.btn,button'))) e.preventDefault(); },true);
-})();
-</script>
+
 
 <script>
 /* First visit: Pakistan (time zone / browser language Urdu) opens in Urdu, everybody else in English; the choice is remembered (same key as the finance site). */
