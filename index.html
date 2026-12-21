@@ -1281,7 +1281,7 @@ function renderMadrissa(){
   <div class="card">
     ${admissions.length? `<table><tr><th>${t().studentName}</th><th>${t().fatherGuardian}</th><th>${t().className}</th><th>${t().contact}</th><th></th></tr>${admissions.map((a,i)=>`
       <tr><td>${esc(a.name)}</td><td>${esc(a.guardian||'')}</td><td>${esc(clsLbl(a.cls))}</td><td>${esc(a.contact)}</td>
-      <td class="row-actions"><button data-i="${i}" class="enrollBtn">${t().enroll}</button><button data-i="${i}" class="rejectAppBtn">${t().rejectApp}</button></td></tr>`).join('')}</table>`
+      <td class="row-actions"><button data-i="${i}" class="enrollBtn">${t().enroll}</button><button data-i="${i}" class="rejectAppBtn">${lang==='ur'?'فارم مٹائیں':'Delete form'}</button></td></tr>`).join('')}</table>`
       : `<div class="empty">—</div>`}
   </div>
   <div class="section-heading">${t().studentsList} (${students.length})</div>
@@ -1467,7 +1467,7 @@ function fmtD(d){ try{ return new Date(d+'T00:00:00').toLocaleDateString(lang===
 function leaveDays(l){ return Math.round((new Date(l.to_date)-new Date(l.from_date))/86400000)+1; }
 function leavePanelHTML(){
   const Y=YL(); const pend=leaves.filter(l=>l.status==='pending'); if(!leaves.length) return '';
-  return `<div class="card" style="margin-bottom:12px;"><h3 style="margin-top:0;">${Y.leavePanel}${pend.length?` <span class="rchip bad">${pend.length}</span>`:''}</h3>${leaves.slice(0,12).map(l=>{ const st=students.find(x=>x.id===l.student_id); if(!st) return ''; return `<div style="padding:8px 0;border-top:1px solid var(--line,#ddd);"><div><b>${esc(nmOf(st))}</b> <span class="note">#${esc(st.roll)} · ${esc(clsLbl(st.cls))}</span></div><div style="font-size:13px;">${esc(fmtD(l.from_date))} – ${esc(fmtD(l.to_date))} (${leaveDays(l)} ${Y.days})${l.reason?` · ${esc(l.reason)}`:''}</div><div style="margin-top:4px;">${l.status==='pending'?`<button class="btn small lvOk" data-id="${esc(l.id)}" style="margin:0 6px 0 0;">${Y.approve}</button><button class="btn secondary small lvNo" data-id="${esc(l.id)}" style="margin:0;">${Y.reject}</button>`:`<span class="rchip ${l.status==='approved'?'ok':'bad'}">${Y[l.status]}</span>`}</div></div>`; }).join('')}</div>`;
+  return `<div class="card" style="margin-bottom:12px;"><h3 style="margin-top:0;">${Y.leavePanel}${pend.length?` <span class="rchip bad">${pend.length}</span>`:''}</h3>${leaves.slice(0,12).map(l=>{ const st=students.find(x=>x.id===l.student_id); if(!st) return ''; return `<div style="padding:8px 0;border-top:1px solid var(--line,#ddd);"><div><b>${esc(nmOf(st))}</b> <span class="note">#${esc(st.roll)} · ${esc(clsLbl(st.cls))}</span></div><div style="font-size:13px;">${esc(fmtD(l.from_date))} – ${esc(fmtD(l.to_date))} (${leaveDays(l)} ${Y.days})${l.reason?` · ${esc(l.reason)}`:''}</div><div style="margin-top:4px;">${l.status==='pending'?`<button class="btn small lvOk" data-id="${esc(l.id)}" style="margin:0 6px 0 0;">${Y.approve}</button><button class="btn secondary small lvNo" data-id="${esc(l.id)}" style="margin:0;">${Y.reject}</button>`:`<span class="rchip ${l.status==='approved'?'ok':'bad'}">${Y[l.status]}</span>`}${userRole==='admin'?` <button class="btn secondary small lvDel" data-id="${esc(l.id)}" style="margin:0 0 0 6px;color:var(--bad)">${lang==='ur'?'مٹائیں':'Delete'}</button>`:''}</div></div>`; }).join('')}</div>`;
 }
 async function decideLeave(id, ok){ try{ const {error}=await sb.rpc('decide_leave',{p_username:adminUser,p_password:adminPass,p_id:id,p_approve:ok}); if(error) throw error; toast(ok?YL().approved+' ✓':YL().rejected); await loadAdminData(); await loadLeaves(); }catch(e){ showDebugError(e.message||String(e)); } }
 function waLink(phone, text){ const d=phonesOf(phone)[0]||''; if(!d) return ''; return 'https://wa.me/'+d+'?text='+encodeURIComponent(text); }
@@ -2775,6 +2775,7 @@ function bindEvents(){
   });
   document.querySelectorAll('.rejectAppBtn').forEach(b=> b.onclick = async ()=>{
     const i=Number(b.dataset.i); const a=admissions[i];
+    if(!confirm(lang==='ur'?'یہ داخلہ فارم مٹا دیں؟':'Delete this admission form?')) return;
     try{
       const {error} = await sb.rpc('reject_admission', {p_username:adminUser, p_password:adminPass, p_id:a.id});
       if(error) throw error; okToast('rejected');
@@ -3324,7 +3325,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
 /* Shobay (Bin / Banaat departments with teacher cards), teachers adding children, class renaming and sanad certificates.
    Same server functions as the staff app: get_shobas, add_student_v3, update_student_v3, rename_class, shoba_save, cert_issue, cert_list. */
 (function(){
-  let shobaData=null, shOpen='', shGroup=-1, shEdit=false, certs=null, certForm=false, siteExtra=null;
+  let shobaData=null, shOpen='', shGroup=-1, shEdit=false, certs=null, certForm=false, siteExtra=null, shTimes={}, shFees={};
   const UR=()=>lang==='ur';
   const T=(ru,en,ur)=>UR()?ur:en;
   const today=()=>todayInPakistan();
@@ -3332,7 +3333,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   const admin=()=>userRole==='admin';
   const canManage=()=>admin()||(userInfo&&userInfo.perm_students);
   async function loadShobas(){
-    try{ const {data,error}=await sb.rpc('get_shobas',{p_username:adminUser,p_password:adminPass}); if(error) throw error; shobaData=(data&&data.shobas)||[]; }catch(e){ shobaData=[]; }
+    try{ const {data,error}=await sb.rpc('get_shobas',{p_username:adminUser,p_password:adminPass}); if(error) throw error; shobaData=(data&&data.shobas)||[]; shTimes=(data&&data.times)||{}; shFees=(data&&data.fees)||{}; }catch(e){ shobaData=[]; }
   }
   async function loadSiteExtra(){
     if(siteExtra) return siteExtra;
@@ -3345,12 +3346,17 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   function counts(classes){ const a=A(); const kids=students.filter(s=>classes.includes(s.cls)); const n=k=>kids.filter(s=>a[s.id]===k).length;
     return {n:kids.length,p:n('present'),ab:n('absent'),l:n('late'),lv:n('leave'),none:kids.filter(s=>!a[s.id]).length}; }
   function figs(c){ return `<div class="hsfig"><span>${c.n} ${T('','students','بچے')}</span><span style="color:var(--ok)">${T('','Present','آیا')} ${c.p}</span><span style="color:var(--bad)">${T('','Absent','نہیں آیا')} ${c.ab}</span><span>${T('','Late','لیٹ')} ${c.l}</span><span>${T('','Leave','چھٹی')} ${c.lv}</span><span>${T('','Not marked','باقی')} ${c.none}</span></div>`; }
-  const sName=s=>UR()&&s.ur?s.ur:s.name;
+  const sName=s=>s.ur||s.name;   // shoba names in Urdu (his wish)
   const sideName=k=>k==='banaat'?T('','Banaat (girls)','بنات (لڑکیاں)'):T('','Bin (boys)','بنین (لڑکے)');
   const gTitle=g=>g.teachers&&g.teachers.length?(g.teachers.join(' / ')+T('',"'s class",' کی کلاس')):g.classes.map(clsLbl).join(', ');
   const allClassesOf=s=>(s.classes||[]).map(c=>c.name);
   // admin dashboard: one line per shoba
-  shobaNaziraHTML=function(){
+  shobaNaziraHTML=function(){ return ''; };
+  function shobaChips(){
+    if(!shobaData||!shobaData.length) return '';
+    return `<div style="display:flex;gap:8px;overflow:auto;margin:0 0 10px">`+shobaData.map(s=>{ const c=counts(allClassesOf(s)); return `<div class="hscard" data-sh="${esc(s.id)}" style="flex:0 0 auto;padding:6px 12px;border-radius:12px;background:${s.side==='banaat'?'rgba(173,20,87,.12)':'rgba(14,124,134,.12)'}"><b>${esc(sName(s))}</b><br><small>${c.p+c.l} / ${c.n}</small></div>`; }).join('')+`</div>`;
+  }
+  function oldSummary(){
     if(!shobaData||!shobaData.length) return '';
     return `<div class="card"><h3>${T('','Departments today','شعبہ وار آج')}</h3>`+shobaData.map(s=>`<div class="hscard" data-sh="${esc(s.id)}" style="padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06)"><b>${esc(sName(s))}</b> <small style="color:var(--muted)">${sideName(s.side)}</small>${figs(counts(allClassesOf(s)))}</div>`).join('')+`</div>`;
   };
@@ -3358,7 +3364,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   navItems=function(){
     const it=_nav.apply(this,arguments);
     if(!adminOK) return it;
-    if(admin()){ const i=it.findIndex(x=>x[0]==='admin'); it.splice(i<0?it.length:i+1,0,['shoba',T('','Departments','شعبہ جات'),'users']); it.push(['sanad',T('','Certificates','اسناد'),'check2']); }
+    if(admin()){ const i=it.findIndex(x=>x[0]==='admin'); it.splice(i<0?it.length:i+1,0,['shoba','شعبہ جات','users']); it.push(['sanad',T('','Certificates','اسناد'),'check2']); }
     else if(isTeacher()) it.unshift(['shoba',T('','My class','میری کلاس'),'users']);
     return it;
   };
@@ -3375,7 +3381,8 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       return;
     }
     _render.apply(this,arguments);
-    if(page==='admin'&&adminOK) document.querySelectorAll('.hscard[data-sh]').forEach(d=>d.onclick=()=>{ shOpen=d.dataset.sh; shGroup=-1; page='shoba'; render(); renderNav(); });
+    if(page==='attendance'&&adminOK&&shobaData&&shobaData.length){ const r=el('pageRoot'); if(r&&!r.querySelector('.hscard[data-sh]')) r.insertAdjacentHTML('afterbegin', `<h3 style="margin:0 0 4px">شعبہ جات</h3>`+shobaChips()); }
+    if((page==='admin'||page==='attendance')&&adminOK) document.querySelectorAll('.hscard[data-sh]').forEach(d=>d.onclick=()=>{ shOpen=d.dataset.sh; shGroup=-1; page='shoba'; render(); renderNav(); });
     if(page==='madrissa') bindAdmSide();
   };
   // ---------- shoba page
@@ -3387,9 +3394,9 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     if(sh&&sh.groups[shGroup]) return groupPage(sh, sh.groups[shGroup]);
     if(sh) return `<h2 class="page-title">${esc(sName(sh))}</h2><p class="page-sub">${sideName(sh.side)}</p><button class="btn secondary small" id="shBack">← ${T('','Departments','شعبہ جات')}</button>`+
       (sh.groups.length?sh.groups.map((g,i)=>`<div class="card hscard" data-g="${i}"><h3 style="margin:0">${esc(gTitle(g))}</h3>${g.teachers.length?`<small style="color:var(--muted)">${g.classes.map(c=>esc(clsLbl(c))).join(' · ')}</small>`:''}${figs(counts(g.classes))}</div>`).join(''):`<div class="card">${T('','No class in this department yet.','اس شعبے میں ابھی کوئی کلاس نہیں۔')}</div>`);
-    return `<h2 class="page-title">${admin()?T('','Departments','شعبہ جات'):T('','My classes','میری کلاسیں')}</h2><p class="page-sub">${T('',"Today's attendance by department",'شعبہ وار آج کی حاضری')}</p>`+
+    return `<h2 class="page-title">${admin()?'شعبہ جات':T('','My classes','میری کلاسیں')}</h2><p class="page-sub">${T('',"Today's attendance by department",'شعبہ وار آج کی حاضری')}</p>`+
       (admin()?`<button class="btn secondary small" id="shEditBtn">${T('','Change names of departments and classes','شعبوں اور کلاسوں کے نام بدلیں')}</button>`:'')+
-      ['bin','banaat'].map(side=>{ const ss=shobaData.filter(s=>s.side===side); if(!ss.length) return ''; return `<h3 style="margin:16px 0 6px">${sideName(side)}</h3>`+ss.map(s=>`<div class="card hscard" data-s="${esc(s.id)}"><h3 style="margin:0">${esc(s.name)}${s.ur?` <small style="color:var(--muted)">${esc(s.ur)}</small>`:''}</h3>${figs(counts(allClassesOf(s)))}</div>`).join(''); }).join('');
+      ['bin','banaat'].map(side=>{ const ss=shobaData.filter(s=>s.side===side); if(!ss.length) return ''; return `<h3 style="margin:16px 0 6px">${sideName(side)}</h3>`+ss.map(s=>`<div class="card hscard" data-s="${esc(s.id)}"><h3 style="margin:0">${esc(sName(s))}${s.ur?` <small style="color:var(--muted)">${esc(s.name)}</small>`:''}</h3>${figs(counts(allClassesOf(s)))}</div>`).join(''); }).join('');
   }
   function groupPage(sh,g){
     const a=A(); const W={present:T('','Present','آیا'),absent:T('','Absent','نہیں آیا'),late:T('','Late','لیٹ'),leave:T('','Leave','چھٹی')};
@@ -3398,10 +3405,12 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       (single?'':`<button class="btn secondary small" id="shBack">← ${esc(sName(sh))}</button>`)+
       `<div class="card">${figs(counts(g.classes))}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">`+
       (canAtt()?`<button class="btn" id="shAtt">${T('','Mark attendance','حاضری لگائیں')}</button>`:'')+
-      (canManage()?`<button class="btn secondary" id="shAdd">+ ${T('','New child','نیا بچہ')}</button>`:'')+
+      (admin()?`<button class="btn secondary" id="shAdd">+ ${T('','New child','نیا بچہ')}</button>`:'')+(canAtt()?`<button class="btn secondary" id="shLv">${T('','Give leave','چھٹی دیں')}</button>`:'')+
       (admin()?g.classes.map(c=>`<button class="btn secondary small shRen" data-c="${esc(c)}">✎ ${esc(c)}</button>`).join(''):'')+`</div></div>`+
       g.classes.map(c=>{ const kids=students.filter(s=>s.cls===c).sort((x,y)=>x.roll-y.roll);
-        return `<div class="card"><h3 style="margin:0 0 6px">${esc(clsLbl(c))} · ${kids.length}</h3>`+(kids.length?kids.map(s=>`<div class="hskid">${photos[s.id]?`<img src="${photos[s.id]}" alt="">`:`<div class="ph">${esc(s.roll)}</div>`}<div style="flex:1"><b>#${esc(s.roll)} ${esc(nmOf(s))}</b>${s.guardian?`<br><small style="color:var(--muted)">${esc(gdOf(s))}</small>`:''}</div><b style="color:${a[s.id]==='present'?'var(--ok)':a[s.id]==='absent'?'var(--bad)':'inherit'}">${a[s.id]?(W[a[s.id]]||esc(a[s.id])):T('','Not marked','ابھی نہیں لگی')}</b>${canManage()?` <button class="btn secondary small shEd" data-id="${esc(s.id)}">${T('','Edit','بدلیں')}</button>`:''}</div>`).join(''):`<div class="empty">${T('','No children in this class yet.','اس کلاس میں ابھی کوئی بچہ نہیں۔')}</div>`)+`</div>`; }).join('');
+        const tm=shTimes[c]; return `<div class="card"><h3 style="margin:0 0 6px">${esc(clsLbl(c))} · ${kids.length}${tm&&tm.from?` <small style="color:var(--muted)">⏰ ${esc(tm.from)}${tm.to?' – '+esc(tm.to):''}</small>`:''}</h3>`+(admin()?`<div style="margin:0 0 6px"><button class="btn secondary small shTm" data-c="${esc(c)}">${T('','Time','وقت')}</button> <button class="btn secondary small shFee" data-c="${esc(c)}">${shFees[c]!=null?'Fees Rs '+esc(shFees[c]):T('','Fees','فیس')}</button></div>`:'')+(kids.length?kids.map(s=>`<div class="hskid">${photos[s.id]?`<img src="${photos[s.id]}" alt="">`:`<div class="ph">${esc(s.roll)}</div>`}<div style="flex:1"><b>#${esc(s.roll)} ${esc(nmOf(s))}</b>${s.guardian?`<br><small style="color:var(--muted)">${esc(gdOf(s))}</small>`:''}</div><b style="color:${a[s.id]==='present'?'var(--ok)':a[s.id]==='absent'?'var(--bad)':'inherit'}">${a[s.id]?(W[a[s.id]]||esc(a[s.id])):T('','Not marked','ابھی نہیں لگی')}</b>${canManage()?` <button class="btn secondary small shEd" data-id="${esc(s.id)}">${T('','Edit','بدلیں')}</button>`:''} <button class="btn secondary small dyBtn" data-id="${esc(s.id)}">${T('','Diary','ڈائری')}</button></div>`).join(''):`<div class="empty">${T('','No children in this class yet.','اس کلاس میں ابھی کوئی بچہ نہیں۔')}</div>`)+`</div>`; }).join('')+
+      (()=>{ const ids=new Set(students.filter(s=>g.classes.includes(s.cls)).map(s=>s.id)); const lv=(typeof leaves!=='undefined'?leaves:[]).filter(l=>ids.has(l.student_id)); if(!lv.length) return '';
+        return `<div class="card"><h3 style="margin:0 0 6px">${T('','Leaves','چھٹیاں')}</h3>`+lv.map(l=>{ const st=students.find(x=>x.id===l.student_id); return `<div class="hskid"><div style="flex:1"><b>#${esc(st.roll)} ${esc(nmOf(st))}</b><br><small>${esc(l.from_date)} – ${esc(l.to_date)}${l.reason?' · '+esc(l.reason):''}</small></div><b>${esc(l.status)}</b>${admin()?` <button class="btn secondary small lvDel" data-id="${esc(l.id)}" style="color:var(--bad)">${T('','Delete','مٹائیں')}</button>`:''}</div>`; }).join('')+`</div>`; })();
   }
   function editorPage(){
     return `<h2 class="page-title">${T('','Change names','نام بدلیں')}</h2><button class="btn secondary small" id="shEdBack">← ${T('','Departments','شعبہ جات')}</button>`+
@@ -3431,6 +3440,15 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     const sh=shobaData&&shobaData.find(s=>s.id===shOpen), g=sh&&sh.groups[shGroup];
     const at=el('shAtt'); if(at&&g) at.onclick=()=>{ attClass=g.classes[0]; page='attendance'; render(); renderNav(); };
     const ad=el('shAdd'); if(ad&&g) ad.onclick=()=>kidModal(null,g.classes);
+    const lvb=el('shLv'); if(lvb&&g) lvb.onclick=()=>{ const kids=students.filter(s=>g.classes.includes(s.cls)).sort((a,b)=>a.roll-b.roll);
+      const m=modal(`<h3 style="margin-top:0">${T('','Give leave','چھٹی دیں')}</h3><select id="lvK">${kids.map(s=>`<option value="${esc(s.id)}">#${esc(s.roll)} ${esc(nmOf(s))}</option>`).join('')}</select><div class="grid2"><div><label>${T('','From','کب سے')}</label><input type="date" id="lvF" value="${today()}"></div><div><label>${T('','To','کب تک')}</label><input type="date" id="lvT" value="${today()}"></div></div><label>${T('','Reason','وجہ')}</label><input id="lvR" maxlength="300"><div id="lvE" style="color:var(--bad)"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="lvS">${T('','Save','محفوظ کریں')}</button><button class="btn secondary" id="lvX">${T('','Cancel','بند')}</button></div>`);
+      m.querySelector('#lvX').onclick=()=>m.remove();
+      m.querySelector('#lvS').onclick=async()=>{ try{ await rpc('leave_add',{p_student:m.querySelector('#lvK').value,p_from:m.querySelector('#lvF').value,p_to:m.querySelector('#lvT').value,p_reason:m.querySelector('#lvR').value}); m.remove(); await loadLeaves(); await refresh(); }catch(e){ m.querySelector('#lvE').textContent=errText(e); } }; };
+    q('.shTm',x=>x.onclick=async()=>{ const c=x.dataset.c, o=shTimes[c]||{}; const fr=prompt(T('','Starts at (24h, e.g. 05:30). Blank = remove','کب شروع (24 گھنٹے، جیسے 05:30)۔ خالی = ہٹائیں'),o.from||''); if(fr===null) return; const to=fr.trim()?prompt(T('','Ends at (e.g. 06:30)','کب ختم (جیسے 06:30)'),o.to||''):''; if(to===null) return;
+      const all=Object.assign({},shTimes); delete all[c]; if(fr.trim()) all[c]={from:fr.trim().padStart(5,'0'),to:(to||'').trim()?(to||'').trim().padStart(5,'0'):''};
+      try{ shTimes=await rpc('class_times_save',{p_times:all})||{}; render(); }catch(e){ alert(errText(e)); } });
+    q('.shFee',x=>x.onclick=async()=>{ const c=x.dataset.c; const v=prompt(T('','Monthly fee for every child of '+c+' (Rs)',c+' کے ہر بچے کی ماہانہ فیس (روپے)'),shFees[c]!=null?shFees[c]:''); if(v===null||!/^\d+$/.test(v.trim())) return;
+      try{ await rpc('fee_set_class',{p_cls:c,p_fee:+v.trim()}); shFees[c]=+v.trim(); render(); }catch(e){ alert(errText(e)); } });
     q('.shEd',x=>x.onclick=()=>kidModal(students.find(s=>s.id===x.dataset.id),g?g.classes:[]));
     q('.shRen,.seCls',x=>x.onclick=async()=>{ const old=x.dataset.c; const nw=prompt(T('','New name for '+old,old+' کا نیا نام'),old); if(!nw||nw.trim()===old) return; try{ await rpc('rename_class',{p_old:old,p_new:nw.trim()}); await refresh(); }catch(e){ alert(errText(e)); } });
     q('.seRen',x=>x.onclick=async()=>{ const l=await rawShobas(), s=l[+x.dataset.i]; const n=prompt(T('','Name','نام (انگریزی/رومن)'),s.name); if(!n) return; const u=prompt(T('','Name in Urdu','نام (اردو)'),s.ur||''); s.name=n.trim(); s.ur=(u||'').trim(); saveShobas(l); });
@@ -3492,7 +3510,22 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   const CUR={hifz:'حفظِ قرآنِ کریم',nazira:'ناظرہ قرآنِ کریم',qaida:'نورانی قاعدہ',tajweed:'تجوید',qiraat:'قراءت',tarjuma:'ترجمۂ قرآن',tafseer:'تفسیرِ قرآن','alim course':'درسِ نظامی (عالم کورس)','aalima course':'عالمہ کورس'};
   const GUR={mumtaz:'ممتاز','jayyid jiddan':'جید جداً',jayyid:'جید',maqbool:'مقبول'};
   const day=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')?d.slice(8,10)+'-'+d.slice(5,7)+'-'+d.slice(0,4):(d||'');
+  const CAR={hifz:'حفظ القرآن الكريم كاملًا',nazira:'قراءة القرآن الكريم ناظرةً',qaida:'القاعدة النورانية',tajweed:'علم التجويد',qiraat:'علم القراءات',tarjuma:'ترجمة معاني القرآن الكريم',tafseer:'تفسير القرآن الكريم','alim course':'الدرس النظامي (شهادة العالمية)','aalima course':'الدرس النظامي (شهادة العالمية للبنات)'};
+  const TAR={hifz:'شهادة حفظ القرآن الكريم',nazira:'شهادة ناظرة القرآن الكريم',qaida:'شهادة القاعدة النورانية',tajweed:'شهادة التجويد',qiraat:'شهادة القراءات',tarjuma:'شهادة ترجمة القرآن الكريم',tafseer:'شهادة تفسير القرآن الكريم','alim course':'شهادة العالمية','aalima course':'شهادة العالمية'};
+  const GAR={mumtaz:'ممتاز','jayyid jiddan':'جيد جدًا',jayyid:'جيد',maqbool:'مقبول'};
+  const FLOWER=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><g transform="translate(15 15)">'+[0,60,120,180,240,300].map(a=>'<ellipse rx="3.2" ry="5.6" cy="-6.2" fill="#1E88C8" stroke="#0F5A8C" stroke-width=".5" transform="rotate('+a+')"/>').join('')+'<circle r="2.6" fill="#E59A1E"/></g></svg>');
   function sanadHTML(c){
+    const k=(c.course||'').toLowerCase(), son=c.son!==false, nA=c.name_ur||c.name, fA=c.guardian_ur||c.guardian, gk=(c.grade||'').toLowerCase();
+    const title=TAR[k]||('شهادة إتمام '+(CAR[k]||esc(c.course)));
+    const body='الحمد لله رب العالمين، والصلاة والسلام على خاتم النبيين سيدنا محمد وعلى آله وصحبه أجمعين، وبعد:<br>تشهد إدارة <span class="g">جامعة الحديبية</span> بأن '+(son?'الطالب':'الطالبة')+' <b>'+esc(nA)+'</b>'+(fA?' '+(son?'بن':'بنت')+' <b>'+esc(fA)+'</b>':'')+(c.dob?' '+(son?'المولود':'المولودة')+' عام <b>'+esc(String(c.dob).slice(0,4))+'</b>':'')+(c.city?' من <b>'+esc(c.city)+'</b>':'')+' '+(son?'قد أتمّ':'قد أتمّت')+' <span class="g">'+(CAR[k]||esc(c.course))+'</span>'+(c.date_from?' في الفترة من <b><bdi>'+day(c.date_from)+'</bdi></b> إلى <b><bdi>'+day(c.date_to)+'</bdi></b>':' بتاريخ <b><bdi>'+day(c.date_to)+'</bdi></b>')+' في الجامعة'+(c.grade?'، '+(son?'ونجح':'ونجحت')+' في الاختبار بتقدير <span class="gr">'+esc(GAR[gk]||c.grade)+'</span>':'')+'، وبناءً على ذلك '+(son?'منحته':'منحتها')+' الجامعة هذه الشهادة.<br><span class="g">نسأل الله تعالى أن يجعل القرآن الكريم ربيع قلبه، وأن يوفقه للعمل به، وأن ينفع به الإسلام والمسلمين. والله الموفق.</span>';
+    const ph=photos[c.student_id];
+    return '<div class="sanad2" style="-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#FFFDF5 url(\'data:image/svg+xml;utf8,'+FLOWER+'\') repeat;background-size:9mm 9mm"><div style="position:absolute;inset:10mm;background:#FFFDF5;border:2.6mm dotted #E59A1E"></div><div class="bd3"></div><div class="wm">'+'جامعة الحديبية &nbsp; '.repeat(260)+'</div>'+
+      '<div class="no">رقم الشهادة: '+esc(c.no)+'<br><small style="font-family:Arial">No. '+esc(c.no)+'</small></div>'+(ph?'<img class="ph" src="'+ph+'" alt="">':'<div class="ph">صورة</div>')+
+      '<div class="in">'+(typeof LOGO_IMG!=='undefined'?'<img class="logo" src="'+LOGO_IMG+'" alt="">':'')+'<div class="bis">بسم الله الرحمن الرحيم</div><div class="ti">'+title+'</div><div class="bo">'+body+'</div></div>'+
+      '<div class="sg"><div>توقيع المدرّس<small>'+esc(c.teacher||'')+'</small></div><div>التاريخ: <bdi>'+day(c.issued_on||c.date_to)+'</bdi></div><div>توقيع المدير<small>Omer Chugtai Saab</small></div></div>'+
+      (c.verify_code?'<div class="qr"><div data-q="https://jamiahudabia.github.io/sanad.html?n='+esc(c.no)+'&c='+esc(c.verify_code)+'"></div>Scan to verify</div>':'')+'</div>';
+  }
+  function oldSanadHTML(c){
     const nU=c.name_ur||c.name, gU=c.guardian_ur||c.guardian, rel=c.son?'ولد':'بنت', cu=CUR[(c.course||'').toLowerCase()]||c.course, gr=c.grade?(GUR[c.grade.toLowerCase()]||c.grade):'';
     const en=`This is to certify that ${esc(c.name)}${c.guardian?` ${c.son?'s/o':'d/o'} ${esc(c.guardian)}`:''} has completed ${esc(c.course)} at Jamia Hudabia${c.date_from?` from ${day(c.date_from)}`:''} to ${day(c.date_to)}${c.grade?` with grade ${esc(c.grade)}`:''}.`;
     return `<div class="sanad"><div class="b1"></div><div class="b2"></div><div class="ur t1">بسم اللہ الرحمن الرحیم</div>${typeof LOGO_IMG!=='undefined'?`<img src="${LOGO_IMG}" alt="">`:''}<div class="ur t2">سندِ تکمیل</div><div class="t3">CERTIFICATE OF COMPLETION</div>
@@ -3501,7 +3534,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       <div class="signs"><div class="sg"><span class="ur">دستخط</span><br><b>Omer Chugtai Saab</b></div><div class="seal ur">مہر</div><div class="sg"><span class="ur">دستخط استاد</span><br><b>${esc(c.teacher||'')}</b></div></div>
       <div class="foot"><span>Sanad No. ${esc(c.no)}</span><span>Tareekh: ${day(c.issued_on)}</span></div></div>`;
   }
-  function printSanad(c){ const p=el('sanadPrint'); p.innerHTML=sanadHTML(c); document.body.classList.add('sanadprint'); setTimeout(()=>{ window.print(); setTimeout(()=>document.body.classList.remove('sanadprint'),500); },300); }
+  function printSanad(c){ const p=el('sanadPrint'); p.innerHTML=sanadHTML(c); p.querySelectorAll('[data-q]').forEach(d=>{ if(window.QRCode) new QRCode(d,{text:d.dataset.q,width:88,height:88,correctLevel:QRCode.CorrectLevel.M}); }); document.body.classList.add('sanadprint'); setTimeout(()=>{ window.print(); setTimeout(()=>document.body.classList.remove('sanadprint'),500); },300); }
   function sanadPage(){
     if(!admin()) return `<div class="card">${T('','Only an admin can give certificates.','صرف ایڈمن سند دے سکتا ہے۔')}</div>`;
     if(certs===null){ rpc('cert_list',{}).then(d=>{ certs=d||[]; if(page==='sanad') render(); }).catch(()=>{ certs=[]; }); }
@@ -3514,16 +3547,18 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       <label>${T('','Course','کورس')}</label><input id="cfC" list="cfCl"><datalist id="cfCl">${Object.keys(CUR).map(k=>`<option value="${k.replace(/\b\w/g,x=>x.toUpperCase())}">`).join('')}</datalist>
       <div class="grid2"><div><label>${T('','From','کب سے')}</label><input id="cfF" type="date"></div><div><label>${T('','To','کب تک')}</label><input id="cfT" type="date" value="${today()}"></div></div>
       <label>${T('','Teacher','استاد')}</label><input id="cfTe" list="cfTl"><datalist id="cfTl">${teachers.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+      <div class="grid2"><div><label>${T('','Date of birth (optional)','تاریخ پیدائش (ضروری نہیں)')}</label><input id="cfDob" type="date"></div><div><label>${T('','City (Arabic/Urdu)','شہر (عربی/اردو)')}</label><input id="cfCity" value="كوجرانواله"></div></div>
       <label>${T('','Grade (optional)','درجہ (ضروری نہیں)')}</label><select id="cfGr"><option value="">—</option>${['Mumtaz','Jayyid Jiddan','Jayyid','Maqbool'].map(g=>`<option>${g}</option>`).join('')}</select>
       <div id="cfErr" style="color:var(--bad);margin-top:8px"></div><button class="btn" id="cfSave" style="margin-top:12px">${T('','Make certificate','سند بنائیں')}</button></div>`;
     return `<h2 class="page-title">${T('','Certificates (Sanad)','اسناد')}</h2><p class="page-sub">${T('','For a child who completed a course. Print, then the teacher and Omer Chugtai Saab sign with a pen.','کورس مکمل ہونے پر۔ پرنٹ کے بعد استاد اور عمر چغتائی صاحب قلم سے دستخط کریں۔')}</p>
       <button class="btn" id="cfNew">+ ${T('','New certificate','نئی سند')}</button>`+
-      (certs===null?`<div class="card">…</div>`:certs.length?`<div class="card">${certs.map((c,i)=>`<div class="hskid"><div style="flex:1"><b>#${esc(c.no)} ${esc(c.name)}</b><br><small style="color:var(--muted)">${esc(c.course)} · ${day(c.date_from)||'?'} - ${day(c.date_to)}</small></div><button class="btn secondary small cfPr" data-i="${i}">${T('','Print','پرنٹ')}</button></div>`).join('')}</div>`:`<div class="card">${T('','No certificate given yet.','ابھی کوئی سند نہیں دی گئی۔')}</div>`);
+      (certs===null?`<div class="card">…</div>`:certs.length?`<div class="card">${certs.map((c,i)=>`<div class="hskid"><div style="flex:1"><b>#${esc(c.no)} ${esc(c.name)}</b><br><small style="color:var(--muted)">${esc(c.course)} · ${day(c.date_from)||'?'} - ${day(c.date_to)}</small></div><button class="btn secondary small cfPr" data-i="${i}">${T('','Print','پرنٹ')}</button> <button class="btn secondary small cfDel" data-i="${i}" style="color:var(--bad)">${T('','Delete','مٹائیں')}</button></div>`).join('')}</div>`:`<div class="card">${T('','No certificate given yet.','ابھی کوئی سند نہیں دی گئی۔')}</div>`);
   }
   function bindSanad(){
     const nb=el('cfNew'); if(nb) nb.onclick=()=>{ certForm=true; render(); };
     const bk=el('cfBack'); if(bk) bk.onclick=()=>{ certForm=false; render(); };
     document.querySelectorAll('.cfPr').forEach(b=>b.onclick=()=>printSanad(certs[+b.dataset.i]));
+    document.querySelectorAll('.cfDel').forEach(b=>b.onclick=async()=>{ const c=certs[+b.dataset.i]; if(!confirm(T('','Delete certificate #'+c.no+'? Its QR will then say "not real".','سند نمبر '+c.no+' مٹا دیں؟ اس کا QR پھر "اصلی نہیں" دکھائے گا۔'))) return; try{ await rpc('cert_delete',{p_id:c.id}); certs=null; render(); }catch(e){ alert(errText(e)); } });
     const kid=el('cfKid'); if(kid) kid.onchange=()=>{ const s=students.find(x=>x.id===kid.value); if(!s) return;
       el('cfN').value=s.name||''; el('cfNu').value=s.name_ur||''; el('cfG').value=s.guardian||''; el('cfGu').value=s.guardian_ur||'';
       const sh=(shobaData||[]).find(x=>(x.classes||[]).some(c=>c.name===s.cls)); el('cfSon').value=sh&&sh.side==='banaat'?'0':'1';
@@ -3532,10 +3567,260 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     const sv=el('cfSave'); if(sv) sv.onclick=async()=>{ const v=id=>el(id).value.trim(); const err=el('cfErr'); err.textContent='';
       if(!v('cfKid')||!v('cfC')||!v('cfT')){ err.textContent=T('','Choose the child, course and end date.','بچہ، کورس اور آخری تاریخ لکھیں۔'); return; }
       sv.disabled=true;
-      try{ const c=await rpc('cert_issue',{p_student:v('cfKid'),p_course:v('cfC'),p_from:v('cfF')||null,p_to:v('cfT'),p_teacher:v('cfTe'),p_grade:v('cfGr')||null,p_son:v('cfSon')==='1',p_name:v('cfN'),p_name_ur:v('cfNu'),p_guardian:v('cfG'),p_guardian_ur:v('cfGu')});
+      try{ const c=await rpc('cert_issue_v2',{p_dob:v('cfDob')||null,p_city:v('cfCity'),p_student:v('cfKid'),p_course:v('cfC'),p_from:v('cfF')||null,p_to:v('cfT'),p_teacher:v('cfTe'),p_grade:v('cfGr')||null,p_son:v('cfSon')==='1',p_name:v('cfN'),p_name_ur:v('cfNu'),p_guardian:v('cfG'),p_guardian_ur:v('cfGu')});
         certs=null; certForm=false; render(); printSanad(c);
       }catch(e){ err.textContent=errText(e); sv.disabled=false; } };
   }
+})();
+</script>
+
+<style id="hud-v24">
+#hudPrint{display:none}
+@media print{ body.hudprint>*:not(#hudPrint){display:none!important} body.hudprint #hudPrint{display:block!important} }
+.v24 table{width:100%;border-collapse:collapse;font-size:13px}.v24 td,.v24 th{border:1px solid #ccc;padding:4px 6px;text-align:start;vertical-align:top}
+.v24 th{background:#e8f3ee}
+.v24row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06);flex-wrap:wrap}
+.v24row .grow{flex:1;min-width:160px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-weight:700}
+.lcards{display:grid;grid-template-columns:1fr 1fr;gap:4mm;padding:6mm;width:210mm;box-sizing:border-box}
+.lcard{border:1px solid #999;border-radius:3mm;height:64mm;padding:0 3mm 3mm;box-sizing:border-box;page-break-inside:avoid;font-family:Arial,sans-serif}
+.lcard .h{background:#0b6b3a;color:#fff;margin:0 -3mm 2mm;padding:2mm 3mm;border-radius:3mm 3mm 0 0;font-weight:700;font-size:12px}
+.lcard .q{float:left;margin-right:3mm}
+.diary{font-family:Arial,sans-serif;padding:10mm;color:#111}.diary h1{color:#0b6b3a;margin:0}.diary h3{color:#0b6b3a;margin:12px 0 4px;border-left:4px solid #0b6b3a;padding-left:6px}
+.diary table{width:100%;border-collapse:collapse;font-size:11px}.diary td,.diary th{border:1px solid #bbb;padding:3px 5px;vertical-align:top}.diary th{background:#e8f3ee}
+.diary .sig{display:flex;justify-content:space-between;margin-top:40px}.diary .sig span{border-top:1px solid #111;width:60mm;padding-top:2px;font-size:11px}
+/* Arabic sanad (our own border; Jamia Hudabia instead of Wifaq) */
+.sanad2{width:297mm;height:210mm;box-sizing:border-box;position:relative;background:#FFFDF5;color:#222;overflow:hidden;font-family:'Amiri','Traditional Arabic','Times New Roman',serif}
+.sanad2 .bd1{position:absolute;inset:4mm;border:7mm solid transparent;border-image:repeating-radial-gradient(circle at 50% 50%,#1E88C8 0 2.2mm,#0F5A8C 2.2mm 2.6mm,#fffdf5 2.6mm 3.4mm) 30 round}
+.sanad2 .bd2{position:absolute;inset:12.5mm;border:3.5mm dotted #E59A1E}
+.sanad2 .bd3{position:absolute;inset:18mm;border:.8mm solid #222;outline:.3mm solid #222;outline-offset:1mm}
+.sanad2 .wm{position:absolute;inset:20mm;opacity:.05;font-size:15px;line-height:30px;word-spacing:30px;direction:rtl;overflow:hidden;color:#0b6b3a}
+.sanad2 .in{position:absolute;inset:22mm 26mm;text-align:center;direction:rtl}
+.sanad2 .logo{height:21mm;display:block;margin:0 auto}
+.sanad2 .bis{color:#0B6B3A;font-size:14px}
+.sanad2 .ti{color:#0B6B3A;font-size:48px;font-weight:700;line-height:1.35}
+.sanad2 .bo{font-size:23px;line-height:2.15;margin-top:3mm}
+.sanad2 bdi{unicode-bidi:isolate;direction:ltr}
+.sanad2 .bo b{color:#143C78}.sanad2 .bo .g{color:#0B6B3A}.sanad2 .bo .gr{color:#B86E00}
+.sanad2 .no{position:absolute;top:22mm;right:28mm;color:#B3261E;font-weight:700;font-size:15px;text-align:right}
+.sanad2 .ph{position:absolute;top:22mm;left:28mm;width:22mm;height:27mm;border:1px solid #0F5A8C;object-fit:cover;display:flex;align-items:center;justify-content:center;color:#999;font-size:12px}
+.sanad2 .sg{position:absolute;bottom:30mm;left:60mm;right:30mm;display:flex;justify-content:space-between;direction:rtl}
+.sanad2 .sg div{width:56mm;border-top:1px solid #222;text-align:center;font-size:14px;color:#0B6B3A;font-weight:700}
+.sanad2 .sg small{display:block;color:#222;font-family:Arial,sans-serif;font-size:11px}
+.sanad2 .qr{position:absolute;bottom:24mm;left:26mm;text-align:center;font:9px Arial,sans-serif}
+</style>
+<div id="hudPrint"></div>
+<script>
+/* v2.4 (same as apps 2.4.0): para test reports with voice, parents' accounts (username + PIN, login cards, messages,
+   requests), fingerprint machine file import, a child's diary for any dates, class times / class fees / leaves inside
+   each shoba, Urdu shoba names, Arabic sanad with photo + QR check, delete for sanad / leave / admission form. */
+(function(){
+  const UR=()=>lang==='ur', T=(en,ur)=>UR()?ur:en;
+  const admin=()=>userRole==='admin';
+  const tester=()=>admin()||(userInfo&&userInfo.perm_tests);
+  async function rpc(n,a){ const {data,error}=await sb.rpc(n,Object.assign({p_username:adminUser,p_password:adminPass},a||{})); if(error) throw error; return data; }
+  function err(e){ const m=(e&&e.message)||String(e);
+    if(/forbidden|unauthorized/.test(m)) return T('Not allowed for this account.','اس اکاؤنٹ کو اجازت نہیں۔');
+    if(/invalid_time/.test(m)) return T('Write the time like 05:30.','وقت ایسے لکھیں: 05:30');
+    if(/invalid_dates/.test(m)) return T('Check the dates.','تاریخیں درست نہیں۔');
+    if(/admin_only/.test(m)) return T('Only an admin can do this.','یہ کام صرف ایڈمن کر سکتا ہے۔');
+    if(/fp_taken/.test(m)) return T('This number belongs to someone else.','یہ نمبر کسی اور کا ہے۔');
+    if(/bad_audio|too_big/.test(m)) return T('The voice file is not right or too long (7 min).','آواز کی فائل درست نہیں یا بہت لمبی ہے۔');
+    return m; }
+  function modal(html){ const m=document.createElement('div'); m.className='hsm'; m.innerHTML=`<div class="box v24">${html}</div>`; m.onclick=e=>{ if(e.target===m) m.remove(); }; document.body.appendChild(m); return m; }
+  function printHTML(html){ const p=el('hudPrint'); p.innerHTML=html; document.body.classList.add('hudprint'); setTimeout(()=>{ window.print(); setTimeout(()=>{ document.body.classList.remove('hudprint'); p.innerHTML=''; },600); },350); }
+  const W={present:T('Present','آیا'),absent:T('Absent','نہیں آیا'),late:T('Late','لیٹ'),leave:T('Leave','چھٹی')};
+  const kidName=id=>{ const s=students.find(x=>x.id===id); return s?('#'+s.roll+' '+nmOf(s)):'—'; };
+  const ymd=d=>d.toISOString().slice(0,10);
+  function quick(k){ const t=new Date(todayInPakistan()+'T00:00:00Z'), s=new Date(t);
+    if(k==='week') s.setUTCDate(t.getUTCDate()-((t.getUTCDay()+6)%7)); else if(k==='month') s.setUTCDate(1);
+    else if(k==='last'){ const e=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),0)); return [ymd(new Date(Date.UTC(e.getUTCFullYear(),e.getUTCMonth(),1))),ymd(e)]; }
+    else if(k==='year') s.setUTCMonth(0,1); return [ymd(s),ymd(t)]; }
+  const rangeHTML=(id)=>`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${[['day',T('Today','آج')],['week',T('This week','یہ ہفتہ')],['month',T('This month','یہ مہینہ')],['last',T('Last month','پچھلا مہینہ')],['year',T('This year','یہ سال')]].map(([k,l])=>`<button class="btn secondary small ${id}Q" data-k="${k}">${l}</button>`).join('')}</div><div class="grid2"><div><label>${T('From','کب سے')}</label><input type="date" id="${id}F"></div><div><label>${T('To','کب تک')}</label><input type="date" id="${id}T"></div></div>`;
+  function bindRange(root,id,cb){ const f=root.querySelector('#'+id+'F'), t=root.querySelector('#'+id+'T'); const r=quick('month'); f.value=r[0]; t.value=r[1];
+    root.querySelectorAll('.'+id+'Q').forEach(b=>b.onclick=()=>{ const q=quick(b.dataset.k); f.value=q[0]; t.value=q[1]; cb&&cb(); }); }
+
+  // ---------- diary (one child, any dates) -> print / save as PDF
+  function diaryHTML(d){
+    const s=d.student||{}, c=d.counts||{}, tb=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x==null?'':x)}</td>`).join('')}</tr>`).join('')}</table>`;
+    const att=d.attendance||[];
+    const attT=att.length>62?tb(['Mahina','Aaya','Late','Nahi','Chhutti'],Object.entries(att.reduce((m,a)=>{const k=a.date.slice(0,7);(m[k]=m[k]||[]).push(a.status);return m},{})).map(([k,v])=>[k,v.filter(x=>x==='present').length,v.filter(x=>x==='late').length,v.filter(x=>x==='absent').length,v.filter(x=>x==='leave').length]))
+      :tb(['Tareekh','Hazri'],att.map(a=>[a.date,W[a.status]||a.status]));
+    const part=(r,k)=>[r[k],r[k+'_m']?'ghalti '+r[k+'_m']:'',r[k+'_a']?'atkan '+r[k+'_a']:''].filter(Boolean).join(' · ');
+    return `<div class="diary"><div style="display:flex;justify-content:space-between"><div><h1>Jamia Hudabia</h1><div style="font-size:18px;color:#0b6b3a">جامعہ حدیبیہ</div><b>Diary · ${esc(d.from)} – ${esc(d.to)}</b><p style="font-size:15px;margin:6px 0"><b>${esc(s.name)}</b> ${esc(s.name_ur||'')}<br>Roll ${esc(s.roll)} · ${esc(s.cls)}${s.guardian?' · Walid: '+esc(s.guardian):''}</p></div>${s.photo?`<img src="${s.photo}" style="width:26mm;height:32mm;object-fit:cover;border:1px solid #0b6b3a">`:''}</div>
+      <h3>Khulasa</h3>${tb(['Aaya','Late','Nahi aaya','Chhutti','Hifz','Mahana fees'],[[c.present||0,c.late||0,c.absent||0,c.leave||0,(d.hifz||[]).length+' / 30',d.monthly_fee==null?'-':'Rs '+d.monthly_fee]])}
+      <h3>Hazri</h3>${att.length?attT:'<p>—</p>'}
+      ${(d.reports||[]).length?`<h3>Rozana report</h3>`+tb(['Tareekh','Sabaq','Sabqi','Manzil','Note'],d.reports.map(r=>[r.date,part(r,'sabaq'),part(r,'sabqi'),part(r,'manzil'),r.note])):''}
+      ${(d.tests||[]).length?`<h3>Test reports</h3>`+tb(['Tareekh','Pare','Darja','Number','Ghalti/Atkan','Raye','Test liya'],d.tests.map(t=>[t.date,t.paras,t.grade,t.marks,(t.mistakes??'-')+' / '+(t.atkan??'-'),[t.remarks,t.transcript].filter(Boolean).join(' — '),t.tester])):''}
+      ${(d.leaves||[]).length?`<h3>Chhuttiyan</h3>`+tb(['Kab se','Kab tak','Wajah','Faisla'],d.leaves.map(l=>[l.from,l.to,l.reason,l.status])):''}
+      ${(d.fees||[]).length?`<h3>Fees</h3>`+tb(['Mahina','Raqam','Kab di'],d.fees.map(f=>[f.month,'Rs '+f.amount,f.paid_on])):''}
+      <div class="sig"><span>Ustaad ke dastakhat</span><span>Mohtamim ke dastakhat</span></div></div>`;
+  }
+  function diaryModal(sid){
+    const m=modal(`<h3 style="margin-top:0">${T('Diary','ڈائری')}: ${esc(kidName(sid))}</h3>${rangeHTML('dr')}<div id="drOut" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="drPr">${T('Print / save PDF','پرنٹ / پی ڈی ایف')}</button><button class="btn secondary" id="drX">${T('Close','بند')}</button></div>`);
+    let last=null; const out=m.querySelector('#drOut');
+    const load=async()=>{ out.textContent='…'; try{ last=await rpc('student_diary',{p_student:sid,p_from:m.querySelector('#drF').value,p_to:m.querySelector('#drT').value}); const c=last.counts||{};
+      out.innerHTML=`<b>${T('Present','آیا')} ${(c.present||0)+(c.late||0)} · ${T('Absent','نہیں آیا')} ${c.absent||0} · ${T('Leave','چھٹی')} ${c.leave||0}</b><br><small>${(last.reports||[]).length} reports · ${(last.tests||[]).length} tests · ${(last.fees||[]).length} fees</small>`; }catch(e){ out.textContent=err(e); } };
+    bindRange(m,'dr',load); m.querySelector('#drF').onchange=load; m.querySelector('#drT').onchange=load; load();
+    m.querySelector('#drPr').onclick=()=>{ if(last) printHTML(diaryHTML(last)); };
+    m.querySelector('#drX').onclick=()=>m.remove();
+  }
+  window.hudDiary=diaryModal;
+
+  // ---------- tests
+  let tests=null;
+  const GR=['Mumtaz','Jayyid Jiddan','Jayyid','Maqbool','Rasib'];
+  const VFN='https://upoegzpuuwrgmcyfgtez.supabase.co/functions/v1/test-voice';
+  async function voice(mode,id,extra){ const r=await fetch(VFN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({mode,u:adminUser,p:adminPass,id},extra||{}))}); if(!r.ok){ let m=''; try{ m=(await r.json()).error }catch(e){} throw new Error(m||('HTTP '+r.status)); } return r; }
+  function testsPage(){
+    if(!tester()&&!isTeacher()) return `<div class="card">${T('Not allowed.','اجازت نہیں۔')}</div>`;
+    if(tests===null){ rpc('test_list',{p_student:null,p_from:null,p_to:null}).then(d=>{ tests=d||[]; if(page==='tests') render(); }).catch(e=>{ tests=[]; alert(err(e)); }); }
+    return `<h2 class="page-title">${T('Test reports','ٹیسٹ رپورٹ')}</h2><p class="page-sub">${T('Para test: grade, mistakes, voice note','پارہ ٹیسٹ: درجہ، غلطیاں، آواز')}</p>`+
+      (tester()?`<button class="btn" id="tsNew">+ ${T('New test','نیا ٹیسٹ')}</button>`:'')+
+      `<div class="card">${tests===null?'…':tests.length?tests.map((t,i)=>`<div class="v24row"><div class="grow"><b>#${esc(t.roll)} ${esc(t.name)}</b> <small style="color:var(--muted)">${esc(t.test_date)}</small><br><small>${[t.paras?'Pare '+t.paras:'',t.grade,t.marks!=null?t.marks+' number':'',t.voice?'🎤':'',t.transcript?'✓':''].filter(Boolean).map(esc).join(' · ')} · ${esc(t.tester_name||'')}</small></div><button class="btn secondary small tsOpen" data-i="${i}">${T('Open','کھولیں')}</button></div>`).join(''):T('No test yet.','ابھی کوئی ٹیسٹ نہیں۔')}</div>`;
+  }
+  function testForm(t){
+    t=t||{}; let blob=null, rec=null, chunks=[];
+    const m=modal(`<h3 style="margin-top:0">${t.id?T('Change test','ٹیسٹ بدلیں'):T('New test','نیا ٹیسٹ')}</h3>
+      <label>${T('Child','بچہ')}</label><select id="tK" ${t.id?'disabled':''}><option value="">—</option>${students.slice().sort((a,b)=>a.roll-b.roll).map(s=>`<option value="${esc(s.id)}" ${t.student_id===s.id?'selected':''}>#${esc(s.roll)} ${esc(nmOf(s))} (${esc(s.cls)})</option>`).join('')}</select>
+      <label>${T('Date','تاریخ')}</label><input type="date" id="tD" value="${esc(t.test_date||todayInPakistan())}">
+      <label>${T('Paras (e.g. 1-5)','کون سے پارے (جیسے 1-5)')}</label><input id="tP" value="${esc(t.paras||'')}">
+      <label>${T('Grade','درجہ')}</label><select id="tG"><option value="">—</option>${GR.map(g=>`<option ${t.grade===g?'selected':''}>${g}</option>`).join('')}</select>
+      <div class="grid2"><div><label>${T('Marks (of 100)','نمبر (100 میں سے)')}</label><input id="tM" inputmode="numeric" value="${esc(t.marks??'')}"></div><div><label>${T('Mistakes','غلطیاں')}</label><input id="tMi" inputmode="numeric" value="${esc(t.mistakes??'')}"></div></div>
+      <label>${T('Atkan','اٹکن')}</label><input id="tA" inputmode="numeric" value="${esc(t.atkan??'')}">
+      <label>${T('Remarks','رائے')}</label><textarea id="tR" rows="3" style="width:100%">${esc(t.remarks||'')}</textarea>
+      <div style="margin-top:8px"><button class="btn secondary" id="tRec">🎤 ${T('Record voice','آواز ریکارڈ کریں')}</button> <audio id="tAu" controls style="display:none;vertical-align:middle"></audio></div>
+      <div id="tE" style="color:var(--bad);margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="tS">${T('Save','محفوظ کریں')}</button><button class="btn secondary" id="tX">${T('Cancel','بند')}</button></div>`);
+    const q=s=>m.querySelector(s);
+    q('#tRec').onclick=async()=>{
+      if(rec&&rec.state==='recording'){ rec.stop(); return; }
+      try{ const st=await navigator.mediaDevices.getUserMedia({audio:true}); chunks=[]; rec=new MediaRecorder(st); rec.ondataavailable=e=>chunks.push(e.data);
+        rec.onstop=()=>{ st.getTracks().forEach(x=>x.stop()); blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'}); const a=q('#tAu'); a.src=URL.createObjectURL(blob); a.style.display=''; q('#tRec').textContent='🎤 '+T('Record again','دوبارہ ریکارڈ'); };
+        rec.start(); q('#tRec').textContent='■ '+T('Stop','روکیں'); setTimeout(()=>{ if(rec&&rec.state==='recording') rec.stop(); },420000);
+      }catch(e){ q('#tE').textContent=T('Microphone not allowed.','مائیک کی اجازت نہیں ملی۔'); } };
+    q('#tX').onclick=()=>m.remove();
+    q('#tS').onclick=async()=>{ const v=s=>q(s).value.trim(), n=s=>v(s)===''?null:parseInt(v(s),10); const sid=t.student_id||v('#tK');
+      if(!sid){ q('#tE').textContent=T('Choose the child.','بچہ چنیں۔'); return; } q('#tS').disabled=true;
+      try{ const r=await rpc('test_save',{p_id:t.id||null,p_student:sid,p_date:v('#tD'),p_paras:v('#tP'),p_grade:v('#tG'),p_marks:n('#tM'),p_mistakes:n('#tMi'),p_atkan:n('#tA'),p_remarks:v('#tR')});
+        if(blob){ const b64=await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); }); await voice('put',r.id,{audio:b64}); }
+        m.remove(); tests=null; render();
+      }catch(e){ q('#tE').textContent=err(e); q('#tS').disabled=false; } };
+  }
+  function testView(t){
+    const m=modal(`<h3 style="margin-top:0">#${esc(t.roll)} ${esc(t.name)} · ${esc(t.test_date)}</h3>
+      <p>${[['Pare',t.paras],['Darja',t.grade],['Number',t.marks],['Ghaltiyan',t.mistakes],['Atkan',t.atkan],['Raye',t.remarks],['Test liya',t.tester_name]].filter(x=>x[1]!=null&&x[1]!=='').map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join('<br>')}</p>
+      ${t.voice?`<button class="btn secondary" id="vPl">▶ ${T('Play voice','آواز سنیں')}</button> <audio id="vAu" controls style="display:none;vertical-align:middle"></audio>`:''}
+      ${admin()?`<label>${T('Written from the voice','آواز کی لکھائی')}</label><textarea id="vTr" rows="4" style="width:100%">${esc(t.transcript||'')}</textarea><button class="btn secondary small" id="vTs">${T('Save writing','لکھائی محفوظ کریں')}</button>`:(t.transcript?`<p><b>${T('Writing','لکھائی')}:</b> ${esc(t.transcript)}</p>`:'')}
+      <div id="vE" style="margin-top:8px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="vPr">${T('Print / PDF','پرنٹ / پی ڈی ایف')}</button>${t.can_edit?`<button class="btn secondary" id="vEd">${T('Change','بدلیں')}</button>`:''}${admin()?`<button class="btn secondary" id="vDel" style="color:var(--bad)">${T('Delete','مٹائیں')}</button>`:''}<button class="btn secondary" id="vX">${T('Close','بند')}</button></div>`);
+    const q=s=>m.querySelector(s), msg=(s,ok)=>{ q('#vE').style.color=ok?'var(--ok)':'var(--bad)'; q('#vE').textContent=s; };
+    if(q('#vPl')) q('#vPl').onclick=async()=>{ try{ const r=await voice('get',t.id); const a=q('#vAu'); a.src=URL.createObjectURL(await r.blob()); a.style.display=''; a.play(); }catch(e){ msg(err(e)); } };
+    if(q('#vTs')) q('#vTs').onclick=async()=>{ try{ await rpc('test_transcribe',{p_id:t.id,p_text:q('#vTr').value}); t.transcript=q('#vTr').value; msg(T('Saved.','محفوظ ہو گئی۔'),1); }catch(e){ msg(err(e)); } };
+    q('#vPr').onclick=()=>printHTML(`<div class="diary"><h1>Jamia Hudabia</h1><div style="font-size:18px;color:#0b6b3a">جامعہ حدیبیہ</div><h3>Test report · ${esc(t.test_date)}</h3><p style="font-size:15px"><b>${esc(t.name)}</b> ${esc(t.name_ur||'')}<br>Roll ${esc(t.roll)} · ${esc(t.cls)}</p><table><tr><th>Pare</th><th>Darja</th><th>Number</th><th>Ghaltiyan</th><th>Atkan</th></tr><tr><td>${esc(t.paras||'')}</td><td>${esc(t.grade||'')}</td><td>${esc(t.marks??'')}</td><td>${esc(t.mistakes??'')}</td><td>${esc(t.atkan??'')}</td></tr></table>${t.remarks?`<h3>Raye</h3><p>${esc(t.remarks)}</p>`:''}${t.transcript?`<h3>Awaaz ki likhai</h3><p>${esc(t.transcript)}</p>`:''}<div class="sig"><span>Test lene wale: ${esc(t.tester_name||'')}</span><span>Mohtamim ke dastakhat</span></div></div>`);
+    if(q('#vEd')) q('#vEd').onclick=()=>{ m.remove(); testForm(t); };
+    if(q('#vDel')) q('#vDel').onclick=async()=>{ if(!confirm(T('Delete this test and its voice?','یہ ٹیسٹ اور اس کی آواز مٹا دیں؟'))) return; try{ if(t.voice) await voice('del',t.id).catch(()=>{}); await rpc('test_delete',{p_id:t.id}); m.remove(); tests=null; render(); }catch(e){ msg(err(e)); } };
+    q('#vX').onclick=()=>m.remove();
+  }
+
+  // ---------- parents' accounts
+  let pacc=null, ptab='acc', preqs=null;
+  function cardsHTML(list){ return `<div class="lcards">${list.map(a=>`<div class="lcard"><div class="h">Jamia Hudabia · Parent login</div><div class="q" data-lq="HUDP:${esc(a.username)}:${esc(a.pin)}"></div><b style="font-size:14px">${esc(a.name)}</b><br><small>Roll ${esc(a.roll)} · ${esc(a.cls)}</small><br><small>Username</small><br><span class="mono" style="font-size:16px">${esc(a.username)}</span><br><small>PIN</small><br><span class="mono" style="font-size:18px;color:#0b6b3a">${esc(a.pin)}</span><div style="clear:both;font-size:9px;color:#555;margin-top:2mm">App: jamiahudabia.github.io/apps.html · Jamia Hudabia app &gt; Login &gt; QR scan</div></div>`).join('')}</div>`; }
+  function printCards(list){ printHTML(cardsHTML(list)); setTimeout(()=>document.querySelectorAll('#hudPrint [data-lq]').forEach(d=>{ if(window.QRCode) new QRCode(d,{text:d.dataset.lq,width:110,height:110,correctLevel:QRCode.CorrectLevel.M}); }),50); }
+  function parentsPage(){
+    if(!admin()) return `<div class="card">${T('Admins only.','صرف ایڈمن۔')}</div>`;
+    const tabs=`<div style="display:flex;gap:6px;margin-bottom:10px">${[['acc',T('Accounts','اکاؤنٹ')],['msg',T('Message','پیغام')],['req',T('Requests','درخواستیں')]].map(([k,l])=>`<button class="btn ${ptab===k?'':'secondary'} small paTab" data-k="${k}">${l}</button>`).join('')}</div>`;
+    let h=`<h2 class="page-title">${T("Parents' accounts",'والدین کے اکاؤنٹ')}</h2><p class="page-sub">${T('Every child has its own login (username + 6-digit PIN). Only admins see the PIN.','ہر بچے کا اپنا لاگ اِن (یوزرنیم + 6 ہندسوں کا پن)۔ پن صرف ایڈمن دیکھ سکتا ہے۔')}</p>`+tabs;
+    if(ptab==='acc'){
+      if(pacc===null){ rpc('pa_accounts').then(d=>{ pacc=d||[]; if(page==='parents') render(); }).catch(e=>{ pacc=[]; alert(err(e)); }); return h+'<div class="card">…</div>'; }
+      const miss=pacc.filter(a=>!a.username).length;
+      h+=(miss?`<button class="btn" id="paMake">${T('Make accounts for '+miss+' children',miss+' بچوں کے اکاؤنٹ بنائیں')}</button> `:'')+`<button class="btn secondary" id="paPrint">${T('Print login cards','لاگ اِن کارڈ پرنٹ')}</button>`;
+      h+=`<div class="card">${pacc.map((a,i)=>`<div class="v24row"><div class="grow"><b>#${esc(a.roll)} ${esc(a.name)}</b><br><small style="color:var(--muted)">${esc(a.cls)}${a.last_login?' · '+T('logged in','لاگ اِن ہو چکا'):''}</small></div>${a.username?`<span class="mono">${esc(a.username)}</span> <span class="mono" style="color:${a.active?'var(--ok)':'var(--bad)'}">${a.active?'PIN '+esc(a.pin):T('off','بند')}</span> <button class="btn secondary small paOne" data-i="${i}">${T('More','مزید')}</button>`:`<button class="btn secondary small paMk1" data-id="${esc(a.student_id)}">${T('Make','بنائیں')}</button>`}</div>`).join('')}</div>`;
+    } else if(ptab==='msg'){
+      const cls=[...new Set(students.map(s=>s.cls))];
+      h+=`<div class="card"><label>${T('Message','پیغام')}</label><textarea id="pmT" rows="3" style="width:100%" maxlength="1000"></textarea><label>${T('Class','کلاس')}</label><select id="pmC"><option value="">${T('All','سب')}</option>${cls.map(c=>`<option value="${esc(c)}">${esc(clsLbl(c))}</option>`).join('')}</select>
+        <div style="margin:6px 0"><button class="btn secondary small" id="pmAll">${T('Tick all shown','سب چنیں')}</button> <button class="btn secondary small" id="pmNone">${T('None','کوئی نہیں')}</button></div><div id="pmList" style="max-height:340px;overflow:auto"></div>
+        <div id="pmE" style="margin-top:8px"></div><button class="btn" id="pmSend" style="margin-top:8px">${T('Send','بھیجیں')}</button></div>`;
+    } else {
+      if(preqs===null){ rpc('preq_list').then(d=>{ preqs=d||[]; if(page==='parents') render(); }).catch(e=>{ preqs=[]; alert(err(e)); }); return h+'<div class="card">…</div>'; }
+      h+=`<div class="card">${preqs.length?preqs.map(r=>`<div class="v24row"><div class="grow"><b>#${esc(r.roll)} ${esc(r.name)}</b> · ${esc(r.cls)}<br>${r.kind==='diary'?T('Diary','ڈائری'):T('Attendance report','حاضری رپورٹ')}: ${esc(r.from)} – ${esc(r.to)}${r.note?'<br><small>'+esc(r.note)+'</small>':''}</div>${r.status==='pending'?`<button class="btn small prOk" data-id="${esc(r.id)}">${T('Approve','منظور')}</button><button class="btn secondary small prNo" data-id="${esc(r.id)}">${T('Reject','رد')}</button>`:`<span class="rchip ${r.status==='approved'?'ok':'bad'}">${esc(r.status)}</span>`}</div>`).join(''):T('No requests.','کوئی درخواست نہیں۔')}</div>`;
+    }
+    return h;
+  }
+  function bindParents(){
+    const q=(s,f)=>document.querySelectorAll(s).forEach(f);
+    q('.paTab',b=>b.onclick=()=>{ ptab=b.dataset.k; render(); });
+    const mk=el('paMake'); if(mk) mk.onclick=async()=>{ mk.disabled=true; try{ await rpc('pa_make',{p_students:null}); pacc=null; render(); }catch(e){ alert(err(e)); mk.disabled=false; } };
+    q('.paMk1',b=>b.onclick=async()=>{ try{ await rpc('pa_make',{p_students:[b.dataset.id]}); pacc=null; render(); }catch(e){ alert(err(e)); } });
+    const pr=el('paPrint'); if(pr) pr.onclick=()=>printCards(pacc.filter(a=>a.username&&a.active));
+    q('.paOne',b=>b.onclick=()=>{ const a=pacc[+b.dataset.i]; const s=students.find(x=>x.id===a.student_id)||{};
+      const txt=`Assalamu Alaikum. Jamia Hudabia app mein ${a.name} ka account:\nUsername: ${a.username}\nPIN: ${a.pin}\nApp: https://jamiahudabia.github.io/apps.html`;
+      const ph=phonesOf(s.contact||'');
+      const m=modal(`<h3 style="margin-top:0">#${esc(a.roll)} ${esc(a.name)}</h3><p class="mono">Username: ${esc(a.username)}<br>PIN: ${esc(a.pin)}</p>${ph.map((n,i)=>`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(txt)}">WhatsApp ${ph.length>1?i+1:''}</a> `).join('')}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn secondary" id="p1Pr">${T('Print card','کارڈ پرنٹ')}</button><button class="btn secondary" id="p1Pin">${T('New PIN','نیا پن')}</button><button class="btn secondary" id="p1Act">${a.active?T('Switch off','بند کریں'):T('Switch on','چالو کریں')}</button><button class="btn secondary" id="p1X">${T('Close','بند')}</button></div>`);
+      m.querySelector('#p1Pr').onclick=()=>printCards([a]);
+      m.querySelector('#p1Pin').onclick=async()=>{ if(!confirm(T('Make a new PIN? The old phone login stops.','نیا پن بنائیں؟ پرانے فون کا لاگ اِن ختم ہو جائے گا۔'))) return; try{ await rpc('pa_reset',{p_student:a.student_id}); m.remove(); pacc=null; render(); }catch(e){ alert(err(e)); } };
+      m.querySelector('#p1Act').onclick=async()=>{ try{ await rpc('pa_set_active',{p_student:a.student_id,p_on:!a.active}); m.remove(); pacc=null; render(); }catch(e){ alert(err(e)); } };
+      m.querySelector('#p1X').onclick=()=>m.remove(); });
+    const list=el('pmList'); if(list){ const picked=new Set();
+      const draw=()=>{ const c=el('pmC').value; list.innerHTML=students.filter(s=>!c||s.cls===c).sort((a,b)=>a.roll-b.roll).map(s=>`<label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" style="width:auto" data-id="${esc(s.id)}" ${picked.has(s.id)?'checked':''}> #${esc(s.roll)} ${esc(nmOf(s))} <small style="color:var(--muted)">${esc(s.cls)}</small></label>`).join('');
+        list.querySelectorAll('input').forEach(i=>i.onchange=()=>{ i.checked?picked.add(i.dataset.id):picked.delete(i.dataset.id); el('pmSend').textContent=T('Send to '+picked.size,picked.size+' کو بھیجیں'); }); };
+      el('pmC').onchange=draw; draw();
+      el('pmAll').onclick=()=>{ list.querySelectorAll('input').forEach(i=>picked.add(i.dataset.id)); draw(); el('pmSend').textContent=T('Send to '+picked.size,picked.size+' کو بھیجیں'); };
+      el('pmNone').onclick=()=>{ picked.clear(); draw(); el('pmSend').textContent=T('Send','بھیجیں'); };
+      el('pmSend').onclick=async()=>{ const t=el('pmT').value.trim(), e=el('pmE'); if(!t||!picked.size){ e.style.color='var(--bad)'; e.textContent=T('Write a message and tick children.','پیغام لکھیں اور بچے چنیں۔'); return; }
+        try{ const n=await rpc('msg_send',{p_students:[...picked],p_body:t}); e.style.color='var(--ok)'; e.textContent=T('Sent to '+n+'.',n+' بچوں کو بھیج دیا۔'); el('pmT').value=''; picked.clear(); draw(); }catch(x){ e.style.color='var(--bad)'; e.textContent=err(x); } };
+    }
+    q('.prOk,.prNo',b=>b.onclick=async()=>{ try{ await rpc('preq_decide',{p_id:b.dataset.id,p_ok:b.classList.contains('prOk'),p_answer:''}); preqs=null; render(); }catch(e){ alert(err(e)); } });
+  }
+
+  // ---------- fingerprint machine
+  let fpd=null;
+  function parseAtt(text){ const out=[]; text.split(/\r?\n/).forEach(line=>{ const m=/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?|(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(line); if(!m) return;
+    const ids=line.slice(0,m.index).match(/\d{1,9}/g); if(!ids) return; const p2=n=>String(n).padStart(2,'0');
+    const v=m[1]?[m[1],m[2],m[3],m[4],m[5],m[6]]:[m[9],m[8],m[7],m[10],m[11],m[12]];
+    out.push({id:+ids[ids.length-1],at:`${v[0]}-${p2(v[1])}-${p2(v[2])} ${p2(v[3])}:${v[4]}:${v[5]||'00'}`}); }); return out; }
+  function fingerPage(){
+    if(!admin()) return `<div class="card">${T('Admins only.','صرف ایڈمن۔')}</div>`;
+    if(fpd===null){ rpc('fp_ids').then(d=>{ fpd=d||{}; if(page==='finger') render(); }).catch(e=>{ fpd={}; alert(err(e)); }); }
+    return `<h2 class="page-title">${T('Fingerprint machine','فنگر پرنٹ مشین')}</h2><div class="card"><ol style="margin:0;padding-inline-start:20px"><li>${T("Enrol every child in the machine with his ROLL NUMBER.",'مشین میں ہر بچے کا فنگر پرنٹ اس کے رول نمبر پر لگائیں۔')}</li><li>${T('Give staff their own number below (e.g. 9001) and use it in the machine.','اساتذہ کو نیچے اپنا نمبر دیں (جیسے 9001) اور مشین میں اسی پر لگائیں۔')}</li><li>${T("Take the attendance file (attlog) out of the machine on a USB and choose it here.",'مشین سے USB میں حاضری کی فائل (attlog) نکالیں اور یہاں چنیں۔')}</li></ol>
+      <input type="file" id="fpF" style="margin-top:10px"><div id="fpR" style="margin-top:8px"></div></div>`+
+      (fpd?`<div class="card"><h3 style="margin-top:0">${T('Staff numbers','اساتذہ کے نمبر')}</h3>${(fpd.staff||[]).map(s=>`<div class="v24row"><div class="grow">${esc(s.name)}</div><span class="mono">${esc(s.fp??'—')}</span><button class="btn secondary small fpSet" data-id="${esc(s.id)}" data-v="${esc(s.fp??'')}">${T('Set','لکھیں')}</button></div>`).join('')}<p class="hint">${T('Children = their roll number.','بچوں کا نمبر = ان کا رول نمبر۔')}</p></div>`+
+        ((fpd.last||[]).length?`<div class="card"><h3 style="margin-top:0">${T('Last entries','آخری اندراج')}</h3>${fpd.last.map(p=>`<div style="font-size:13px">#${esc(p.fp)} · ${esc(new Date(p.at).toLocaleString('en-GB',{timeZone:'Asia/Karachi'}))} · ${esc(p.result||'')}</div>`).join('')}</div>`:''):'');
+  }
+  function bindFinger(){
+    const f=el('fpF'); if(f) f.onchange=async()=>{ const r=el('fpR'), file=f.files[0]; if(!file) return; r.style.color='inherit'; r.textContent='…';
+      try{ const rows=parseAtt(await file.text()); if(!rows.length){ r.style.color='var(--bad)'; r.textContent=T('No attendance found in this file.','اس فائل میں کوئی حاضری نہیں ملی۔'); return; }
+        let a={new:0,students:0,staff:0,unknown:[]}; for(let i=0;i<rows.length;i+=2000){ const x=await rpc('fp_import',{p_rows:rows.slice(i,i+2000),p_source:'file'}); a.new+=x.new; a.students+=x.students; a.staff+=x.staff; a.unknown=a.unknown.concat(x.unknown||[]); }
+        r.style.color='var(--ok)'; r.textContent=`${rows.length} ${T('read','پڑھی گئیں')} · ${T('new','نئی')} ${a.new} · ${T('children','بچے')} ${a.students} · ${T('staff','اساتذہ')} ${a.staff}`+(a.unknown.length?` · ${T('unknown numbers','نامعلوم نمبر')}: ${[...new Set(a.unknown)].join(', ')}`:'');
+        fpd=null; await loadAdminData(); }catch(e){ r.style.color='var(--bad)'; r.textContent=err(e); } };
+    document.querySelectorAll('.fpSet').forEach(b=>b.onclick=async()=>{ const v=prompt(T('Machine number (e.g. 9001), blank = remove','مشین نمبر (جیسے 9001)، خالی = ہٹائیں'),b.dataset.v); if(v===null) return;
+      try{ await rpc('fp_set',{p_kind:'staff',p_id:b.dataset.id,p_fp:v.trim()?parseInt(v,10):null}); fpd=null; render(); }catch(e){ alert(err(e)); } });
+  }
+
+  // ---------- nav + render
+  const _nav=navItems;
+  navItems=function(){ const it=_nav.apply(this,arguments); if(!adminOK) return it;
+    if(tester()) it.push(['tests',T('Test reports','ٹیسٹ رپورٹ'),'check2']);
+    if(admin()){ it.push(['parents',T("Parents' accounts",'والدین کے اکاؤنٹ'),'users']); it.push(['finger',T('Fingerprint','فنگر پرنٹ'),'check2']); }
+    return it; };
+  const _render=render;
+  render=function(){
+    if(['tests','parents','finger'].includes(page)){
+      guardPage(); try{ stopScan(); }catch(e){}
+      if(!['tests','parents','finger'].includes(page)) return _render.apply(this,arguments);
+      const root=el('pageRoot'); if(!adminOK){ root.innerHTML=renderAdminLogin(); bindEvents(); return; }
+      if(page==='tests'){ root.innerHTML=testsPage(); const n=el('tsNew'); if(n) n.onclick=()=>testForm(null); document.querySelectorAll('.tsOpen').forEach(b=>b.onclick=()=>testView(tests[+b.dataset.i])); }
+      else if(page==='parents'){ root.innerHTML=parentsPage(); bindParents(); }
+      else { root.innerHTML=fingerPage(); bindFinger(); }
+      try{ setPageTitle(); }catch(e){} try{ renderBell(); }catch(e){}
+      return;
+    }
+    _render.apply(this,arguments);
+    // leave delete (admin) anywhere the leave panel shows
+    document.querySelectorAll('.lvDel').forEach(b=>b.onclick=async()=>{ if(!confirm(T('Delete this leave? Its attendance mark goes too.','یہ چھٹی مٹا دیں؟ اس کی حاضری بھی ہٹ جائے گی۔'))) return;
+      try{ await rpc('leave_delete',{p_id:b.dataset.id}); await loadAdminData(); await loadLeaves(); render(); }catch(e){ alert(err(e)); } });
+    document.querySelectorAll('.dyBtn').forEach(b=>b.onclick=()=>diaryModal(b.dataset.id));
+  };
 })();
 </script>
 

@@ -54,6 +54,16 @@ body.notclock #hdr .mini{opacity:1}
 #annTxt{font-weight:700;line-height:1.3;max-width:1100px;word-break:break-word}
 #annTxt.u{font-family:'Amiri','Noto Nastaliq Urdu',serif;direction:rtl;line-height:1.7}
 #sAnn .box{border:3px solid rgba(233,196,106,.6);border-radius:26px;padding:34px 48px;background:rgba(0,0,0,.2);max-width:1180px}
+/* class timings */
+#sCls h2{text-align:center;font-size:38px;line-height:1.2;margin-bottom:6px}
+#sCls h2 span{margin:0 14px}
+#clsWrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;direction:rtl}
+.cg{background:rgba(255,255,255,.07);border-radius:14px;padding:8px 16px}
+.cg h3{font-family:'Amiri','Noto Nastaliq Urdu',serif;color:#E9C46A;font-size:30px;line-height:1.3}
+.cr{display:flex;justify-content:space-between;align-items:center;font-size:28px;line-height:1.35;padding:1px 6px;border-radius:8px}
+.cr .cn{font-weight:700;direction:ltr}
+.cr .ct{direction:ltr;font-variant-numeric:tabular-nums}
+.cr.live{background:linear-gradient(90deg,#E9C46A,#f5dc93);color:#0b2a24}
 /* footer */
 #ftr{position:absolute;left:0;right:0;bottom:0;height:120px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 34px;background:linear-gradient(0deg,#E9C46A,#d9b254);color:#0b2a24}
 #ftr .col{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
@@ -109,6 +119,11 @@ body.notclock #hdr .mini{opacity:1}
     <div id="rows"></div>
   </section>
 
+  <section class="scene" id="sCls">
+    <h2><span>Class Timings</span><span class="gold">·</span><span class="ur">کلاسوں کے اوقات</span></h2>
+    <div id="clsWrap"></div>
+  </section>
+
   <section class="scene" id="sAnn">
     <div class="lbl">ANNOUNCEMENT &nbsp;·&nbsp; <span class="ur">اعلان</span></div>
     <div class="box"><div id="annTxt"></div></div>
@@ -150,7 +165,7 @@ var q=new URLSearchParams(location.search);
 var HIJRI_OFFSET=q.has('h')?parseInt(q.get('h'),10)||0:-1;   // Pakistan usually 1 day behind Saudi calendar; use ?h=0 to match Saudi
 var PRE_MIN=q.has('pre')?parseInt(q.get('pre'),10)||10:10;   // full-screen countdown starts this many minutes before namaz
 var NOW_MIN=3;                                              // "namaz time" screen stays this many minutes
-var SCENE_SEC={clock:15,table:15,ann:12};
+var SCENE_SEC={clock:15,table:15,cls:15,ann:12};
 var UR={Fajr:'فجر',Dhuhr:'ظہر',Zuhr:'ظہر',Asr:'عصر',Maghrib:'مغرب',Isha:'عشاء',Jummah:'جمعہ',Jumuah:'جمعہ',Jumma:'جمعہ'};
 
 var $=function(i){return document.getElementById(i)};
@@ -221,13 +236,15 @@ function dates(t){
 /* ---- scenes */
 var scenes=[],cur=-1,sceneT=0,annList=[],annIdx=0;
 function buildAnn(){annList=(data&&data.announcements||[]).filter(function(a){return a&&String(a).trim()})}
-function sceneOrder(){var o=['clock','table'];annList.forEach(function(_,i){o.push('ann'+i)});return o}
+function hasCls(){var t=data&&data.class_times;return !!(t&&typeof t==='object'&&Object.keys(t).length)}
+function sceneOrder(){var o=['clock','table'];if(hasCls())o.push('cls');annList.forEach(function(_,i){o.push('ann'+i)});return o}
 function show(name){
-  ['sClock','sTable','sAnn'].forEach(function(id){$(id).classList.remove('on')});
+  ['sClock','sTable','sCls','sAnn'].forEach(function(id){$(id).classList.remove('on')});
   var b=document.body;
   if(name==='clock'){$('sClock').classList.add('on');b.classList.remove('notclock')}
   else{b.classList.add('notclock');
     if(name==='table'){drawTable();$('sTable').classList.add('on')}
+    else if(name==='cls'){drawCls();$('sCls').classList.add('on')}
     else{var a=String(annList[+name.slice(3)]||'');var el=$('annTxt');el.textContent=a;
       var ar=/[؀-ۿ]/.test(a);el.className=ar?'u':'';
       var L=a.length;el.style.fontSize=(L<30?120:L<70?96:L<130?74:L<220?58:44)+'px';$('sAnn').classList.add('on')}}
@@ -240,6 +257,15 @@ function drawTable(){
     h+='<div class="tr '+cls+'"><div class="en">'+esc(p.n==='Jummah'?'Jummah':p.n)+'</div><div class="num">'+(p.entry==null?'—':fmt(p.entry))+'</div><div class="num"><b>'+fmt(p.jam)+'</b></div><div class="urn ur">'+esc(p.ur)+'</div></div>';
   });
   $('rows').innerHTML=h||'<div class="tr"><div class="en">Loading…</div></div>';
+}
+/* class timings, grouped by shoba (Urdu names); the class running now is gold */
+function drawCls(){
+  var t=now(),nm=t.h*60+t.mi,ct=(data&&data.class_times)||{},sh=(data&&data.shobas)||[],used={},h='';
+  function row(c){var v=ct[c];if(!v||!v.from)return '';used[c]=1;var f=pMin(v.from),e=pMin(v.to||'');var live=f!=null&&e!=null&&nm>=f&&nm<e;
+    return '<div class="cr'+(live?' live':'')+'"><span class="cn">'+esc(c)+'</span><span class="ct">'+fmt(f)+(e!=null?' – '+fmt(e):'')+'</span></div>'}
+  sh.forEach(function(s){var r=(s.classes||[]).map(row).join('');if(r)h+='<div class="cg"><h3>'+esc(s.ur||s.name)+'</h3>'+r+'</div>'});
+  var rest=Object.keys(ct).filter(function(c){return !used[c]}).map(row).join('');if(rest)h+='<div class="cg"><h3>دیگر کلاسیں</h3>'+rest+'</div>';
+  $('clsWrap').innerHTML=h;
 }
 function rotate(){
   var ord=sceneOrder();cur=(cur+1)%ord.length;show(ord[cur]);

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<title>Jamia Hudabia — Certificate check</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="madrassa-icon-192.png?v=2">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;background:#f3f1ea;color:#1d1d1d;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px}
+.card{width:100%;max-width:520px;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.08);overflow:hidden}
+.top{background:#0b6b3a;color:#fff;padding:18px 20px;text-align:center}
+.top h1{margin:0;font-size:22px}.top p{margin:4px 0 0;font-size:15px;opacity:.9}
+.ur{font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Amiri',serif;direction:rtl;line-height:1.9}
+.body{padding:20px}
+.ok{background:#e7f6ec;color:#0b6b3a;border-radius:12px;padding:12px 14px;font-weight:700;text-align:center;font-size:18px}
+.bad{background:#fdecea;color:#b3261e;border-radius:12px;padding:12px 14px;font-weight:700;text-align:center;font-size:18px}
+.photo{display:block;width:120px;height:146px;object-fit:cover;border-radius:10px;border:2px solid #0b6b3a;margin:16px auto 6px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+td{padding:8px 6px;border-bottom:1px solid #eee;vertical-align:top}td:first-child{color:#666;width:42%}
+.note{font-size:13px;color:#666;margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top"><h1>Jamia Hudabia</h1><p class="ur">جامعہ حدیبیہ — سند کی تصدیق</p></div>
+  <div class="body" id="out"><p>Checking…</p></div>
+</div>
+<script>
+(function(){
+var URL_='https://upoegzpuuwrgmcyfgtez.supabase.co/rest/v1/rpc/cert_verify',KEY='sb_publishable_mJNXmVJV90NIFJUNVW_Dig_2wPCQcE_';
+var out=document.getElementById('out');
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function day(d){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?m[3]+'-'+m[2]+'-'+m[1]:esc(d)}
+var q=new URLSearchParams(location.search),n=parseInt(q.get('n'),10),c=(q.get('c')||'').toLowerCase();
+function bad(){out.innerHTML='<div class="bad">✗ Ye certificate hamare record mein nahi.<br><span class="ur">یہ سند ہمارے ریکارڈ میں نہیں ہے۔</span></div><p class="note">Agar kisi ne ye sanad aap ko di hai to Jamia Hudabia se raabta karein. Asli sanad ka QR scan karne par yahan us ka poora record aata hai.</p>'}
+if(!n||!/^[0-9a-f]{12}$/.test(c)){bad();return}
+fetch(URL_,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_no:n,p_code:c})})
+.then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+.then(function(d){
+  if(!d||!d.name){bad();return}
+  var rel=d.son===false?'Binte':'Bin';
+  var rows=[['Sanad No.',esc(d.no)],['Naam / نام',esc(d.name)+(d.name_ur?'<br><span class="ur">'+esc(d.name_ur)+'</span>':'')],
+    ['Walid / والد',esc(d.guardian||'')+(d.guardian_ur?'<br><span class="ur">'+esc(d.guardian_ur)+'</span>':'')],
+    ['Course / کورس',esc(d.course)],['Muddat / مدت',(d.from?day(d.from)+' – ':'')+day(d.to)],
+    ['Darja / درجہ',esc(d.grade||'—')],['Ustaad / استاد',esc(d.teacher||'—')],['Jaari hui / تاریخ',day(d.issued_on)]];
+  out.innerHTML='<div class="ok">✓ Asli certificate<br><span class="ur">یہ سند اصلی ہے</span></div>'+
+    (d.photo&&/^data:image\/(jpeg|png|webp);base64,/.test(d.photo)?'<img class="photo" alt="" src="'+d.photo+'">':'')+
+    '<table>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join('')+'</table>'+
+    '<p class="note">Kaghaz par likhi baatein in se mukhtalif hon to wo sanad badli hui hai.</p>';
+})
+.catch(function(){out.innerHTML='<div class="bad">Internet nahi hai, dobara koshish karein.</div>'});
+})();
+</script>
+</body>
+</html>
