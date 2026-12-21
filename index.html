@@ -1052,7 +1052,20 @@ async function pushSiteContent(){
 
 
 // ---- Urdu display helpers (names, classes, prayer names/times, categories, currency, notifications)
-const CLS_UR={'Hifz':'حفظ','Nazira':'ناظرہ'};
+const CLS_UR={'Hifz':'حفظ','Nazira':'ناظرہ','Nazira Fajr':'ناظرہ فجر','Nazira Maghrib 1':'ناظرہ مغرب 1','Nazira Maghrib 2':'ناظرہ مغرب 2'};
+/* Shoba Nazira: the masjid's Nazira classes (after Fajr and Maghrib), apart from the day madrassa */
+const SHOBA_NAZIRA=['Nazira Fajr','Nazira Maghrib 1','Nazira Maghrib 2'];
+function shobaNaziraHTML(){
+  const ur=lang==='ur', d=todayInPakistan(), A=attendance[d]||{};
+  const mine=userRole==='admin'?SHOBA_NAZIRA:SHOBA_NAZIRA.filter(c=>students.some(s=>s.cls===c));
+  if(!mine.length) return '';
+  const W={present:ur?'آیا':'Present',absent:ur?'نہیں آیا':'Absent',late:ur?'لیٹ':'Late',leave:ur?'چھٹی':'Leave'};
+  return `<div class="card"><h3>${ur?'شعبہ ناظرہ (مسجد)':'Shoba Nazira (masjid)'}</h3><p class="hint" style="margin-top:0">${ur?'فجر اور مغرب کی ناظرہ کلاسیں — آج کی حاضری':"Fajr and Maghrib Nazira classes — today's attendance"}</p>`+
+    mine.map(c=>{ const kids=students.filter(s=>s.cls===c); const n=k=>kids.filter(s=>A[s.id]===k).length; const none=kids.filter(s=>!A[s.id]).length;
+      return `<details style="margin:8px 0"><summary style="cursor:pointer"><b>${esc(clsLbl(c))}</b> — ${kids.length} ${ur?'بچے':'students'} · <span style="color:var(--ok)">${W.present} ${n('present')}</span> · <span style="color:var(--bad)">${W.absent} ${n('absent')}</span> · ${W.late} ${n('late')} · ${W.leave} ${n('leave')} · ${ur?'باقی':'Not marked'} ${none}</summary>`+
+        (kids.length?kids.map(s=>`<div class="wrow"><div class="wmain">${esc(s.roll)}. ${esc(nmOf(s))}</div><b>${A[s.id]?(W[A[s.id]]||esc(A[s.id])):(ur?'ابھی نہیں لگی':'Not marked')}</b></div>`).join(''):`<div class="empty">${ur?'اس کلاس میں ابھی کوئی بچہ نہیں۔':'No students in this class yet.'}</div>`)+'</details>'; }).join('')+'</div>';
+}
+
 const PRAYER_UR={'Fajr':'فجر','Dhuhr':'ظہر','Zuhr':'ظہر','Asr':'عصر','Maghrib':'مغرب','Isha':'عشاء','Jumuah':'جمعہ','Jummah':'جمعہ','Jumma':'جمعہ','Sunrise':'طلوعِ آفتاب','Ishraq':'اشراق','Zawal':'زوال','Tahajjud':'تہجد'};
 const CAT_UR={'Monthly Chanda':'ماہانہ چندہ','Zakat':'زکوٰۃ','Sadaqah':'صدقہ','Fitra':'فطرہ','General Donation':'عام عطیہ','Donation':'عطیہ'};
 function clsLbl(c){ return lang==='ur' ? (CLS_UR[c]||c) : c; }
@@ -2488,6 +2501,7 @@ function renderAdminPanel(){
     <div class="stat"><div class="icon">${svgIcon('check2')}</div><div class="num">${todayCount}</div><div class="lbl">${t().dashToday}</div></div>
     <div class="stat"><div class="icon">${svgIcon('bars')}</div><div class="num">${mPct}%</div><div class="lbl">${t().dashMonthPct}</div></div>
   </div>
+  ${shobaNaziraHTML()}
   <div class="card"><p style="margin:0;font-size:13.5px;color:var(--muted);">${t().adminHint}</p><div style="margin-top:10px;"><button class="btn secondary small" id="dashMine" style="margin:0;">${XL().myLogin}</button></div></div>`;
 }
 
