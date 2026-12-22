@@ -3262,6 +3262,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     for (var i = 0; i < el.childNodes.length; i++) if (el.childNodes[i].nodeType !== 3) return;
     var parts = el.textContent.split(/(\s+)/);
     if (parts.filter(function(x){ return x.trim(); }).length > 16 || !el.textContent.trim()) return;
+    if (getComputedStyle(el).direction === 'rtl' && /[A-Za-z][^\u0600-\u06FF]*\s[^\u0600-\u06FF]*[A-Za-z0-9]/.test(el.textContent)) return;   // Latin names in an Urdu page would come out in the wrong order
     el.__hw = 1; el.classList.add('hwx'); el.textContent = ''; var n = 0;
     parts.forEach(function(p){
       if (!p.trim()) { el.appendChild(document.createTextNode(p)); return; }
@@ -4329,6 +4330,16 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
 </style>
 <script>
 /* Any paper as a PHOTO: the picture is made on this device, then sent (phone: WhatsApp and other apps), copied or saved. */
+/* Pictures and PDFs: the fonts are put inside the picture, otherwise Urdu comes out in a plain system font */
+window.hudFontCSS=(function(){
+  const F=[['Noto Nastaliq Urdu','NotoNastaliqUrdu-VF.ttf','400 700'],['Work Sans','WorkSans-VF.ttf','100 900'],['Amiri','Amiri-Regular.ttf','400'],['Amiri','Amiri-Bold.ttf','700'],['Aref Ruqaa','ArefRuqaa-Bold.ttf','700']], got={};
+  const load=f=>got[f]||(got[f]=fetch('/ahtramulhaq/fonts/'+f).then(r=>{ if(!r.ok) throw new Error('font'); return r.blob(); }).then(b=>new Promise((ok,no)=>{ const x=new FileReader(); x.onload=()=>ok('data:font/ttf;base64,'+String(x.result).split(',')[1]); x.onerror=no; x.readAsDataURL(b); })).catch(e=>{ delete got[f]; throw e; }));
+  return async function(node){
+    try{ const used=new Set(); [node].concat([...node.querySelectorAll('*')]).forEach(e=>getComputedStyle(e).fontFamily.split(',').forEach(x=>used.add(x.trim().replace(/["']/g,''))));
+      return (await Promise.all(F.filter(f=>used.has(f[0])).map(async f=>"@font-face{font-family:'"+f[0]+"';font-weight:"+f[2]+";src:url("+await load(f[1])+") format('truetype')}"))).join('\n'); }
+    catch(e){ return undefined; }   // no internet: the picture is still made, with the old plain font
+  };
+})();
 window.hudPhoto=(function(){
   const T=(en,ur)=>lang==='ur'?ur:en, SRC='/ahtramulhaq/vendor-pdf.js?v=1';
   function kit(){ return new Promise((ok,no)=>{ if(window.PDFK) return ok(); const s=document.createElement('script'); s.src=SRC; s.onload=()=>window.PDFK?ok():no(new Error('kit')); s.onerror=()=>no(new Error('kit')); document.head.appendChild(s); }); }
@@ -4336,7 +4347,7 @@ window.hudPhoto=(function(){
   async function file(node,name,scale){
     await kit(); try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){}
     const w=node.offsetWidth, h=node.offsetHeight, r=Math.min(scale||2, Math.sqrt(24e6/Math.max(1,w*h)));   // phones cannot hold bigger pictures
-    const png=await window.PDFK.toPng(node,{pixelRatio:r,backgroundColor:'#ffffff',cacheBust:false});
+    const png=await window.PDFK.toPng(node,{pixelRatio:r,backgroundColor:'#ffffff',cacheBust:false,fontEmbedCSS:await window.hudFontCSS(node)});
     const im=new Image(); await new Promise((ok,no)=>{ im.onload=ok; im.onerror=no; im.src=png; });
     const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0);
     const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92)); if(!b) throw new Error('picture'); return new File([b],name.replace(/[^\w.-]+/g,'-')+'.jpg',{type:'image/jpeg'});
