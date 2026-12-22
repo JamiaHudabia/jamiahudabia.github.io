@@ -1840,29 +1840,41 @@ function onCode(text){
   if(m[1]===scanState.last.tok && now - scanState.last.t < 4000) return;
   scanState.last = {tok:m[1], t:now}; doScan(m[1]);
 }
-/* Fees mode on the scan page (admin): a child's QR card marks this month's fee received at once (server fin_scan). */
+/* Fees mode on the scan page (admin): a child's QR card only SHOWS the child and the fee (server fin_scan_view writes nothing);
+   the fee is written when "Receive" is pressed. While a card is on the screen no other card is read. */
 async function feeCode(text){
+  if(scanState.feeRes||scanState.busy) return;
   const now=Date.now(), tx=String(text).trim();
   if(!/^HUDS:[0-9a-f]{16}$/.test(tx)){ if(now-scanState.last.t>3000){ scanState.last={tok:'?',t:now}; scanState.feeRes=null; scanState.flash=t().scanBadQr; beep('bad'); refreshScanLists(); } return; }
   if(tx===scanState.last.tok && now-scanState.last.t<5000) return;
   scanState.last={tok:tx,t:now}; scanState.busy=true;
-  try{ const {data,error}=await sb.rpc('fin_scan',{p_username:adminUser,p_password:adminPass,p_text:tx}); if(error) throw error;
-    scanState.feeRes=data; scanState.feeUndone=false; scanState.flash=''; beep(data.status==='done'||data.status==='already'?'in':'bad'); }
+  try{ const {data,error}=await sb.rpc('fin_scan_view',{p_username:adminUser,p_password:adminPass,p_text:tx}); if(error) throw error;
+    scanState.feeRes=data; scanState.feeUndone=false; scanState.feeTaken=false; scanState.flash=''; beep('in'); }
   catch(e){ const m=String((e&&e.message)||e); scanState.feeRes=null;
     scanState.flash=/not_found/.test(m)?(lang==='ur'?'یہ کارڈ کسی بچے کا نہیں ملا۔':'No child found for this card.'):/forbidden|unauthorized/.test(m)?(lang==='ur'?'اس اکاؤنٹ کو فیس کی اجازت نہیں۔':'This account may not take fees.'):m; beep('bad'); }
   scanState.busy=false; refreshScanLists();
 }
 function feeResultHTML(){
   const r=scanState.feeRes, ur=lang==='ur';
-  if(!r) return `<div class="card" style="text-align:center;color:var(--muted);">${scanState.flash?`<div style="color:var(--bad);font-weight:700;">${esc(scanState.flash)}</div>`:(ur?'فیس: بچے کے کارڈ کا کیو آر کیمرے کے سامنے رکھیں۔ اس مہینے کی فیس فوراً وصول لکھ دی جائے گی۔':"Fees: hold the child's card QR in front of the camera. This month's fee is marked received at once.")}</div>`;
-  const s=r.status, k=r.student||{}, f=r.fee||{}, und=scanState.feeUndone;
-  const [msg,col]= und?[ur?'واپس لے لیا گیا':'Taken back','var(--bad)']: s==='done'?[ur?'✓ فیس وصول ہو گئی':'✓ Fee received','var(--ok)']: s==='already'?[ur?'اس مہینے کی فیس پہلے ہی وصول ہے':'Already received this month','#b8860b']:
+  if(!r) return `<div class="card" style="text-align:center;color:var(--muted);">${scanState.flash?`<div style="color:var(--bad);font-weight:700;">${esc(scanState.flash)}</div>`:(ur?'فیس: بچے کے کارڈ کا کیو آر کیمرے کے سامنے رکھیں۔ پہلے تفصیل آئے گی، پھر آپ "وصول کریں" دبائیں گے۔':"Fees: hold the child's card QR in front of the camera. The details come first, then you press Receive.")}</div>`;
+  const s=r.status, k=r.student||{}, f=r.fee||{}, und=scanState.feeUndone, tk=scanState.feeTaken, due=s==='due'&&!tk&&!und;
+  const [msg,col]= und?[ur?'واپس لے لیا گیا':'Taken back','var(--bad)']: tk?[ur?'✓ فیس وصول ہو گئی':'✓ Fee received','var(--ok)']: s==='due'?[ur?'اس مہینے کی فیس ابھی باقی ہے':"This month's fee is still due",'#b8860b']: s==='already'?[ur?'✓ اس مہینے کی فیس پہلے ہی وصول ہے':'✓ Already received this month','var(--ok)']:
     s==='free'?[ur?'اس بچے کی فیس معاف ہے۔':"This child's fee is waived.",'#b8860b']: s==='no_fee'?[ur?'اس بچے کی فیس مقرر نہیں۔':'No fee is set for this child.','var(--bad)']:[s,'inherit'];
   return `<div class="card"><div style="font-size:20px;font-weight:800;color:${col}">${msg}</div><b>#${esc(k.roll)} ${esc(k.name||'')}</b><div class="hint">${esc(k.cls||'')}${k.guardian?' · '+esc(k.guardian):''}</div>`+
     (f.no?`<div style="color:var(--ok);font-weight:700">${ur?'رسید':'Raseed'} #${esc(f.no)} · Rs ${Math.round(+f.paid||0).toLocaleString('en-US')}</div>`:'')+
     `<div>${(r.months||[]).map(m=>`<span style="margin-inline-end:8px;color:${m.paid?'var(--ok)':'var(--bad)'}">${esc(m.month)} ${m.paid?'✓':'✗'}</span>`).join('')}</div>`+
-    (s==='done'&&!und?`<button class="btn secondary small" id="feeUndo" style="color:var(--bad)">${ur?'غلطی سے ہوا؟ واپس لیں':'Done by mistake? Take back'}</button>`:'')+`</div>`;
+    (scanState.flash?`<div style="color:var(--bad);font-weight:700">${esc(scanState.flash)}</div>`:'')+
+    (due&&r.can_take?`<button class="btn" id="feeTake" style="width:100%;font-size:18px;padding:14px;margin:10px 0 6px">${ur?'وصول کریں':'Receive'}: Rs ${Math.round(+(r.take&&r.take.amount)||0).toLocaleString('en-US')}</button>`:'')+
+    `<button class="btn secondary small" id="feeNext">${due?(ur?'نہیں، اگلا کارڈ':'No, next card'):(ur?'اگلا کارڈ اسکین کریں':'Scan the next card')}</button> `+
+    (tk&&!und?`<button class="btn secondary small" id="feeUndo" style="color:var(--bad)">${ur?'غلطی سے ہوا؟ واپس لیں':'Done by mistake? Take back'}</button>`:'')+`</div>`;
 }
+document.addEventListener('click', async e=>{ const c=e.target&&e.target.closest; if(!c) return;
+  if(e.target.closest('#feeNext')){ scanState.feeRes=null; scanState.flash=''; scanState.last={tok:'',t:0}; refreshScanLists(); return; }
+  const b=e.target.closest('#feeTake'); const r=scanState.feeRes; if(!b||!r||scanState.busy) return; b.disabled=true; scanState.busy=true; scanState.flash='';
+  try{ const {error}=await sb.rpc('fee_mark',{p_username:adminUser,p_password:adminPass,p_student:r.student.id,p_month:r.month,p_paid:true,p_amount:null}); if(error) throw error; scanState.feeTaken=true; beep('in');
+    const y=await sb.rpc('fin_scan_view',{p_username:adminUser,p_password:adminPass,p_text:scanState.last.tok}); if(!y.error&&y.data) scanState.feeRes=y.data; }
+  catch(x){ scanState.flash=(x&&x.message)||String(x); beep('bad'); }
+  scanState.busy=false; refreshScanLists(); });
 document.addEventListener('click', async e=>{ const b=e.target&&e.target.closest&&e.target.closest('#feeUndo'); if(!b) return; const r=scanState.feeRes; if(!r) return; b.disabled=true;
   try{ const {error}=await sb.rpc('fee_mark',{p_username:adminUser,p_password:adminPass,p_student:r.student.id,p_month:r.month,p_paid:false}); if(error) throw error; scanState.feeUndone=true; refreshScanLists(); }
   catch(x){ alert((x&&x.message)||x); b.disabled=false; } });
@@ -1921,7 +1933,7 @@ function bindCardsEvents(){
   document.querySelectorAll('[data-qr]').forEach(b=>{ b.innerHTML=''; if(window.QRCode) new QRCode(b,{text:b.dataset.qr,width:140,height:140,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); });
   const bk=el('cardsBack'); if(bk) bk.onclick=()=>{ page='madrissa'; render(); renderNav(); };
   const cs=el('cardsCls'); if(cs) cs.onchange=()=>{ cardCls=cs.value; render(); };
-  const pr=el('cardsPrint'); if(pr) pr.onclick=()=>window.print();
+  const pr=el('cardsPrint'); if(pr) pr.onclick=()=>hudPhoto.ask(()=>hudPhoto.of([...document.querySelectorAll('.cardsgrid .idcard')],'QR-card',3),()=>window.print());
   document.querySelectorAll('.regen').forEach(b=> b.onclick=async ()=>{
     if(!confirm(t().cardsRegenAsk)) return;
     try{ const {error}=await sb.rpc('regenerate_qr_token',{p_username:adminUser,p_password:adminPass,p_student_id:b.dataset.sid}); if(error) throw error; await loadCards(); }catch(e){ showDebugError(e.message||String(e)); }
@@ -3010,7 +3022,7 @@ function bindEvents(){
   const raseedIssueAnother = el('raseedIssueAnother');
   if(raseedIssueAnother) raseedIssueAnother.onclick = ()=>{ raseedResult=null; render(); };
   const raseedDoPrint = el('raseedDoPrint');
-  if(raseedDoPrint) raseedDoPrint.onclick = ()=>{ window.print(); };
+  if(raseedDoPrint) raseedDoPrint.onclick = ()=>hudPhoto.ask(()=>hudPhoto.of([el('printArea')],'Raseed',2),()=>window.print());
 
   const mycontribBtn = el('mycontribBtn');
   if(mycontribBtn) mycontribBtn.onclick = ()=>{
@@ -3575,7 +3587,9 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       <div class="signs"><div class="sg"><span class="ur">دستخط</span><br><b>Omer Chugtai Saab</b></div><div class="seal ur">مہر</div><div class="sg"><span class="ur">دستخط استاد</span><br><b>${esc(c.teacher||'')}</b></div></div>
       <div class="foot"><span>Sanad No. ${esc(c.no)}</span><span>Tareekh: ${day(c.issued_on)}</span></div></div>`;
   }
-  function printSanad(c){ const p=el('sanadPrint'); p.innerHTML=sanadHTML(c); p.querySelectorAll('[data-q]').forEach(d=>{ if(window.QRCode) new QRCode(d,{text:d.dataset.q,width:120,height:120,correctLevel:QRCode.CorrectLevel.M}); }); document.body.classList.add('sanadprint'); setTimeout(()=>{ window.print(); setTimeout(()=>document.body.classList.remove('sanadprint'),500); },300); }
+  function printSanad(c,how){ if(!how) return hudPhoto.ask(()=>printSanad(c,'photo'),()=>printSanad(c,'print')); const p=el('sanadPrint'); p.innerHTML=sanadHTML(c); p.querySelectorAll('[data-q]').forEach(d=>{ if(window.QRCode) new QRCode(d,{text:d.dataset.q,width:120,height:120,correctLevel:QRCode.CorrectLevel.M}); });
+    if(how==='photo'){ p.style.cssText='display:block;position:absolute;left:-9999px;top:0'; setTimeout(async()=>{ await hudPhoto.of([p.firstElementChild],'Sanad-'+(c.no||''),2); p.style.cssText=''; p.innerHTML=''; },400); return; }
+    document.body.classList.add('sanadprint'); setTimeout(()=>{ window.print(); setTimeout(()=>document.body.classList.remove('sanadprint'),500); },300); }
   function sanadPage(){
     if(!admin()) return `<div class="card">${T('','Only an admin can give certificates.','صرف ایڈمن سند دے سکتا ہے۔')}</div>`;
     if(certs===null){ rpc('cert_list',{}).then(d=>{ certs=d||[]; if(page==='sanad') render(); }).catch(()=>{ certs=[]; }); }
@@ -3686,10 +3700,14 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     if(/invalid_dates/.test(m)) return T('Check the dates.','تاریخیں درست نہیں۔');
     if(/admin_only/.test(m)) return T('Only an admin can do this.','یہ کام صرف ایڈمن کر سکتا ہے۔');
     if(/fp_taken/.test(m)) return T('This number belongs to someone else.','یہ نمبر کسی اور کا ہے۔');
+    if(/^too_many/.test(m)) return T('Too many messages today.','آج کے پیغام پورے ہو گئے۔');
     if(/bad_audio|too_big/.test(m)) return T('The voice file is not right or too long (7 min).','آواز کی فائل درست نہیں یا بہت لمبی ہے۔');
     return m; }
   function modal(html){ const m=document.createElement('div'); m.className='hsm'; m.innerHTML=`<div class="box v24">${html}</div>`; m.onclick=e=>{ if(e.target===m) m.remove(); }; document.body.appendChild(m); return m; }
-  function printHTML(html){ const p=el('hudPrint'); p.innerHTML=html; document.body.classList.add('hudprint'); setTimeout(()=>{ window.print(); setTimeout(()=>{ document.body.classList.remove('hudprint'); p.innerHTML=''; },600); },350); }
+  /* a paper of ours: first the choice photo / print, then it is made. after() draws the QR codes into it. */
+  function printHTML(html,after){ hudPhoto.ask(async()=>{ const h=hudPhoto.host(); h.style.width='794px'; h.innerHTML=html; if(after) after(h); await new Promise(r=>setTimeout(r,200));
+      const cards=[...h.querySelectorAll('.lcard')]; await hudPhoto.of(cards.length?cards:[h.firstElementChild],cards.length?'Login-card':'Hudabia',2); h.innerHTML=''; },()=>printNow(html,after)); }
+  function printNow(html,after){ const p=el('hudPrint'); p.innerHTML=html; document.body.classList.add('hudprint'); if(after) after(p); setTimeout(()=>{ window.print(); setTimeout(()=>{ document.body.classList.remove('hudprint'); p.innerHTML=''; },600); },350); }
   const W={present:T('Present','آیا'),absent:T('Absent','نہیں آیا'),late:T('Late','لیٹ'),leave:T('Leave','چھٹی')};
   const kidName=id=>{ const s=students.find(x=>x.id===id); return s?('#'+s.roll+' '+nmOf(s)):'—'; };
   const ymd=d=>d.toISOString().slice(0,10);
@@ -3733,17 +3751,41 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   const GR=['Mumtaz','Jayyid Jiddan','Jayyid','Maqbool','Rasib'];
   const VFN='https://upoegzpuuwrgmcyfgtez.supabase.co/functions/v1/test-voice';
   async function voice(mode,id,extra){ const r=await fetch(VFN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({mode,u:adminUser,p:adminPass,id},extra||{}))}); if(!r.ok){ let m=''; try{ m=(await r.json()).error }catch(e){} throw new Error(m||('HTTP '+r.status)); } return r; }
+  function autoNote(st){ return st==='pending'?T('✍️ Being written from the voice…','✍️ آواز سے لکھا جا رہا ہے…'):st==='filled'?T('🤖 Filled from the voice — please check','🤖 آواز سے خود لکھا گیا — ایک نظر دیکھ لیں'):st==='unmatched'?T('⚠ Child not recognised — open, Change and pick the child','⚠ بچہ پہچانا نہیں گیا — کھول کر بدلیں اور بچہ چنیں'):st==='failed'?T('⚠ The voice could not be understood — open and fill it in','⚠ آواز سمجھ نہیں آئی — کھول کر خود لکھیں'):''; }
+  let wav=null;   // {ctx, src, node, stream, parts, n, timer}
+  function wavStart(done,mic){ mic=mic||'tsMic';
+    navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+      const ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000}); const src=ctx.createMediaStreamSource(stream); const node=ctx.createScriptProcessor(4096,1,1);
+      const w={ctx,src,node,stream,parts:[],n:0,t0:Date.now()}; node.onaudioprocess=e=>{ const d=e.inputBuffer.getChannelData(0); w.parts.push(new Float32Array(d)); w.n+=d.length; };
+      src.connect(node); node.connect(ctx.destination); wav=w; done(true);
+      w.timer=setInterval(()=>{ const s=Math.floor((Date.now()-w.t0)/1000); const el=document.getElementById(mic+'T'); if(!el){ wavStop(); return; } if(el) el.textContent=T('Recording… ','بول رہے ہیں… ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+T('  (tap to stop)','  (روکنے کے لیے دبائیں)'); if(s>=120) document.getElementById(mic)?.click(); },500);
+    }).catch(()=>done(false));
+  }
+  function wavStop(){
+    const w=wav; wav=null; if(!w) return null; clearInterval(w.timer); try{ w.node.disconnect(); w.src.disconnect(); }catch(e){} w.stream.getTracks().forEach(x=>x.stop()); const rate=w.ctx.sampleRate; w.ctx.close();
+    const buf=new ArrayBuffer(44+w.n*2), v=new DataView(buf); const str=(o,x)=>{ for(let i=0;i<x.length;i++) v.setUint8(o+i,x.charCodeAt(i)); };
+    str(0,'RIFF'); v.setUint32(4,36+w.n*2,true); str(8,'WAVE'); str(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); str(36,'data'); v.setUint32(40,w.n*2,true);
+    let o=44; for(const p of w.parts) for(let i=0;i<p.length;i++){ const x=Math.max(-1,Math.min(1,p[i])); v.setInt16(o,x<0?x*0x8000:x*0x7fff,true); o+=2; }
+    return { blob:new Blob([buf],{type:'audio/wav'}), secs:w.n/rate };
+  }
+  async function sendVoiceOnly(blob){
+    const t=document.getElementById('tsMicT'); if(t) t.textContent=T('Sending…','بھیج رہے ہیں…'); let id='';
+    try{ id=(await rpc('test_voice_new',{})).id; const b64=await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+      await voice('put',id,{audio:b64}); if(typeof okToast==='function') okToast(T('Sent ✓ It will be written down by itself','بھیج دیا ✓ اب خود لکھ دیا جائے گا')); tests=null; render();
+      setTimeout(()=>{ if(page==='tests'){ tests=null; render(); } },20000);
+    }catch(e){ if(id) try{ await rpc('test_delete',{p_id:id}); }catch(x){} if(t) t.textContent=T('Not sent: ','نہیں گئی: ')+err(e); }
+  }
   function testsPage(){
     if(!tester()&&!isTeacher()) return `<div class="card">${T('Not allowed.','اجازت نہیں۔')}</div>`;
     if(tests===null){ rpc('test_list',{p_student:null,p_from:null,p_to:null}).then(d=>{ tests=d||[]; if(page==='tests') render(); }).catch(e=>{ tests=[]; alert(err(e)); }); }
     return `<h2 class="page-title">${T('Test reports','ٹیسٹ رپورٹ')}</h2><p class="page-sub">${T('Para test: grade, mistakes, voice note','پارہ ٹیسٹ: درجہ، غلطیاں، آواز')}</p>`+
-      (tester()?`<button class="btn" id="tsNew">+ ${T('New test','نیا ٹیسٹ')}</button>`:'')+
-      `<div class="card">${tests===null?'…':tests.length?tests.map((t,i)=>`<div class="v24row"><div class="grow"><b>#${esc(t.roll)} ${esc(t.name)}</b> <small style="color:var(--muted)">${esc(t.test_date)}</small><br><small>${[t.paras?'Pare '+t.paras:'',t.grade,t.marks!=null?t.marks+' number':'',t.voice?'🎤':'',t.transcript?'✓':''].filter(Boolean).map(esc).join(' · ')} · ${esc(t.tester_name||'')}</small></div><button class="btn secondary small tsOpen" data-i="${i}">${T('Open','کھولیں')}</button></div>`).join(''):T('No test yet.','ابھی کوئی ٹیسٹ نہیں۔')}</div>`;
+      (tester()?`<div class="card" style="text-align:center"><div style="font-size:24px;font-weight:800;margin:0 0 4px">${T('Just speak','بس بولیں')}</div><p style="margin:0 0 10px;color:var(--muted)">${T('Say the child\'s name, which paras you heard, how many mistakes and stops, and how he read (mumtaz, jayyid…). Everything is written down by itself.','بچے کا نام، کون سے پارے سنے، کتنی غلطیاں اور اٹکن، اور کیسا پڑھا (ممتاز، جید…)۔ باقی سب خود لکھ دیا جائے گا۔')}</p><button id="tsMic" style="width:150px;height:150px;border-radius:50%;border:0;background:#1b8a3a;color:#fff;font-size:56px;cursor:pointer">🎤</button><div id="tsMicT" style="margin-top:8px;font-weight:700">${T('Tap to speak','بولنے کے لیے دبائیں')}</div></div><button class="btn secondary" id="tsNew">+ ${T('Write a test by hand','ہاتھ سے ٹیسٹ لکھیں')}</button>`:'')+
+      `<div class="card">${tests===null?'…':tests.length?tests.map((t,i)=>`<div class="v24row"><div class="grow"><b ${t.student_id?'':'style="color:var(--bad)"'}>${t.student_id?'#'+esc(t.roll)+' '+esc(t.name):'⚠ '+T('Pick the child','بچہ چنیں')+(t.heard_name?' ('+esc(t.heard_name)+')':'')}</b> <small style="color:var(--muted)">${esc(t.test_date)}</small><br>${autoNote(t.auto_status)?`<small style="font-weight:700;color:${t.auto_status==='filled'?'#6A1B9A':'var(--bad)'}">${autoNote(t.auto_status)}</small><br>`:''}<small>${[t.paras?'Pare '+t.paras:'',t.grade,t.marks!=null?t.marks+' number':'',t.voice?'🎤':'',t.transcript?'✓':''].filter(Boolean).map(esc).join(' · ')} · ${esc(t.tester_name||'')}</small></div><button class="btn secondary small tsOpen" data-i="${i}">${T('Open','کھولیں')}</button></div>`).join(''):T('No test yet.','ابھی کوئی ٹیسٹ نہیں۔')}</div>`;
   }
   function testForm(t){
     t=t||{}; let blob=null, rec=null, chunks=[];
     const m=modal(`<h3 style="margin-top:0">${t.id?T('Change test','ٹیسٹ بدلیں'):T('New test','نیا ٹیسٹ')}</h3>
-      <label>${T('Child','بچہ')}</label><select id="tK" ${t.id?'disabled':''}><option value="">—</option>${students.slice().sort((a,b)=>a.roll-b.roll).map(s=>`<option value="${esc(s.id)}" ${t.student_id===s.id?'selected':''}>#${esc(s.roll)} ${esc(nmOf(s))} (${esc(s.cls)})</option>`).join('')}</select>
+      <label>${T('Child','بچہ')}</label><select id="tK" ${t.id&&t.student_id&&!admin()?'disabled':''}><option value="">—</option>${students.slice().sort((a,b)=>a.roll-b.roll).map(s=>`<option value="${esc(s.id)}" ${t.student_id===s.id?'selected':''}>#${esc(s.roll)} ${esc(nmOf(s))} (${esc(s.cls)})</option>`).join('')}</select>
       <label>${T('Date','تاریخ')}</label><input type="date" id="tD" value="${esc(t.test_date||todayInPakistan())}">
       <label>${T('Paras (e.g. 1-5)','کون سے پارے (جیسے 1-5)')}</label><input id="tP" value="${esc(t.paras||'')}">
       <label>${T('Grade','درجہ')}</label><select id="tG"><option value="">—</option>${GR.map(g=>`<option ${t.grade===g?'selected':''}>${g}</option>`).join('')}</select>
@@ -3760,7 +3802,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
         rec.start(); q('#tRec').textContent='■ '+T('Stop','روکیں'); setTimeout(()=>{ if(rec&&rec.state==='recording') rec.stop(); },420000);
       }catch(e){ q('#tE').textContent=T('Microphone not allowed.','مائیک کی اجازت نہیں ملی۔'); } };
     q('#tX').onclick=()=>m.remove();
-    q('#tS').onclick=async()=>{ const v=s=>q(s).value.trim(), n=s=>v(s)===''?null:parseInt(v(s),10); const sid=t.student_id||v('#tK');
+    q('#tS').onclick=async()=>{ const v=s=>q(s).value.trim(), n=s=>v(s)===''?null:parseInt(v(s),10); const sid=v('#tK')||t.student_id;
       if(!sid){ q('#tE').textContent=T('Choose the child.','بچہ چنیں۔'); return; } q('#tS').disabled=true;
       try{ const r=await rpc('test_save',{p_id:t.id||null,p_student:sid,p_date:v('#tD'),p_paras:v('#tP'),p_grade:v('#tG'),p_marks:n('#tM'),p_mistakes:n('#tMi'),p_atkan:n('#tA'),p_remarks:v('#tR')});
         if(blob){ const b64=await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); }); await voice('put',r.id,{audio:b64}); }
@@ -3768,7 +3810,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       }catch(e){ q('#tE').textContent=err(e); q('#tS').disabled=false; } };
   }
   function testView(t){
-    const m=modal(`<h3 style="margin-top:0">#${esc(t.roll)} ${esc(t.name)} · ${esc(t.test_date)}</h3>
+    const m=modal(`<h3 style="margin-top:0">${t.student_id?'#'+esc(t.roll)+' '+esc(t.name):'⚠ '+T('Child not recognised','بچہ پہچانا نہیں گیا')+(t.heard_name?' ('+esc(t.heard_name)+')':'')} · ${esc(t.test_date)}</h3>
       <p>${[['Pare',t.paras],['Darja',t.grade],['Number',t.marks],['Ghaltiyan',t.mistakes],['Atkan',t.atkan],['Raye',t.remarks],['Test liya',t.tester_name]].filter(x=>x[1]!=null&&x[1]!=='').map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join('<br>')}</p>
       ${t.voice?`<button class="btn secondary" id="vPl">▶ ${T('Play voice','آواز سنیں')}</button> <audio id="vAu" controls style="display:none;vertical-align:middle"></audio>`:''}
       ${admin()&&t.voice?`<button class="btn secondary small" id="vTx">${T('Write it from the voice automatically','آواز سے خود لکھائی بنائیں')}</button>`:''}${admin()?`<label>${T('Written from the voice','آواز کی لکھائی')}</label><textarea id="vTr" rows="4" style="width:100%">${esc(t.transcript||'')}</textarea><button class="btn secondary small" id="vTs">${T('Save writing','لکھائی محفوظ کریں')}</button>`:(t.transcript?`<p><b>${T('Writing','لکھائی')}:</b> ${esc(t.transcript)}</p>`:'')}
@@ -3785,18 +3827,51 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   }
 
   // ---------- parents' accounts
-  let pacc=null, ptab='acc', preqs=null;
+  let pacc=null, ptab='acc', preqs=null, talks=null, talkKid=null, talkRows=null;
+  /* Questions the parents ask by voice in the app. Heard and answered (voice or text) by admins only; the files are private (edge function parent-voice). */
+  const TFN='https://upoegzpuuwrgmcyfgtez.supabase.co/functions/v1/parent-voice';
+  async function talkVoice(o){ const r=await fetch(TFN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({u:adminUser,p:adminPass},o))}); if(!r.ok){ let m=''; try{ m=(await r.json()).error }catch(e){} throw new Error(m||('HTTP '+r.status)); } return r; }
+  const when=x=>new Date(x).toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}), mmss=n=>Math.floor((+n||0)/60)+':'+String(Math.round(+n||0)%60).padStart(2,'0');
+  function loadTalks(){ return rpc('talk_threads').then(d=>{ talks=d||[]; }).catch(e=>{ talks=talks||[]; alert(err(e)); }); }
+  function openTalk(){ return rpc('talk_open',{p_student:talkKid.student}).then(d=>{ talkRows=d||[]; }).catch(e=>{ talkRows=talkRows||[]; alert(err(e)); }); }
+  function talksHTML(){
+    if(!talkKid){
+      if(talks===null){ loadTalks().then(()=>{ if(page==='parents'&&ptab==='talk') render(); }); return '<div class="card">…</div>'; }
+      return `<div class="card"><p class="hint" style="margin-top:0">${T('Parents send voice questions from the app. Open one, listen and answer by speaking.','والدین ایپ سے آواز میں سوال بھیجتے ہیں۔ کھولیں، سنیں اور بول کر جواب دیں۔')}</p>${talks.length?talks.map((x,i)=>`<div class="v24row"><div class="grow"><b>#${esc(x.roll)} ${esc(x.name)}</b> · ${esc(x.cls)}${x.guardian?' · '+esc(x.guardian):''}<br><small style="color:var(--muted)">${esc(when(x.last_at))} · ${x.last_voice?'🎤 '+T('Voice','آواز'):esc(String(x.last_body||'').slice(0,80))}</small></div>${x.unseen>0?`<span class="rchip bad">${x.unseen} ${T('new','نئے')}</span>`:x.last_parent?`<span class="rchip">${T('Not answered yet','جواب باقی')}</span>`:`<span class="rchip ok">${T('Answered','جواب دیا')} ✓</span>`} <button class="btn small tkOpen" data-i="${i}">${T('Open','کھولیں')}</button></div>`).join(''):T('No question yet.','ابھی کوئی سوال نہیں آیا۔')}</div>`;
+    }
+    if(talkRows===null){ openTalk().then(()=>{ if(page==='parents') render(); }); }
+    return `<div class="card"><button class="btn secondary small" id="tkBack">← ${T('All questions','سب سوال')}</button> <b>#${esc(talkKid.roll)} ${esc(talkKid.name)}</b> · ${esc(talkKid.cls)}
+      <div style="margin:10px 0">${talkRows===null?'…':talkRows.map(m=>`<div style="display:flex;justify-content:${m.from_parent?'flex-start':'flex-end'};margin:8px 0"><div style="max-width:85%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:${m.from_parent?'rgba(200,140,40,.12)':'rgba(20,130,80,.14)'}"><b style="font-size:13px">${m.from_parent?T('Parents','والدین'):T('Madrassa','مدرسہ')}</b> <small style="color:var(--muted)">${esc(when(m.at))}</small>${m.body?`<div style="white-space:pre-wrap">${esc(m.body)}</div>`:''}${m.voice?`<div class="tkA" style="margin-top:6px"><button class="btn small tkPlay" data-id="${esc(m.id)}">▶ ${T('Listen','سنیں')} ${m.secs?mmss(m.secs):''}</button></div>`:''}<div><button class="btn secondary small tkDel" data-id="${esc(m.id)}" style="color:var(--bad);margin-top:6px">${T('Delete','مٹائیں')}</button></div></div></div>`).join('')}</div>
+      <div style="text-align:center;border-top:1px solid var(--line);padding-top:12px"><button id="tkMic" class="btn" style="border-radius:50%;width:84px;height:84px;font-size:34px;background:#1b8a3a;color:#fff">🎤</button><div id="tkMicT" style="min-height:22px;margin-top:6px">${T('Press and answer by speaking (up to 2 minutes)','دبائیں اور بول کر جواب دیں (2 منٹ تک)')}</div>
+      <textarea id="tkT" rows="2" maxlength="1000" style="width:100%" placeholder="${T('Or write the answer','یا لکھ کر جواب دیں')}"></textarea><button class="btn" id="tkSend">${T('Send','بھیجیں')}</button></div></div>`;
+  }
+  function bindTalks(){
+    document.querySelectorAll('.tkOpen').forEach(b=>b.onclick=()=>{ talkKid=talks[+b.dataset.i]; talkRows=null; render(); });
+    const bk=el('tkBack'); if(bk) bk.onclick=()=>{ if(wav) wavStop(); talkKid=null; talkRows=null; talks=null; render(); try{ loadInbox(); }catch(e){} };
+    if(!talkKid) return;
+    const again=()=>{ talkRows=null; render(); };
+    document.querySelectorAll('.tkPlay').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ const f=await (await talkVoice({mode:'get',id:b.dataset.id})).blob(); const a=document.createElement('audio'); a.controls=true; a.style.maxWidth='100%'; a.src=URL.createObjectURL(f); b.replaceWith(a); a.play().catch(()=>{}); }catch(e){ alert(err(e)); b.disabled=false; } });
+    document.querySelectorAll('.tkDel').forEach(b=>b.onclick=async()=>{ if(!confirm(T('Delete this message? It also disappears from the parents\' phone.','یہ پیغام مٹا دیں؟ والدین کے فون سے بھی ہٹ جائے گا۔'))) return; try{ await talkVoice({mode:'del',id:b.dataset.id}); again(); }catch(e){ alert(err(e)); } });
+    const t=el('tkMicT'), mic=el('tkMic'); if(mic) mic.onclick=async()=>{
+      if(wav){ const r=wavStop(); mic.style.background='#1b8a3a'; mic.textContent='🎤'; if(!r||r.secs<1.5){ t.textContent=T('Too short, speak again.','آواز بہت چھوٹی تھی، دوبارہ بولیں۔'); return; }
+        const u=URL.createObjectURL(r.blob); t.innerHTML='<audio controls src="'+u+'" style="max-width:100%"></audio><br><button class="btn" id="tkGo">'+T('Send this answer','یہ جواب بھیجیں')+'</button> <button class="btn secondary" id="tkNo">'+T('Speak again','دوبارہ بولیں')+'</button>'; mic.style.display='none';
+        el('tkNo').onclick=()=>{ mic.style.display=''; t.textContent=''; };
+        el('tkGo').onclick=async()=>{ const g=el('tkGo'); g.disabled=true; try{ const b64=await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.readAsDataURL(r.blob); }); await talkVoice({mode:'put',student:talkKid.student,audio:b64,secs:Math.round(r.secs)}); again(); }catch(e){ alert(err(e)); g.disabled=false; } }; return; }
+      wavStart(ok=>{ if(ok){ mic.style.background='var(--bad)'; mic.textContent='■'; } else t.textContent=T('Microphone not allowed.','مائیک کی اجازت نہیں ملی۔'); },'tkMic'); };
+    const sd=el('tkSend'); if(sd) sd.onclick=async()=>{ const v=el('tkT').value.trim(); if(!v) return; sd.disabled=true; try{ await rpc('talk_reply_text',{p_student:talkKid.student,p_body:v}); again(); }catch(e){ alert(err(e)); sd.disabled=false; } };
+  }
   function cardsHTML(list){ return `<div class="lcards">${list.map(a=>`<div class="lcard"><div class="h">Jamia Hudabia · Parent login</div><div class="q" data-lq="HUDP:${esc(a.username)}:${esc(a.pin)}"></div><b style="font-size:14px">${esc(a.name)}</b><br><small>Roll ${esc(a.roll)} · ${esc(a.cls)}</small><br><small>Username</small><br><span class="mono" style="font-size:16px">${esc(a.username)}</span><br><small>PIN</small><br><span class="mono" style="font-size:18px;color:#0b6b3a">${esc(a.pin)}</span><div style="clear:both;font-size:9px;color:#555;margin-top:2mm">App: jamiahudabia.github.io/apps.html · Jamia Hudabia app &gt; Login &gt; QR scan</div></div>`).join('')}</div>`; }
-  function printCards(list){ printHTML(cardsHTML(list)); setTimeout(()=>document.querySelectorAll('#hudPrint [data-lq]').forEach(d=>{ if(window.QRCode) new QRCode(d,{text:d.dataset.lq,width:110,height:110,correctLevel:QRCode.CorrectLevel.M}); }),50); }
+  function printCards(list){ printHTML(cardsHTML(list),box=>box.querySelectorAll('[data-lq]').forEach(d=>{ if(window.QRCode) new QRCode(d,{text:d.dataset.lq,width:110,height:110,correctLevel:QRCode.CorrectLevel.M}); })); }
   function parentsPage(){
     if(!admin()) return `<div class="card">${T('Admins only.','صرف ایڈمن۔')}</div>`;
-    const tabs=`<div style="display:flex;gap:6px;margin-bottom:10px">${[['acc',T('Accounts','اکاؤنٹ')],['msg',T('Message','پیغام')],['req',T('Requests','درخواستیں')]].map(([k,l])=>`<button class="btn ${ptab===k?'':'secondary'} small paTab" data-k="${k}">${l}</button>`).join('')}</div>`;
+    const tabs=`<div style="display:flex;gap:6px;margin-bottom:10px">${[['acc',T('Accounts','اکاؤنٹ')],['talk',T('Questions','سوال')],['msg',T('Message','پیغام')],['req',T('Requests','درخواستیں')]].map(([k,l])=>`<button class="btn ${ptab===k?'':'secondary'} small paTab" data-k="${k}">${l}</button>`).join('')}</div>`;
     let h=`<h2 class="page-title">${T("Parents' accounts",'والدین کے اکاؤنٹ')}</h2><p class="page-sub">${T('Every child has its own login (username + 6-digit PIN). Only admins see the PIN.','ہر بچے کا اپنا لاگ اِن (یوزرنیم + 6 ہندسوں کا پن)۔ پن صرف ایڈمن دیکھ سکتا ہے۔')}</p>`+tabs;
     if(ptab==='acc'){
       if(pacc===null){ rpc('pa_accounts').then(d=>{ pacc=d||[]; if(page==='parents') render(); }).catch(e=>{ pacc=[]; alert(err(e)); }); return h+'<div class="card">…</div>'; }
       const miss=pacc.filter(a=>!a.username).length;
       h+=(miss?`<button class="btn" id="paMake">${T('Make accounts for '+miss+' children',miss+' بچوں کے اکاؤنٹ بنائیں')}</button> `:'')+`<button class="btn secondary" id="paPrint">${T('Print login cards','لاگ اِن کارڈ پرنٹ')}</button>`;
       h+=`<div class="card">${pacc.map((a,i)=>`<div class="v24row"><div class="grow"><b>#${esc(a.roll)} ${esc(a.name)}</b><br><small style="color:var(--muted)">${esc(a.cls)}${a.last_login?' · '+T('logged in','لاگ اِن ہو چکا'):''}</small></div>${a.username?`<span class="mono">${esc(a.username)}</span> <span class="mono" style="color:${a.active?'var(--ok)':'var(--bad)'}">${a.active?'PIN '+esc(a.pin):T('off','بند')}</span> <button class="btn secondary small paOne" data-i="${i}">${T('More','مزید')}</button>`:`<button class="btn secondary small paMk1" data-id="${esc(a.student_id)}">${T('Make','بنائیں')}</button>`}</div>`).join('')}</div>`;
+    } else if(ptab==='talk'){ h+=talksHTML();
     } else if(ptab==='msg'){
       const cls=[...new Set(students.map(s=>s.cls))];
       h+=`<div class="card"><label>${T('Message','پیغام')}</label><textarea id="pmT" rows="3" style="width:100%" maxlength="1000"></textarea><label>${T('Class','کلاس')}</label><select id="pmC"><option value="">${T('All','سب')}</option>${cls.map(c=>`<option value="${esc(c)}">${esc(clsLbl(c))}</option>`).join('')}</select>
@@ -3810,7 +3885,8 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   }
   function bindParents(){
     const q=(s,f)=>document.querySelectorAll(s).forEach(f);
-    q('.paTab',b=>b.onclick=()=>{ ptab=b.dataset.k; render(); });
+    q('.paTab',b=>b.onclick=()=>{ if(wav) wavStop(); ptab=b.dataset.k; if(ptab==='talk'){ talkKid=null; talkRows=null; talks=null; } render(); });
+    if(ptab==='talk') bindTalks();
     const mk=el('paMake'); if(mk) mk.onclick=async()=>{ mk.disabled=true; try{ await rpc('pa_make',{p_students:null}); pacc=null; render(); }catch(e){ alert(err(e)); mk.disabled=false; } };
     q('.paMk1',b=>b.onclick=async()=>{ try{ await rpc('pa_make',{p_students:[b.dataset.id]}); pacc=null; render(); }catch(e){ alert(err(e)); } });
     const pr=el('paPrint'); if(pr) pr.onclick=()=>printCards(pacc.filter(a=>a.username&&a.active));
@@ -3873,7 +3949,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       guardPage(); try{ stopScan(); }catch(e){}
       if(!['tests','parents','finger'].includes(page)) return _render.apply(this,arguments);
       const root=el('pageRoot'); if(!adminOK){ root.innerHTML=renderAdminLogin(); bindEvents(); return; }
-      if(page==='tests'){ root.innerHTML=testsPage(); const n=el('tsNew'); if(n) n.onclick=()=>testForm(null); document.querySelectorAll('.tsOpen').forEach(b=>b.onclick=()=>testView(tests[+b.dataset.i])); }
+      if(page==='tests'){ root.innerHTML=testsPage(); const mic=el('tsMic'); if(mic) mic.onclick=()=>{ if(wav){ const r=wavStop(); mic.style.background='#1b8a3a'; mic.textContent='🎤'; if(!r||r.secs<1.5){ const t=el('tsMicT'); if(t) t.textContent=T('Too short, speak again.','آواز بہت چھوٹی تھی، دوبارہ بولیں۔'); return; } sendVoiceOnly(r.blob); return; } wavStart(ok=>{ if(ok){ mic.style.background='var(--bad)'; mic.textContent='■'; } else { const t=el('tsMicT'); if(t) t.textContent=T('Microphone not allowed.','مائیک کی اجازت نہیں ملی۔'); } }); }; const n=el('tsNew'); if(n) n.onclick=()=>testForm(null); document.querySelectorAll('.tsOpen').forEach(b=>b.onclick=()=>testView(tests[+b.dataset.i])); }
       else if(page==='parents'){ root.innerHTML=parentsPage(); bindParents(); }
       else { root.innerHTML=fingerPage(); bindFinger(); }
       try{ setPageTitle(); }catch(e){} try{ renderBell(); }catch(e){}
@@ -3890,12 +3966,12 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   async function loadInbox(){ if(!adminOK) return; try{ inbox=await rpc('staff_inbox'); renderBell(); }catch(e){} }
   const _rb=renderBell;
   renderBell=function(){ _rb.apply(this,arguments); try{
-    if(!inbox||!adminOK) return; const g=(inbox.groups||[]).filter(x=>x.count>0&&['leaves','requests','admissions'].includes(x.key));
-    const L={leaves:['Leave requests','چھٹی کی درخواستیں','attendance'],requests:["Parents' requests",'والدین کی درخواستیں','parents'],admissions:['Admission forms','داخلہ فارم','madrissa']};
+    if(!inbox||!adminOK) return; const g=(inbox.groups||[]).filter(x=>x.count>0&&['leaves','requests','talks','admissions'].includes(x.key));
+    const L={leaves:['Leave requests','چھٹی کی درخواستیں','attendance'],requests:["Parents' requests",'والدین کی درخواستیں','parents'],talks:["Parents' questions",'والدین کے سوال','parents'],admissions:['Admission forms','داخلہ فارم','madrissa']};
     const dot=el('bellDot'); if(dot&&g.length) dot.style.display='block';
     const panel=el('bellPanel'); if(!panel||!g.length) return;
     panel.insertAdjacentHTML('afterbegin', g.map(x=>'<div class="bn-item ibx" data-k="'+x.key+'" style="cursor:pointer;font-weight:700">'+(UR()?L[x.key][1]:L[x.key][0])+' <span class="rchip bad">'+x.count+'</span></div>').join(''));
-    panel.querySelectorAll('.ibx').forEach(d=>d.onclick=()=>{ const k=d.dataset.k; if(k==='requests'){ ptab='req'; preqs=null; } page=L[k][2]; render(); renderNav(); });
+    panel.querySelectorAll('.ibx').forEach(d=>d.onclick=()=>{ const k=d.dataset.k; if(k==='requests'){ ptab='req'; preqs=null; } if(k==='talks'){ ptab='talk'; talkKid=null; talkRows=null; talks=null; } page=L[k][2]; render(); renderNav(); });
   }catch(e){} };
   const _lad2=loadAdminData; loadAdminData=async function(){ await _lad2.apply(this,arguments); loadInbox(); };
   setInterval(loadInbox, 60000);
@@ -3912,6 +3988,58 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   const want=(saved==="ur"||saved==="en")?saved:((tz==="Asia/Karachi"||nl.indexOf("ur")===0)?"ur":"en");
   const _set=setLang; setLang=function(l){ _set(l); try{ localStorage.setItem("hud_lang",l); }catch(e){} };
   if(want!==lang) setLang(want); else { try{ localStorage.setItem("hud_lang",want); }catch(e){} }
+})();
+</script>
+<style>/*hud-photo*/
+#hudShotW{position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;z-index:-1}#hudShot{position:absolute;left:0;top:0;background:#fff;color:#111}
+.hudph{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:12px}
+.hudph .in{background:#fff;color:#111;border-radius:14px;max-width:560px;width:100%;max-height:94vh;overflow:auto;padding:14px;box-sizing:border-box}
+.hudph .in img{width:100%;border:1px solid #ccc;border-radius:8px;margin-top:8px;display:block}
+.hudph .row{display:flex;gap:8px;flex-wrap:wrap}.hudph .btn.secondary{background:#fff!important;color:#14361f!important;border:1.5px solid #1b6b45!important;text-shadow:none!important}.hudph .row .btn{margin:0;flex:1 1 150px}
+@media print{.hudph,#hudShotW{display:none!important}}
+</style>
+<script>
+/* Any paper as a PHOTO: the picture is made on this device, then sent (phone: WhatsApp and other apps), copied or saved. */
+window.hudPhoto=(function(){
+  const T=(en,ur)=>lang==='ur'?ur:en, SRC='/ahtramulhaq/vendor-pdf.js?v=1';
+  function kit(){ return new Promise((ok,no)=>{ if(window.PDFK) return ok(); const s=document.createElement('script'); s.src=SRC; s.onload=()=>window.PDFK?ok():no(new Error('kit')); s.onerror=()=>no(new Error('kit')); document.head.appendChild(s); }); }
+  function host(){ let h=document.getElementById('hudShot'); if(!h){ h=document.createElement('div'); h.id='hudShot'; const w=document.createElement('div'); w.id='hudShotW'; w.appendChild(h); document.body.appendChild(w); } return h; }
+  async function file(node,name,scale){
+    await kit(); try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){}
+    const w=node.offsetWidth, h=node.offsetHeight, r=Math.min(scale||2, Math.sqrt(24e6/Math.max(1,w*h)));   // phones cannot hold bigger pictures
+    const png=await window.PDFK.toPng(node,{pixelRatio:r,backgroundColor:'#ffffff',cacheBust:false});
+    const im=new Image(); await new Promise((ok,no)=>{ im.onload=ok; im.onerror=no; im.src=png; });
+    const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0);
+    const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92)); if(!b) throw new Error('picture'); return new File([b],name.replace(/[^\w.-]+/g,'-')+'.jpg',{type:'image/jpeg'});
+  }
+  function box(html){ const m=document.createElement('div'); m.className='hudph'; m.innerHTML='<div class="in">'+html+'</div>'; m.onclick=e=>{ if(e.target===m) m.remove(); }; document.body.appendChild(m); return m; }
+  /* the pictures are ready: one tap sends, saves or copies them */
+  function show(files,wa){
+    let can=false; try{ can=!!(navigator.canShare&&navigator.canShare({files})); }catch(e){}
+    const copy=files.length===1&&!!(navigator.clipboard&&window.ClipboardItem), urls=files.map(f=>URL.createObjectURL(f));
+    const m=box('<div class="row">'+(can?'<button class="btn" data-a="send">'+T('Send photo (WhatsApp…)','تصویر بھیجیں (واٹس ایپ…)')+'</button>':'')+'<button class="btn '+(can?'secondary':'')+'" data-a="save">'+T('Save photo','تصویر محفوظ کریں')+(files.length>1?' ('+files.length+')':'')+'</button>'+
+      (copy?'<button class="btn secondary" data-a="copy">'+T('Copy photo','تصویر کاپی کریں')+'</button>':'')+(wa?'<a class="btn secondary" target="_blank" rel="noopener" href="'+esc(wa)+'">'+T('Open his WhatsApp','ان کا واٹس ایپ کھولیں')+'</a>':'')+'<button class="btn secondary" data-a="x">'+T('Close','بند کریں')+'</button></div><div class="st" style="font-size:13px;min-height:18px;margin-top:6px"></div>'+
+      urls.map(u=>'<img alt="" src="'+u+'">').join(''));
+    const st=m.querySelector('.st'), end=()=>{ m.remove(); urls.forEach(u=>URL.revokeObjectURL(u)); };
+    m.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
+      if(a==='x') return end();
+      if(a==='send'){ try{ await navigator.share({files}); }catch(e){ if(e&&e.name!=='AbortError') st.textContent=T('Could not send. Save the photo instead.','نہیں بھیجی جا سکی۔ تصویر محفوظ کر لیں۔'); } return; }
+      if(a==='save'){ files.forEach((f,i)=>setTimeout(()=>{ const l=document.createElement('a'); l.href=urls[i]; l.download=f.name; document.body.appendChild(l); l.click(); l.remove(); },i*350)); st.textContent=T('Saved in Downloads.','ڈاؤن لوڈز میں محفوظ ہو گئی۔'); return; }
+      if(a==='copy'){ try{ const im=m.querySelector('img'), c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); const p=await new Promise(ok=>c.toBlob(ok,'image/png')); await navigator.clipboard.write([new ClipboardItem({'image/png':p})]); st.textContent=T('Copied. In WhatsApp Web press Ctrl+V.','کاپی ہو گئی۔ واٹس ایپ ویب میں Ctrl+V دبائیں۔'); }catch(e){ st.textContent=T('Could not copy. Save the photo instead.','کاپی نہیں ہوئی۔ تصویر محفوظ کر لیں۔'); } }
+    });
+  }
+  /* photo of something already on the page (or built in the hidden place) */
+  async function of(nodes,name,scale,wa){
+    const w=box('<b>'+T('Making the photo…','تصویر بن رہی ہے…')+'</b>');
+    try{ const fs=[]; let i=0; for(const n of nodes){ i++; fs.push(await file(n,name+(nodes.length>1?'-'+i:''),scale)); } w.remove(); show(fs,wa); return true; }
+    catch(e){ w.remove(); alert(T('The photo could not be made. Please try again.','تصویر نہیں بن سکی۔ دوبارہ کوشش کریں۔')); return false; }
+  }
+  /* asks first, on top: photo or print/PDF */
+  function ask(photo,print){
+    const m=box('<b style="font-size:18px">'+T('Send as?','کس شکل میں؟')+'</b><div class="row" style="margin-top:10px"><button class="btn" data-a="p">📷 '+T('Photo','تصویر')+'</button><button class="btn secondary" data-a="d">🖨 '+T('Print / PDF','پرنٹ / PDF')+'</button></div>');
+    m.querySelector('[data-a=p]').onclick=()=>{ m.remove(); photo(); }; m.querySelector('[data-a=d]').onclick=()=>{ m.remove(); print(); };
+  }
+  return {file,show,of,ask,host};
 })();
 </script>
 </body>

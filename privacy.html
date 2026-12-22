@@ -33,6 +33,8 @@
 <ul>
   <li><strong>Students:</strong> name, father/guardian name, class, roll number, parent phone number, attendance, daily lesson reports, Hifz progress, results, fee records, and a photo if the madrassa has added one.</li>
   <li><strong>Face data (only with consent):</strong> if a parent has given written consent, a numeric face template (a list of numbers, not a photo) is stored so attendance can be marked by face scan. A student without consent is never enrolled.</li>
+  <li><strong>Parents' questions:</strong> voice or written messages that a parent sends to the madrassa from the child's account, and the madrassa's answers. They are stored privately and can be opened only by that child's account and by the madrassa's admins. An admin can delete them; a parent may ask for this at any time.</li>
+  <li><strong>Test voice notes:</strong> when an examiner reports a Quran test by speaking, the recording is stored privately and is sent to Google (Gemini) only to turn it into text. Parents' questions are not sent to Google.</li>
   <li><strong>Staff:</strong> name, attendance, in/out times and, with consent, a face template.</li>
   <li><strong>Donors and receipts (finance site):</strong> donor name, phone, amounts, months and receipt numbers.</li>
   <li><strong>Accounts:</strong> usernames and password hashes for staff accounts. Passwords are stored hashed, never as plain text.</li>
@@ -47,6 +49,7 @@
 
 <h2>4. Camera</h2>
 <p>The camera is used only for scanning ID-card QR codes and for the optional face scan. Camera images are processed on the device. Only the face template (numbers) is sent to the server, and only for people whose guardians have consented. You can use the app without the camera.</p>
+<p><strong>Microphone:</strong> it is used only while you press the record button, for a parent's question, the madrassa's answer or a test report. You can listen before sending, and you can write instead of speaking.</p>
 
 <h2>5. Who can see the data</h2>
 <ul>
