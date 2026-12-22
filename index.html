@@ -984,7 +984,7 @@ async function loadAll(){
   renderNav(); render(); renderBell();
   try{
     const {data} = await sb.rpc('get_site_content');
-    if(data){ content = {prayerTimes:data.prayer_times, announcements:data.announcements, classes:data.classes, prayerDate:data.prayer_date, hijriOffset:data.hijri_offset==null?-1:data.hijri_offset, maghribGap:data.maghrib_gap==null?3:data.maghrib_gap}; }
+    if(data){ content = {prayerTimes:data.prayer_times, announcements:data.announcements, classes:data.classes, prayerDate:data.prayer_date, hijriOffset:data.hijri_offset==null?-1:data.hijri_offset, maghribGap:data.maghrib_gap==null?3:data.maghrib_gap, holidays:data.holidays||[], weeklyOff:data.weekly_off||[7], autoRules:data.auto_rules||{}}; }
   }catch(e){ console.error('site_content load failed', e); }
   try{
     const {data} = await sb.rpc('admin_exists');
@@ -2932,7 +2932,7 @@ function bindEvents(){
   };
   document.querySelectorAll('.delStudent').forEach(b=> b.onclick = async ()=>{
     const i=Number(b.dataset.i); const s=students[i];
-    if(!confirm(t().delete + ': ' + s.name + ' ?')) return;
+    if(!confirm(t().delete + ': ' + s.name + ' ?\n' + (lang==='ur'?'پورا ریکارڈ "مزید > چلے گئے بچے" میں رہے گا۔':'The whole record stays under "More > Children who left".'))) return;
     try{
       const {error} = await sb.rpc('delete_student', {p_username:adminUser, p_password:adminPass, p_id:s.id});
       if(error) throw error; okToast('deleted');
@@ -2984,7 +2984,7 @@ function bindEvents(){
     try{
       const {error} = await sb.rpc('mark_attendance', {p_username:adminUser, p_password:adminPass, p_student_id:r.dataset.sid, p_date:useDate, p_status:r.value});
       if(error) throw error; okToast('saved');
-    }catch(e){ showDebugError(e.message || String(e)); try{ await loadAdminData(); render(); }catch(_){} }
+    }catch(e){ if(/holiday/.test(e.message||'')) alert(lang==='ur'?'یہ چھٹی کا دن ہے، اس دن غیر حاضری نہیں لگتی۔':'This is a holiday: nobody can be marked absent.'); else showDebugError(e.message || String(e)); try{ await loadAdminData(); render(); }catch(_){} }
   });
 
   const checkBtn = el('checkBtn');
@@ -3153,6 +3153,7 @@ if(page==='mycontrib' && mycontribCode){ doMycontribSearch(mycontribCode); }
 if(window.__glass)return;window.__glass=1;
 var IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',madrissa:'<path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/>',reports:'<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>',check:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',mycontrib:'<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.600-7 10-7 10z"/>',dashboard:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/>',raseed:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',roznamcha:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 4v16M12 9h4"/>',totals:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',attendance:'<path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/>',team:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6M17 5a3 3 0 0 1 0 6M21 20c0-2.500-1.500-4.500-4-5.500"/>',dot:'<circle cx="12" cy="12" r="4"/>'};
 /*hud-ic*/Object.assign(IC,{"scan":"<path d=\"M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16\"/>","faces":"<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M9 10v.01M15 10v.01M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8\"/>","fees":"<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M6 9v.01M18 15v.01\"/>","staff":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18\"/>","hifz":"<path d=\"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 8h6\"/>","results":"<path d=\"M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 3 3M16 6h4v1a3 3 0 0 1-3 3M12 13v4M8 20h8\"/>","leave":"<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/>","admin":"<path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/>"});var SHORT={attendance:'Mark',team:'Team',check:'Check',mycontrib:'Giving',reports:'Report',dashboard:'Dashboard',roznamcha:'Roznamcha'};
+Object.assign(IC,{"child":"<circle cx=\"12\" cy=\"7\" r=\"3.5\"/><path d=\"M5 20c.6-4 3.4-6 7-6s6.4 2 7 6\"/>","more":"<rect x=\"4\" y=\"4\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"14\" y=\"4\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"4\" y=\"14\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"6\" height=\"6\" rx=\"1.5\"/>","tests":"<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/>","parents":"<circle cx=\"8.5\" cy=\"8\" r=\"3\"/><circle cx=\"16.5\" cy=\"10\" r=\"2.3\"/><path d=\"M3 19c.4-3.4 2.6-5 5.5-5s5.1 1.6 5.5 5M15 14.300c2.9-.3 5 1.2 5.5 4.2\"/>","finger":"<path d=\"M7 19c-1-3-1-5-1-7a6 6 0 0 1 12 0c0 2 0 3-.5 5M10 20c-1-3-1-5-1-8a3 3 0 0 1 6 0c0 3 0 5-1 8M12 12v6\"/>","shoba":"<path d=\"M4 20V10l8-6 8 6v10M4 20h16M9 20v-5h6v5M9 11h6\"/>","sanad":"<rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"1.5\"/><path d=\"M7 8h10M7 11h6\"/><circle cx=\"16\" cy=\"16\" r=\"2.5\"/><path d=\"M14.5 18l-.5 3 2-1 2 1-.5-3\"/>","rozana":"<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4\"/>","madad":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.500a2.5 2.5 0 1 1 3.5 2.300c-.7.4-1 .9-1 1.700M12 17v.01\"/>","progress":"<path d=\"M4 19h16M6 16V9M11 16V5M16 16v-5\"/>"});
 IC.naya='<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/>';
 var TH=[['midnight','Midnight Glass','مڈ نائٹ گلاس','Dark glass (default)','گہرا شیشہ (پہلے سے طے)'],['emerald','Frosted Emerald','فراسٹڈ ایمرلڈ','Green glass','ہرا شیشہ'],['light','Soft Light','ہلکا روشن','Bright glass, good in sunlight','روشن شیشہ، دھوپ میں بہتر'],['classic','Classic (Fast)','کلاسک (تیز)','Original look, no effects. Best for slow devices','پرانا انداز، بغیر ایفیکٹ۔ سست ڈیوائس کے لیے بہترین']];
 var G=function(s,r){return[].slice.call((r||document).querySelectorAll(s))},lastKey=null,first=true;
@@ -3261,7 +3262,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     for (var i = 0; i < el.childNodes.length; i++) if (el.childNodes[i].nodeType !== 3) return;
     var parts = el.textContent.split(/(\s+)/);
     if (parts.filter(function(x){ return x.trim(); }).length > 16 || !el.textContent.trim()) return;
-    el.__hw = 1; el.textContent = ''; var n = 0;
+    el.__hw = 1; el.classList.add('hwx'); el.textContent = ''; var n = 0;
     parts.forEach(function(p){
       if (!p.trim()) { el.appendChild(document.createTextNode(p)); return; }
       var s = document.createElement('span'); s.className = 'hw'; s.style.setProperty('--i', n++); s.textContent = p; el.appendChild(s);
@@ -3795,6 +3796,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     m.querySelector('#drX').onclick=()=>m.remove();
   }
   window.hudDiary=diaryModal;
+  window.hudKit={modal,print:printNow,paper:printHTML,diary:diaryHTML,wavStart,wavStop};   // used by the 2.6 block below
 
   // ---------- tests
   let tests=null;
@@ -4030,6 +4032,283 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
 
 
 
+<style id="hud-v26">
+.card h3.pl,.card h3.hwx{display:block}
+.mchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.hday{display:flex;gap:12px;align-items:center;border-inline-start:5px solid #b8860b}
+.pbub{max-width:85%;padding:10px 12px;border-radius:14px;margin:8px 0;background:rgba(11,107,58,.10);overflow-wrap:anywhere}.pbub.me{margin-inline-start:auto;background:rgba(21,101,192,.12)}
+.pbub small{display:block;opacity:.7;margin-top:4px}
+.rcard{position:relative;width:1190px;height:840px;background:#fffdf6;color:#1c221e;font-family:Arial,sans-serif;overflow:hidden;box-sizing:border-box;direction:ltr}
+.rcard *{box-sizing:border-box}.rcard .u{font-family:'Noto Nastaliq Urdu',serif;direction:rtl}
+.rcard .f1{position:absolute;inset:22px;border:6px solid #0d5b3f}.rcard .f2{position:absolute;inset:35px;border:2px solid #b8860b}
+.rcard .cs{position:absolute;width:56px;height:56px}
+.rcard .lg{position:absolute;left:72px;top:62px;height:124px;max-width:220px}
+.rcard .hd{position:absolute;left:300px;right:300px;top:42px;text-align:center}
+.rcard .hd .u{color:#0d5b3f;font-weight:700;font-size:41px;line-height:92px;white-space:nowrap}.rcard .hd small{display:block;color:#6e7670;font-size:18px;margin-top:12px;white-space:nowrap}
+.rcard .rb{position:absolute;left:374px;top:184px;width:442px;height:52px;border-radius:26px;background:#0d5b3f;color:#fff;font-weight:700;font-size:21px;display:flex;align-items:center;justify-content:center;gap:26px}.rcard .rb .u{font-size:21px;line-height:50px}
+.rcard .ph{position:absolute;right:72px;top:64px;width:132px;height:160px;border:2.5px solid #b8860b;object-fit:cover;object-position:50% 30%;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:700;color:#c8cdc6}
+.rcard .fd{position:absolute;width:490px;height:88px;border-bottom:2px solid #d7cdaf}
+.rcard .fd i{position:absolute;left:0;top:0;font-style:normal;font-size:15px;color:#6e7670}.rcard .fd s{position:absolute;right:0;top:-10px;text-decoration:none;font-size:16px;line-height:34px;color:#6e7670}
+.rcard .fd b{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:32px;line-height:46px;white-space:nowrap}.rcard .fd b.u{font-size:27px;line-height:60px}
+.rcard .bx{position:absolute;top:472px;width:242px;height:172px;border:2.5px solid;border-radius:20px;text-align:center;overflow:hidden}
+.rcard .bx .u{font-size:19px;line-height:52px;font-weight:700}.rcard .bx b{display:block;font-size:50px;line-height:54px;color:#1c221e}.rcard .bx em{display:block;font-style:normal;font-size:16px;line-height:28px;height:28px;color:#6e7670}.rcard .bx em.u{font-size:14px;font-weight:400;line-height:28px}
+.rcard .bx small{display:block;font-size:15px;color:#6e7670}
+.rcard .nt{position:absolute;left:80px;right:80px;top:654px;text-align:center;font-size:21px;line-height:40px;height:42px;overflow:hidden}
+.rcard .sg{position:absolute;top:752px;width:320px;border-top:2px solid #1c221e;text-align:center;font-size:18px;line-height:40px;color:#6e7670}.rcard .st{position:absolute;left:400px;right:400px;bottom:44px;text-align:center;font-size:15px;color:#6e7670}
+#hudPrint .rcard{page-break-after:always;break-after:page;zoom:.94}
+</style>
+<script>
+/* v2.6 (same as apps 2.6.0): holidays + automatic messages, moving a class up, children who left (their whole record is kept),
+   children whose sabaq stands still, result cards with the position in class, and the parents' own page (username + PIN) for
+   iPhone users who cannot install the Android app. Page errors are reported to the server (no names, no passwords). */
+(function(){
+  const UR=()=>lang==='ur', T=(en,ur)=>UR()?ur:en, admin=()=>adminOK&&userRole==='admin';
+  async function rpc(n,a){ const {data,error}=await sb.rpc(n,Object.assign({p_username:adminUser,p_password:adminPass},a||{})); if(error) throw error; return data; }
+  const q=(s,r)=>(r||document).querySelector(s), qa=(s,r)=>[...(r||document).querySelectorAll(s)];
+  function err(e){ const m=(e&&e.message)||String(e);
+    if(/forbidden|unauthorized/.test(m)) return T('Not allowed for this account.','اس اکاؤنٹ کو اجازت نہیں۔');
+    if(/invalid_dates/.test(m)) return T('Check the dates.','تاریخیں درست نہیں۔');
+    if(/invalid_input/.test(m)) return T('Something is missing or too long.','کچھ خالی ہے یا بہت لمبا ہے۔');
+    if(/class_not_found/.test(m)) return T('This class does not exist.','یہ کلاس موجود نہیں۔');
+    if(/already_there/.test(m)) return T('This child is already in the list.','یہ بچہ پہلے سے فہرست میں ہے۔');
+    if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return T('No internet.','انٹرنیٹ نہیں ہے۔');
+    return m; }
+  const day=d=>{ try{ return new Date(d+'T00:00:00Z').toLocaleDateString(UR()?'ur-PK':'en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}); }catch(e){ return d; } };
+  const span=h=>h.from===h.to?day(h.from):day(h.from)+' – '+day(h.to);
+  const modal=html=>window.hudKit.modal(html);
+
+  // ---------- holidays
+  const hols=()=>(content&&content.holidays)||[], offs=()=>(content&&content.weeklyOff)||[7];
+  const hname=h=>UR()&&h.ur?h.ur:h.name;
+  function holidayOn(d){ const h=hols().find(x=>x.from<=d&&d<=x.to); if(h) return hname(h); const w=((new Date(d+'T00:00:00Z').getUTCDay()+6)%7)+1; return offs().includes(w)?T('weekly day off','ہفتہ وار چھٹی'):''; }
+  function soon(n){ const t=todayInPakistan(), e=new Date(Date.parse(t+'T00:00:00Z')+n*864e5).toISOString().slice(0,10); return hols().filter(h=>h.to>=t&&h.from<=e); }
+  const DAYS=[['Monday','پیر'],['Tuesday','منگل'],['Wednesday','بدھ'],['Thursday','جمعرات'],['Friday','جمعہ'],['Saturday','ہفتہ'],['Sunday','اتوار']];
+  const RULES=[['att',"Remind the teacher when attendance is not marked",'حاضری نہ لگے تو استاد کو یاد دلاؤ'],['abs3',"Tell the parents when a child is absent 3 days in a row",'بچہ 3 دن لگاتار نہ آئے تو والدین کو بتاؤ'],['fee','Remind the parents about unpaid fees (5th and 15th)','فیس باقی ہو تو والدین کو یاد دلاؤ (5 اور 15 تاریخ)'],['month','Send the parents a report on the 1st of every month','ہر مہینے کی 1 تاریخ کو والدین کو رپورٹ بھیجو']];
+  function holidaysTab(){
+    const t=todayInPakistan(), list=hols(), next=list.filter(h=>h.to>=t), old=list.filter(h=>h.to<t).reverse().slice(0,20);
+    const row=h=>`<div class="v24row"><div class="grow"><b>${esc(hname(h))}</b><br><small style="color:var(--muted)">${esc(span(h))}</small></div><button class="btn secondary small hoEd" data-id="${esc(h.id)}">${T('Edit','بدلیں')}</button><button class="btn secondary small hoDel" data-id="${esc(h.id)}">${T('Delete','مٹائیں')}</button></div>`;
+    return `<div class="card v24"><p class="hint" style="margin-top:0">${T('On these days nobody is marked absent and nobody is reminded. Parents see them in the app and here.','ان دنوں کسی کی غیر حاضری نہیں لگتی اور کسی کو یاد دہانی نہیں جاتی۔ والدین کو ایپ اور ویب سائٹ پر نظر آتی ہیں۔')}</p><button class="btn" id="hoNew">+ ${T('Add a holiday','چھٹی لکھیں')}</button>${next.length?next.map(row).join(''):`<p>${T('No holiday is written yet.','ابھی کوئی چھٹی نہیں لکھی۔')}</p>`}${old.length?`<details style="margin-top:10px"><summary>${T('Past holidays','گزری ہوئی چھٹیاں')} (${old.length})</summary>${old.map(row).join('')}</details>`:''}</div>
+    <div class="card"><h3 class="pl" style="margin-top:0">${T('Weekly day off','ہفتہ وار چھٹی')}</h3><div style="display:flex;gap:6px 16px;flex-wrap:wrap">${DAYS.map((d,i)=>`<label class="chk"><input type="checkbox" class="hoOff" value="${i+1}" ${offs().includes(i+1)?'checked':''}> ${T(d[0],d[1])}</label>`).join('')}</div></div>
+    <div class="card"><h3 class="pl" style="margin-top:0">${T('Automatic messages','خودکار پیغام')}</h3>${RULES.map(r=>`<label class="chk" style="display:block;margin:8px 0"><input type="checkbox" class="hoRule" value="${r[0]}" ${((content.autoRules||{})[r[0]]!==false)?'checked':''}> ${T(r[1],r[2])}</label>`).join('')}<p class="hint" id="hoSt"></p></div>`;
+  }
+  function holidayForm(h){
+    const t=todayInPakistan(); h=h||{from:t,to:t,name:'',ur:''};
+    const m=modal(`<h3 class="pl" style="margin-top:0">${T('Holiday','چھٹی')}</h3><label>${T('Name','نام')}</label><input id="hfN" maxlength="80" value="${esc(h.name)}" placeholder="Eid ul Fitr"><label>${T('Name in Urdu (optional)','اردو نام (ضروری نہیں)')}</label><input id="hfU" maxlength="80" dir="rtl" value="${esc(h.ur||'')}" placeholder="عید الفطر"><div class="grid2"><div><label>${T('From','کب سے')}</label><input type="date" id="hfF" value="${h.from}"></div><div><label>${T('To','کب تک')}</label><input type="date" id="hfT" value="${h.to}"></div></div><p id="hfE" style="color:var(--bad)"></p><div style="display:flex;gap:8px"><button class="btn" id="hfS">${T('Save','محفوظ کریں')}</button><button class="btn secondary" id="hfX">${T('Close','بند')}</button></div>`);
+    q('#hfX',m).onclick=()=>m.remove(); q('#hfF',m).onchange=()=>{ if(q('#hfT',m).value<q('#hfF',m).value) q('#hfT',m).value=q('#hfF',m).value; };
+    q('#hfS',m).onclick=async()=>{ try{ const r=await rpc('holiday_save',{p_id:h.id||null,p_from:q('#hfF',m).value||null,p_to:q('#hfT',m).value||null,p_name:q('#hfN',m).value,p_name_ur:q('#hfU',m).value}); content.holidays=r.holidays; m.remove(); okToast('saved'); render();
+      if(r.absent_in_range) alert(T(r.absent_in_range+' absents are already marked on these days. Clear them on the Attendance page if they are wrong.','ان دنوں میں '+r.absent_in_range+' غیر حاضریاں پہلے سے لگی ہیں۔ غلط ہوں تو حاضری کے صفحے پر ہٹا دیں۔')); }catch(e){ q('#hfE',m).textContent=err(e); } };
+  }
+  function bindHolidays(){
+    q('#hoNew').onclick=()=>holidayForm(); qa('.hoEd').forEach(b=>b.onclick=()=>holidayForm(hols().find(h=>h.id===b.dataset.id)));
+    qa('.hoDel').forEach(b=>b.onclick=async()=>{ if(!confirm(T('Delete this holiday?','یہ چھٹی مٹا دیں؟'))) return; try{ await rpc('holiday_delete',{p_id:b.dataset.id}); content.holidays=hols().filter(h=>h.id!==b.dataset.id); render(); }catch(e){ alert(err(e)); } });
+    const save=async()=>{ const st=q('#hoSt'); try{ const rules={}; qa('.hoRule').forEach(i=>rules[i.value]=i.checked); const r=await rpc('auto_rules_save',{p_rules:rules,p_weekly_off:qa('.hoOff').filter(i=>i.checked).map(i=>+i.value)}); content.autoRules=r.auto_rules; content.weeklyOff=r.weekly_off; st.textContent=T('Saved ✓','محفوظ ✓'); }catch(e){ alert(err(e)); render(); } };
+    qa('.hoOff,.hoRule').forEach(i=>i.onchange=save);
+  }
+
+  // ---------- class move
+  let mvFrom='', mvTo='';
+  const classList=()=>(content&&content.classes)||[...new Set(students.map(s=>s.cls))];
+  function moveTab(){
+    const cl=classList(); if(!cl.includes(mvFrom)) mvFrom=cl.find(c=>students.some(s=>s.cls===c))||cl[0]||''; if(!cl.includes(mvTo)) mvTo='';
+    const opt=(v,x)=>x+cl.map(c=>`<option value="${esc(c)}" ${c===v?'selected':''}>${esc(clsLbl(c))}</option>`).join(''), kids=students.filter(s=>s.cls===mvFrom).sort((a,b)=>a.roll-b.roll);
+    return `<div class="card v24"><p class="hint" style="margin-top:0">${T('Move a whole class, or only the ticked children, to another class. Attendance, fees and reports stay with the child.','پوری کلاس یا صرف نشان لگے بچوں کو دوسری کلاس میں بھیجیں۔ حاضری، فیس اور رپورٹیں بچے کے ساتھ رہتی ہیں۔')}</p>
+    <div class="grid2"><div><label>${T('From class','کس کلاس سے')}</label><select id="mvF">${opt(mvFrom,'')}</select></div><div><label>${T('To class','کس کلاس میں')}</label><select id="mvT">${opt(mvTo,`<option value="">${T('Choose…','چنیں…')}</option>`)}</select></div></div>
+    <label class="chk" style="display:block;margin:10px 0"><input type="checkbox" id="mvAll" checked> <b>${T('All','سب')} (${kids.length})</b></label>
+    ${kids.map(s=>`<label class="chk" style="display:block;margin:4px 0"><input type="checkbox" class="mvK" value="${esc(s.id)}" checked> #${esc(s.roll)} ${esc(nmOf(s))}</label>`).join('')||`<p>${T('No child in this class.','اس کلاس میں کوئی بچہ نہیں۔')}</p>`}
+    <button class="btn" id="mvGo" style="margin-top:10px" ${kids.length?'':'disabled'}></button></div>`;
+  }
+  function bindMove(){
+    const go=q('#mvGo'), n=()=>qa('.mvK').filter(i=>i.checked).length, lab=()=>{ go.textContent=T('Move '+n()+' children',n()+' بچے بھیجیں'); go.disabled=!n()||!q('#mvT').value||q('#mvT').value===mvFrom; };
+    q('#mvF').onchange=e=>{ mvFrom=e.target.value; render(); }; q('#mvT').onchange=e=>{ mvTo=e.target.value; lab(); };
+    q('#mvAll').onchange=e=>{ qa('.mvK').forEach(i=>i.checked=e.target.checked); lab(); }; qa('.mvK').forEach(i=>i.onchange=lab); lab();
+    go.onclick=async()=>{ const ids=qa('.mvK').filter(i=>i.checked).map(i=>i.value); if(!confirm(T(`Move ${ids.length} children from "${mvFrom}" to "${mvTo}"?`,`${ids.length} بچے "${clsLbl(mvFrom)}" سے "${clsLbl(mvTo)}" میں بھیج دیں؟`))) return; go.disabled=true;
+      try{ const r=await rpc('class_move',{p_students:ids,p_to:mvTo}); alert(T(r.moved+' children moved.',r.moved+' بچے بھیج دیے گئے۔')+(r.new_rolls?' '+T(r.new_rolls+' got a new roll number.',r.new_rolls+' کو نیا رول نمبر ملا۔'):'')); await loadAdminData(); render(); }catch(e){ alert(err(e)); lab(); } };
+  }
+
+  // ---------- children who left
+  let left=null;
+  function leftTab(){
+    if(left===null){ left=[]; left.loading=true; rpc('students_left_list').then(d=>{ left=d||[]; if(page==='more') render(); }).catch(e=>{ left=[]; alert(err(e)); }); }
+    return `<div class="card v24"><p class="hint" style="margin-top:0">${T('The whole record of a child who left is kept here (attendance, fees, reports, results). He can be brought back with one tap. To send a child here: Students list > "Left".','جو بچہ مدرسہ چھوڑ جائے اس کا پورا ریکارڈ یہاں رہتا ہے (حاضری، فیس، رپورٹیں، نتیجے)۔ ایک بٹن سے واپس آ سکتا ہے۔ بچے کو یہاں بھیجنے کے لیے: طلباء کی فہرست میں "چھوڑ گیا"۔')}</p>
+    ${left.loading?'…':left.length?left.map(l=>`<div class="v24row"><div class="grow"><b>#${esc(l.roll)} ${esc(UR()&&l.name_ur?l.name_ur:l.name)}</b> · ${esc(clsLbl(l.cls))}<br><small style="color:var(--muted)">${l.kind==='deleted'?T('Deleted','مٹایا گیا'):T('Left','چھوڑا')}: ${esc(day(l.left_on))}${l.reason?' · '+esc(l.reason):''}<br>${l.guardian?esc(l.guardian)+' · ':''}${l.contact?`<bdi>${esc(l.contact)}</bdi> · `:''}${T('present','آیا')} ${l.present} · ${T('absent','نہیں آیا')} ${l.absent} · ${T('paras','پارے')} ${l.paras} · ${T('fees','فیس')} Rs ${(+l.fees).toLocaleString('en-US')}</small></div><button class="btn small lfB" data-id="${esc(l.id)}">${T('Bring back','واپس لائیں')}</button><button class="btn secondary small lfD" data-id="${esc(l.id)}">${T('Erase for ever','ہمیشہ کے لیے مٹائیں')}</button></div>`).join(''):`<p>${T('Nobody has left.','کوئی نہیں۔')}</p>`}</div>`;
+  }
+  function bindLeft(){
+    const nm=id=>{ const l=left.find(x=>x.id===id)||{}; return l.name||''; };
+    qa('.lfB').forEach(b=>b.onclick=async()=>{ if(!confirm(T('Bring back: ','واپس لائیں: ')+nm(b.dataset.id)+' ?')) return; b.disabled=true; try{ const r=await rpc('student_back',{p_id:b.dataset.id}); alert(T('He is back. Class '+r.cls+', roll '+r.roll+'. His face must be saved again.','واپس آ گیا۔ کلاس '+clsLbl(r.cls)+'، رول '+r.roll+'۔ چہرہ دوبارہ محفوظ کرنا ہوگا۔')); left=null; await loadAdminData(); render(); }catch(e){ alert(err(e)); b.disabled=false; } });
+    qa('.lfD').forEach(b=>b.onclick=async()=>{ if(!confirm(nm(b.dataset.id)+': '+T('erase the whole record for ever? It cannot come back.','پورا ریکارڈ ہمیشہ کے لیے مٹا دیں؟ یہ واپس نہیں آئے گا۔'))) return; try{ await rpc('student_left_purge',{p_id:b.dataset.id}); left=null; render(); }catch(e){ alert(err(e)); } });
+  }
+  function leaveForm(s){
+    const m=modal(`<h3 class="pl" style="margin-top:0">${T('Left the madrassa','مدرسہ چھوڑ گیا')}: #${esc(s.roll)} ${esc(nmOf(s))}</h3><p class="hint">${T('He leaves all lists, but his whole record is kept under More > Children who left.','سب فہرستوں سے نکل جائے گا، مگر پورا ریکارڈ "مزید > چلے گئے بچے" میں رہے گا۔')}</p><label>${T('Date','تاریخ')}</label><input type="date" id="lvO" value="${todayInPakistan()}"><label>${T('Reason (optional)','وجہ (ضروری نہیں)')}</label><input id="lvR" maxlength="300"><p id="lvE" style="color:var(--bad)"></p><div style="display:flex;gap:8px"><button class="btn" id="lvS">${T('Yes, he left','ہاں، چھوڑ گیا')}</button><button class="btn secondary" id="lvX">${T('Close','بند')}</button></div>`);
+    q('#lvX',m).onclick=()=>m.remove(); q('#lvS',m).onclick=async()=>{ try{ await rpc('student_leave',{p_id:s.id,p_on:q('#lvO',m).value||null,p_reason:q('#lvR',m).value.trim()}); m.remove(); left=null; okToast('saved'); await loadAdminData(); render(); }catch(e){ q('#lvE',m).textContent=err(e); } };
+  }
+
+  // ---------- sabaq
+  let sabaq=null, sbF='bad';
+  const ST={never:['No lesson ever written','کبھی سبق نہیں لکھا گیا','var(--bad)'],old:['Not written for days','کئی دن سے نہیں لکھا','var(--bad)'],still:['Same lesson again and again','ایک ہی سبق پر رکا ہوا','#d98a1e'],ok:['Going well','ٹھیک چل رہا ہے','var(--ok)'],done:['Hifz complete','حفظ مکمل','#4f9be8']};
+  function sabaqTab(){
+    if(sabaq===null){ sabaq=[]; sabaq.loading=true; rpc('sabaq_watch').then(d=>{ sabaq=d||[]; if(page==='more') render(); }).catch(e=>{ sabaq=[]; alert(err(e)); }); }
+    const n=k=>sabaq.filter(x=>x.state===k).length, bad=['still','old','never'], list=sabaq.filter(x=>sbF==='all'||(sbF==='bad'?bad.includes(x.state):x.state===sbF)).sort((a,b)=>bad.indexOf(a.state)-bad.indexOf(b.state)||a.cls.localeCompare(b.cls)||a.roll-b.roll);
+    return `<div class="card v24"><p class="hint" style="margin-top:0">${T('Whose sabaq moves and whose stands still. It is read from the daily reports, so it is only as good as what the teachers write.','کس کا سبق چل رہا ہے اور کس کا رکا ہوا ہے۔ یہ روزانہ رپورٹ سے بنتا ہے، اس لیے جتنا استاد لکھیں گے اتنا ہی درست ہوگا۔')}</p>
+    <div class="mchips"><button class="btn small sbK ${sbF==='bad'?'':'secondary'}" data-k="bad">${T('Needs attention','توجہ چاہیے')} (${bad.reduce((a,k)=>a+n(k),0)})</button>${Object.keys(ST).map(k=>`<button class="btn small sbK ${sbF===k?'':'secondary'}" data-k="${k}">${T(ST[k][0],ST[k][1])} (${n(k)})</button>`).join('')}</div>
+    ${sabaq.loading?'…':list.map(x=>`<div class="v24row"><div class="grow"><b>#${esc(x.roll)} ${esc(UR()&&x.name_ur?x.name_ur:x.name)}</b> · ${esc(clsLbl(x.cls))}<br><span style="color:${ST[x.state][2]};font-weight:700">${T(ST[x.state][0],ST[x.state][1])}</span>${x.last?` <small style="color:var(--muted)">· ${T('last','آخری')}: ${esc(x.last)} (${esc(day(x.last_on))}, ${x.days} ${T('days ago','دن پہلے')})</small>`:''}${x.state==='still'?` <small>· ${x.same_n} ${T('reports since','رپورٹیں، کب سے:')} ${esc(day(x.same_from))}</small>`:''}</div><b>${x.para_n}/30</b></div>`).join('')||`<p>${T('Nobody here.','کوئی نہیں۔')}</p>`}</div>`;
+  }
+  function bindSabaq(){ qa('.sbK').forEach(b=>b.onclick=()=>{ sbF=b.dataset.k; render(); }); }
+
+  // ---------- result cards (same drawing as ResultCard.kt in the apps)
+  const pct=r=>Math.round((+r.obtained||0)*100/Math.max(1,+r.total||100)), grd=r=>r.grade||(p=>p>=90?'A+':p>=80?'A':p>=70?'B':p>=60?'C':p>=50?'D':'F')(pct(r));
+  const ord=n=>n+((n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th'), ordUr=n=>({1:'پہلی',2:'دوسری',3:'تیسری',4:'چوتھی',5:'پانچویں'})[n]||n+' ویں';
+  const star=(l,t)=>{ const p=(r,k)=>Array.from({length:16},(_,i)=>{ const a=Math.PI*i/8-Math.PI/2, z=i%2?r*.62:r; return (28+Math.cos(a)*z).toFixed(1)+','+(28+Math.sin(a)*z).toFixed(1); }).join(' '); return `<svg class="cs" style="left:${l}px;top:${t}px" viewBox="0 0 56 56"><polygon points="${p(26)}" fill="#0d5b3f"/><polygon points="${p(16)}" fill="#b8860b"/><circle cx="28" cy="28" r="5" fill="#fff"/></svg>`; };
+  function cardHTML(r,year){
+    const isU=s=>/[\u0600-\u06FF]/.test(s), fit=(s,big,max)=>{ const w=[...s].length*big*(isU(s)?.42:.56); return w>max?Math.max(13,big*max/w):big; };
+    const fd=(en,ur,v,l,t)=>{ v=String(v||'-'); const u=isU(v); return `<div class="fd" style="left:${l}px;top:${t}px"><i>${en}</i><s class="u">${ur}</s><b class="${u?'u':''}" style="font-size:${fit(v,u?27:32,470)}px">${esc(v)}</b></div>`; };
+    const pc=pct(r), rk=+r.rank||0, bx=(i,en,ur,big,sm,c)=>`<div class="bx" style="left:${80+i*262.6}px;border-color:${c};background:${c}14"><div class="u" style="color:${c}">${ur}</div><b>${esc(big)}</b><em class="${isU(sm)?'u':''}">${esc(sm)}</em><small>${en}</small></div>`;
+    const medal=({1:'#b8860b',2:'#6e7882',3:'#a05a28'})[rk]||'#0d5b3f', num=x=>String(+x||0);
+    return `<div class="rcard"><div class="f1"></div><div class="f2"></div>${star(8,8)+star(1126,8)+star(8,776)+star(1126,776)}<img class="lg" src="${LOGO_IMG}" alt="">
+      <div class="hd"><div class="u">جامعہ حدیبیہ تعلیم القرآن</div><small>Jamia Hudabia Taleem Al Quran, Gujranwala</small></div><div class="rb"><span>RESULT CARD ${esc(year)}</span><span class="u">سالانہ نتیجہ</span></div>
+      ${/^data:image\//.test(r.photo||'')?`<img class="ph" src="${esc(r.photo)}" alt="">`:`<div class="ph">${esc(r.roll)}</div>`}
+      ${fd('Name','نام',r.name_ur||r.name,80,250)}${fd("Father's name",'ولدیت',r.guardian_ur||r.guardian,620,250)}${fd('Class','کلاس',r.cls,80,352)}${fd('Roll no.','رول نمبر',r.roll,620,352)}
+      ${bx(0,'Marks','حاصل کردہ نمبر',num(r.obtained),'/ '+num(r.total),'#0d5b3f')}${bx(1,'Percentage','فیصد',pc+'%',pc>=50?'کامیاب':'محنت درکار ہے','#1565c0')}${bx(2,'Grade','گریڈ',grd(r),'','#6a1b9a')}${rk?bx(3,'Position in class of '+r.size,'کلاس میں پوزیشن',ord(rk),ordUr(rk)+' پوزیشن',medal):''}
+      <div class="nt ${isU(r.note||'')?'u':''}">${esc(r.note||'')}</div><div class="sg u" style="left:80px">استاد کے دستخط</div><div class="sg u" style="left:790px">مہتمم کے دستخط</div><div class="st">jamiahudabia.github.io</div></div>`;
+  }
+  /* photo = one picture per card; print = one card per page */
+  function giveCards(rows,year,wa){
+    if(!rows.length) return; const html=rows.map(r=>cardHTML(r,year)).join('');
+    hudPhoto.ask(async()=>{ const h=hudPhoto.host(); h.style.width='1190px'; h.innerHTML=html; await new Promise(r=>setTimeout(r,250)); await hudPhoto.of([...h.querySelectorAll('.rcard')],'Result-'+year+(rows.length===1?'-'+rows[0].roll:''),rows.length>12?1.2:1.7,wa); h.innerHTML=''; h.style.width=''; },
+      ()=>{ const s=document.createElement('style'); s.textContent='@media print{@page{size:A4 landscape;margin:0}}'; document.head.appendChild(s); window.hudKit.print(html); setTimeout(()=>s.remove(),4000); });
+  }
+  window.hudResultCard={html:cardHTML,give:giveCards};
+  let rcY=new Date().getFullYear(), rcRows=null, rcC='';
+  function cardsTab(){
+    if(rcRows===null){ rcRows=[]; rcRows.loading=true; rpc('result_cards',{p_year:rcY,p_photos:true}).then(d=>{ rcRows=d||[]; if(page==='more') render(); }).catch(e=>{ rcRows=[]; alert(err(e)); }); }
+    const cl=[...new Set(rcRows.map(r=>r.cls))], list=rcRows.filter(r=>!rcC||r.cls===rcC);
+    return `<div class="card v24"><p class="hint" style="margin-top:0">${T('Made from the marks on the "Results & Prizes" page; the position in class is worked out by itself.','یہ "نتائج و انعامات" کے نمبروں سے بنتے ہیں؛ کلاس میں پوزیشن خود نکلتی ہے۔')}</p>
+    <div class="grid2"><div><label>${T('Year','سال')}</label><input type="number" id="rcY" value="${rcY}" min="2020" max="2100"></div><div><label>${T('Class','کلاس')}</label><select id="rcC"><option value="">${T('All','سب')}</option>${cl.map(c=>`<option value="${esc(c)}" ${c===rcC?'selected':''}>${esc(clsLbl(c))}</option>`).join('')}</select></div></div>
+    ${rcRows.loading?'…':list.length?`<button class="btn" id="rcAll" style="margin-top:10px">${T('Cards of all '+list.length,'سب '+list.length+' کے کارڈ')}</button>${list.map(r=>`<div class="v24row"><div class="grow"><b>#${esc(r.roll)} ${esc(UR()&&r.name_ur?r.name_ur:r.name)}</b> · ${esc(clsLbl(r.cls))}<br><small style="color:var(--muted)">${+r.obtained} / ${+r.total} · ${pct(r)}% · ${esc(grd(r))}${r.rank?' · '+T('position ','پوزیشن ')+r.rank+' / '+r.size:''}</small></div><button class="btn secondary small rcOne" data-id="${esc(r.id)}">${T('Card','کارڈ')}</button></div>`).join('')}`:`<p>${T('No marks are saved for this year.','اس سال کے نمبر ابھی نہیں لکھے گئے۔')}</p><button class="btn secondary small" id="rcGo">${T('Write the marks','نمبر لکھیں')}</button>`}</div>`;
+  }
+  function bindCards(){
+    q('#rcY').onchange=e=>{ rcY=+e.target.value||rcY; rcRows=null; rcC=''; render(); }; q('#rcC').onchange=e=>{ rcC=e.target.value; render(); };
+    const g=q('#rcGo'); if(g) g.onclick=()=>{ page='results'; render(); renderNav(); };
+    const a=q('#rcAll'); if(a) a.onclick=()=>giveCards(rcRows.filter(r=>!rcC||r.cls===rcC),rcY);
+    qa('.rcOne').forEach(b=>b.onclick=()=>{ const r=rcRows.find(x=>x.id===b.dataset.id); const p=phonesOf(r.contact||'')[0]; giveCards([r],rcY,p?'https://wa.me/'+p:null); });
+  }
+
+  // ---------- page "More"
+  let tab='';
+  const TABS=()=>admin()?[['holidays',T('Holidays & messages','چھٹیاں اور پیغام')],['sabaq',T('Sabaq check','سبق کا جائزہ')],['cards',T('Result cards','رزلٹ کارڈ')],['move',T('Move a class','کلاس بدلیں')],['left',T('Children who left','چلے گئے بچے')]]:[['sabaq',T('Sabaq check','سبق کا جائزہ')]];
+  function morePage(){
+    const L=TABS(); if(!L.some(x=>x[0]===tab)) tab=L[0][0];
+    return `<h2 class="page-title">${T('More','مزید')}</h2><div class="mchips">${L.map(x=>`<button class="btn small mtab ${tab===x[0]?'':'secondary'}" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>`+({holidays:holidaysTab,sabaq:sabaqTab,cards:cardsTab,move:moveTab,left:leftTab})[tab]();
+  }
+  function bindMore(){ qa('.mtab').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; if(tab==='left') left=null; if(tab==='sabaq') sabaq=null; if(tab==='cards') rcRows=null; render(); }); ({holidays:bindHolidays,sabaq:bindSabaq,cards:bindCards,move:bindMove,left:bindLeft})[tab](); }
+  window.hudMore=t=>{ tab=t; page='more'; if(t==='cards') rcRows=null; render(); renderNav(); };
+
+  // ---------- the parents' own page
+  const PK='hud_pa'; let ptok=null, ph=null, pres=[], ptalk=null, pv='', pmsg='', prec=null; try{ ptok=localStorage.getItem(PK); }catch(e){}
+  async function prpc(n,a){ const {data,error}=await sb.rpc(n,Object.assign({p_token:ptok},a||{})); if(error) throw error; return data; }
+  function forget(){ ptok=null; ph=null; pres=[]; ptalk=null; pv=''; try{ localStorage.removeItem(PK); }catch(e){} }
+  function perr(e){ const m=(e&&e.message)||String(e);
+    if(/wrong/.test(m)) return T('Username or PIN is not right.','یوزر نیم یا پن درست نہیں۔'); if(/locked/.test(m)) return T('Too many wrong tries. Try again after a while.','بہت بار غلط لکھا گیا۔ کچھ دیر بعد کوشش کریں۔');
+    if(/overlap/.test(m)) return T('A leave for these days was already sent.','ان دنوں کی چھٹی پہلے سے بھیجی ہوئی ہے۔'); if(/too_many/.test(m)) return T('Too many waiting. Wait for the answer first.','بہت سی درخواستیں باقی ہیں۔ پہلے جواب آنے دیں۔');
+    if(/bad_audio|too_big/.test(m)) return T('The voice is too short or too long.','آواز بہت چھوٹی یا بہت لمبی ہے۔'); return err(e); }
+  const lost=e=>/unauthorized|forbidden|invalid_token|session/.test((e&&e.message)||'');
+  let ploading=false;
+  async function pload(){ if(!ptok||ploading) return; ploading=true; try{ ph=await prpc('pa_home'); try{ pres=await prpc('pa_results')||[]; }catch(e){} pmsg=''; }catch(e){ if(lost(e)){ forget(); pmsg=T('Please log in again.','دوبارہ لاگ ان کریں۔'); } else pmsg=perr(e); } ploading=false; if(page==='child') render(); }
+  const OK='var(--ok)', BAD='var(--bad)', MID='#d98a1e', BLU='#4f9be8', DIM='var(--muted)';
+  const SW=k=>({present:[T('Present','آیا'),OK],late:[T('Late','لیٹ'),MID],absent:[T('Absent','نہیں آیا'),BAD],leave:[T('Leave','چھٹی'),BLU]})[k]||[T('Not marked yet','ابھی نہیں لگی'),DIM];
+  const MK={fee:['Fees','فیس'],month:['Monthly report','ماہانہ رپورٹ'],abs3:['Attendance','حاضری'],att_absent:['Attendance','حاضری'],att_late:['Attendance','حاضری'],att_fix:['Attendance','حاضری'],report:['Report','رپورٹ'],request:['Your request','آپ کی درخواست'],talk:['Answer','جواب']};
+  /* the messages are written by the server in Roman Urdu; shown in the chosen language (same list as strings.tsv in the apps) */
+  const MSGS=[["{0} lagataar {1} din se madrassa nahi aaya ({2} se). Agar bemari ya koi majboori hai to app se \"Chhutti ki darkhwast\" bhej dein ya madrassa se raabta karein.","{0} has not come to the madrassa for {1} days in a row (since {2}). If he is ill or there is a reason, send a \"Leave request\" or contact the madrassa.","{0} لگاتار {1} دن سے مدرسہ نہیں آیا ({2} سے)۔ اگر بیماری یا کوئی مجبوری ہے تو \"چھٹی کی درخواست\" بھیج دیں یا مدرسہ سے رابطہ کریں۔"],["Aaj ({0}) {1} ki madrassa mein hazri \"Nahi aaya\" lagi hai. Agar chhutti hai to app mein \"Chhutti ki darkhwast\" bhej dein, warna madrassa se raabta karein.","Today ({0}) {1} is marked \"Absent\" at the madrassa. If he is on leave, send a \"Leave request\", otherwise contact the madrassa.","آج ({0}) {1} کی مدرسہ میں حاضری \"نہیں آیا\" لگی ہے۔ اگر چھٹی ہے تو \"چھٹی کی درخواست\" بھیج دیں، ورنہ مدرسہ سے رابطہ کریں۔"],["{0} ki {1} mahine ki fees baqi hai ({2}), kul {3}. Agar jama karwa di hai to madrassa ko bata dein. JazakAllah.","{0}'s fees for {1} months are due ({2}), {3} in all. If you have paid it, please tell the madrassa. JazakAllah.","{0} کی {1} مہینے کی فیس باقی ہے ({2})، کل {3}۔ اگر جمع کروا دی ہے تو مدرسہ کو بتا دیں۔ جزاک اللہ۔"],["Aap ki hazri report ki darkhwast manzoor ho gayi. App mein Darkhwastein kholein aur report dekhein.","Your request for the attendance report was approved. Open your requests to see it.","آپ کی حاضری رپورٹ کی درخواست منظور ہو گئی۔ اپنی درخواستوں میں کھول کر دیکھیں۔"],["{0} ki {1} ki fees {2} abhi baqi hai. Agar jama karwa di hai to madrassa ko bata dein. JazakAllah.","{0}'s fee for {1}, {2}, is still due. If you have paid it, please tell the madrassa. JazakAllah.","{0} کی {1} کی فیس {2} ابھی باقی ہے۔ اگر جمع کروا دی ہے تو مدرسہ کو بتا دیں۔ جزاک اللہ۔"],["Aap ki diary ki darkhwast manzoor ho gayi. App mein Darkhwastein kholein aur diary dekhein.","Your request for the diary was approved. Open your requests to see it.","آپ کی ڈائری کی درخواست منظور ہو گئی۔ اپنی درخواستوں میں کھول کر دیکھیں۔"],["Durusti: aaj {0} ki hazri ab \"Chhutti\" hai. Pehle wala paigham ghalti se tha.","Correction: {0} is now marked \"Leave\" today. The earlier message was a mistake.","درستی: آج {0} کی حاضری اب \"چھٹی\" ہے۔ پہلے والا پیغام غلطی سے تھا۔"],["Durusti: aaj {0} ki hazri ab \"Aaya\" hai. Pehle wala paigham ghalti se tha.","Correction: {0} is now marked \"Present\" today. The earlier message was a mistake.","درستی: آج {0} کی حاضری اب \"آیا\" ہے۔ پہلے والا پیغام غلطی سے تھا۔"],["Hazri: {0} din aaya ({1} dafa late), {2} din nahi aaya, {3} chhutti = {4}%","Attendance: present {0} days (late {1} times), absent {2}, leave {3} = {4}%","حاضری: {0} دن آیا ({1} دفعہ لیٹ)، {2} دن نہیں آیا، {3} چھٹی = {4}%"],["Hazri: {0} din aaya ({1} dafa late), {2} din nahi aaya = {3}%","Attendance: present {0} days (late {1} times), absent {2} = {3}%","حاضری: {0} دن آیا ({1} دفعہ لیٹ)، {2} دن نہیں آیا = {3}%"],["Hazri: {0} din aaya, {1} din nahi aaya, {2} chhutti = {3}%","Attendance: present {0} days, absent {1}, leave {2} = {3}%","حاضری: {0} دن آیا، {1} دن نہیں آیا، {2} چھٹی = {3}%"],["Hazri: {0} din aaya, {1} din nahi aaya, {2} chhutti","Attendance: present {0} days, absent {1}, leave {2}","حاضری: {0} دن آیا، {1} دن نہیں آیا، {2} چھٹی"],["Aaj ({0}) {1} madrassa der se (late) pohancha.","Today ({0}) {1} came to the madrassa late.","آج ({0}) {1} مدرسہ دیر سے (لیٹ) پہنچا۔"],["Hazri: {0} din aaya, {1} din nahi aaya = {2}%","Attendance: present {0} days, absent {1} = {2}%","حاضری: {0} دن آیا، {1} دن نہیں آیا = {2}%"],["Aap ki darkhwast is waqt manzoor nahi hui.","Your request was not approved this time.","آپ کی درخواست اس وقت منظور نہیں ہوئی۔"],["Sabaq: {0} din sunaya. Aakhri sabaq: {1}","Lesson: heard on {0} days. Last lesson: {1}","سبق: {0} دن سنایا۔ آخری سبق: {1}"],["Is mahine mukammal paray: {0}","Paras finished this month: {0}","اس مہینے مکمل پارے: {0}"],["Kul mukammal paray: {0} / 30","Paras finished in all: {0} / 30","کل مکمل پارے: {0} / 30"],["{0} ki report: {1}","Report of {0}: {1}","{0} کی رپورٹ: {1}"],["Fees: {0} baqi","Fees: {0} due","فیس: {0} باقی"],["Fees: ada hai","Fees: paid","فیس: ادا ہے"],["Test: {0}","Test: {0}","ٹیسٹ: {0}"]].map(m=>[new RegExp('^'+m[0].replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.+?)')+'$'),m[1],m[2]]);
+  const MON=['January','February','March','April','May','June','July','August','September','October','November','December'], MONU=['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'];
+  const say=b=>String(b||'').split('\n').map(l=>{ for(const [r,en,ur] of MSGS){ const m=r.exec(l); if(m){ l=(UR()?ur:en).replace(/\{(\d)\}/g,(_,i)=>m[+i+1]); if(UR()) MON.forEach((x,i)=>{ l=l.replace(new RegExp(x+' (?=\\d{4})','g'),MONU[i]+' '); }); break; } } return l; }).join('\n');
+  const line=b=>{ const x=say(b); return `<span dir="${/[\u0600-\u06FF]/.test(x)?'rtl':'ltr'}" style="white-space:pre-line;display:block">${esc(x)}</span>`; };
+  const at=x=>new Date(x).toLocaleString(UR()?'ur-PK':'en-GB',{timeZone:'Asia/Karachi',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  function childPage(){
+    if(!ptok) return `<div class="search-hero"><h2>${T('My child','میرا بچہ')}</h2><p>${T('For parents. The username and the 6-digit PIN are on the login card from the madrassa.','والدین کے لیے۔ یوزر نیم اور 6 ہندسوں کا پن مدرسہ کے دیے ہوئے لاگ ان کارڈ پر ہے۔')}</p></div>
+      <div class="card"><form id="paF" novalidate><label>${T('Username (like hb12)','یوزر نیم (جیسے hb12)')}</label><input id="paU" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" dir="ltr"><label>${T('PIN (6 digits)','پن (6 ہندسے)')}</label><input id="paP" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" dir="ltr"><div id="paE" style="color:var(--bad);margin:8px 0">${esc(pmsg)}</div><button class="btn" type="submit">${T('Log in','لاگ ان')}</button></form>
+      <p class="hint">${T('No card? Ask at the madrassa. On an Android phone the "Jamia Hudabia" app also sends messages by itself: ','کارڈ نہیں ہے؟ مدرسہ سے لے لیں۔ اینڈرائیڈ فون پر "جامعہ حدیبیہ" ایپ خود پیغام بھی بھیجتی ہے: ')}<a href="apps.html">${T('download','ڈاؤن لوڈ')}</a></p></div>`;
+    if(!ph){ if(!pmsg) pload(); return `<div class="card">${pmsg?esc(pmsg)+` <button class="btn small" id="paRe">${T('Try again','دوبارہ')}</button>`:'…'}</div>`; }
+    if(pv==='talk') return talkPage();
+    const s=ph.student||{}, c=ph.counts||{}, td=SW(ph.today), msgs=ph.messages||[], reps=(ph.reports||[]).slice().sort((a,b)=>a.date<b.date?1:-1), atts=(ph.attendance||[]).slice().sort((a,b)=>a.date<b.date?1:-1);
+    const part=(r,k,n)=>r[k]?`<b>${n}</b> ${esc(r[k])}`:'', paid=(ph.fees||[]).slice().sort((a,b)=>a.month<b.month?1:-1), WAIT={pending:[T('Waiting','انتظار میں'),MID],approved:[T('Approved','منظور'),OK],rejected:[T('Refused','نامنظور'),BAD]}, w=k=>{ const x=WAIT[k]||[k,DIM]; return `<b style="color:${x[1]}">${esc(x[0])}</b>`; };
+    const reqs=(ph.requests||[]), lvs=(ph.all_leaves||[]);
+    return `<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${/^data:image\//.test(s.photo||'')?`<img src="${esc(s.photo)}" alt="" style="width:78px;height:92px;object-fit:cover;border-radius:10px">`:''}<div style="flex:1;min-width:180px"><h2 style="margin:0">${esc(UR()&&s.name_ur?s.name_ur:s.name)}</h2><div>${T('Roll','رول')} ${esc(s.roll)} · ${esc(clsLbl(s.cls))}</div><div style="font-size:18px;margin-top:4px">${T('Today','آج')}: <b style="color:${td[1]}">${holidayOn(todayInPakistan())&&!ph.today?T('Holiday','چھٹی')+' ('+esc(holidayOn(todayInPakistan()))+')':td[0]}</b></div></div><button class="btn secondary small" id="paOut">${T('Log out','لاگ آؤٹ')}</button></div>
+      <div class="mchips"><button class="btn paRq" data-k="leave">${T('Ask for leave','چھٹی مانگیں')}</button><button class="btn paTalk">🎤 ${T('Ask the madrassa','مدرسہ سے پوچھیں')}${ph.talk_unread?` <span class="rchip bad">${ph.talk_unread}</span>`:''}</button><button class="btn secondary paRq" data-k="attendance">${T('Attendance report','حاضری رپورٹ')}</button><button class="btn secondary paRq" data-k="diary">${T('Diary','ڈائری')}</button></div>
+      ${pres.length?`<div class="card v24"><h3 class="pl" style="margin-top:0">🏆 ${T('Results','نتائج')}</h3>${pres.map((r,i)=>`<div class="v24row"><div class="grow"><b>${esc(r.year)}</b> · ${+r.obtained} / ${+r.total} · ${pct(r)}% · ${esc(grd(r))}${r.rank?'<br>'+T('Position ','پوزیشن ')+r.rank+' / '+r.size:''}</div><button class="btn small paCard" data-i="${i}">${T('Result card','رزلٹ کارڈ')}</button></div>`).join('')}</div>`:''}
+      <div class="card v24"><h3 class="pl" style="margin-top:0">${T('Messages','پیغام')}${ph.unread?` <span class="rchip bad">${ph.unread}</span>`:''}</h3>${msgs.length?msgs.slice(0,15).map(m=>`<div class="v24row"><div class="grow">${MK[m.kind]?`<b style="color:${m.kind==='fee'?MID:/^a/.test(m.kind)?BAD:OK}">${T(MK[m.kind][0],MK[m.kind][1])}</b><br>`:''}${line(m.body)}<small style="color:var(--muted)">${esc(at(m.at))}</small></div></div>`).join(''):`<p>${T('No message yet.','ابھی کوئی پیغام نہیں۔')}</p>`}</div>
+      ${reqs.length||lvs.length?`<div class="card v24"><h3 class="pl" style="margin-top:0">${T('What you asked for','آپ کی درخواستیں')}</h3>${lvs.map(l=>`<div class="v24row"><div class="grow">${T('Leave','چھٹی')}: ${esc(l.from===l.to?day(l.from):day(l.from)+' – '+day(l.to))}${l.reason?'<br><small>'+esc(l.reason)+'</small>':''}</div>${w(l.status)}</div>`).join('')}${reqs.map(r=>`<div class="v24row"><div class="grow">${r.kind==='diary'?T('Diary','ڈائری'):T('Attendance report','حاضری رپورٹ')}: ${esc(day(r.from)+' – '+day(r.to))}${r.answer?'<br><small>'+esc(r.answer)+'</small>':''}</div>${w(r.status)}${r.status==='approved'?`<button class="btn small paOpen" data-id="${esc(r.id)}">${T('Open','کھولیں')}</button>`:''}</div>`).join('')}</div>`:''}
+      <div class="card v24"><h3 class="pl" style="margin-top:0">${T('Last 45 days','پچھلے 45 دن')}</h3><p><b>${T('Present','آیا')} ${(c.present||0)+(c.late||0)}</b> · ${T('Late','لیٹ')} ${c.late||0} · ${T('Absent','نہیں آیا')} ${c.absent||0} · ${T('Leave','چھٹی')} ${c.leave||0}</p><details><summary>${T('Day by day','ایک ایک دن')}</summary>${atts.map(a=>`<div class="v24row"><div class="grow">${esc(day(a.date))}</div><b style="color:${SW(a.status)[1]}">${SW(a.status)[0]}</b></div>`).join('')}</details></div>
+      <div class="card v24"><h3 class="pl" style="margin-top:0">${T('Lessons','پڑھائی')} · ${T('Hifz','حفظ')} ${(ph.hifz||[]).length}/30</h3>${reps.length?reps.slice(0,10).map(r=>`<div class="v24row"><div class="grow"><small style="color:var(--muted)">${esc(day(r.date))}</small><br>${[part(r,'sabaq',T('Sabaq','سبق')),part(r,'sabqi',T('Sabqi','سبقی')),part(r,'manzil',T('Manzil','منزل')),r.note?esc(r.note):''].filter(Boolean).join(' · ')}</div></div>`).join(''):`<p>${T('No report in these days.','ان دنوں کی کوئی رپورٹ نہیں۔')}</p>`}</div>
+      <div class="card v24"><h3 class="pl" style="margin-top:0">${T('Fees','فیس')}</h3><p>${ph.monthly_fee==null?'':T('Every month: ','ہر مہینے: ')+'Rs '+(+ph.monthly_fee).toLocaleString('en-US')}</p>${paid.length?paid.map(f=>`<div class="v24row"><div class="grow">${esc(f.month)}</div><b style="color:var(--ok)">✓ Rs ${(+f.amount).toLocaleString('en-US')}</b></div>`).join(''):`<p>${T('No payment in these days.','ان دنوں میں کوئی ادائیگی نہیں۔')}</p>`}</div>`;
+  }
+  function talkPage(){
+    if(ptalk===null){ ptalk=[]; ptalk.loading=true; prpc('pa_talks').then(d=>{ ptalk=d||[]; if(ph) ph.talk_unread=0; if(page==='child'&&pv==='talk') render(); }).catch(e=>{ ptalk=[]; alert(perr(e)); }); }
+    return `<div class="card"><button class="btn secondary small" id="tkBk">← ${T('Back','واپس')}</button><h3 class="pl">${T('Questions and answers','سوال جواب')}</h3><p class="hint">${T('Press the mic and speak, or write. Only the admins of the madrassa hear it.','مائیک دبا کر بولیں یا لکھ دیں۔ یہ صرف مدرسہ کے ایڈمن سنتے ہیں۔')}</p>
+      ${ptalk.loading?'…':ptalk.map(m=>`<div class="pbub ${m.from_parent?'me':''}"><b>${m.from_parent?T('You','آپ'):T('Madrassa','مدرسہ')}</b><br>${m.voice?`<button class="btn small paPlay" data-id="${esc(m.id)}">▶ ${T('Listen','سنیں')}</button>`:`${line(m.body)}`}<small>${esc(at(m.at))}</small></div>`).join('')}
+      <div style="text-align:center;margin:14px 0"><button id="paMic" style="width:92px;height:92px;border-radius:50%;border:0;background:#1b8a3a;color:#fff;font-size:36px;cursor:pointer" aria-label="mic">🎤</button><div id="paMicT">${T('Tap and speak','دبا کر بولیں')}</div></div>
+      <textarea id="paTx" maxlength="1000" rows="3" placeholder="${T('Or write your question here','یا اپنا سوال یہاں لکھیں')}"></textarea><button class="btn" id="paSend">${T('Send','بھیجیں')}</button></div>`;
+  }
+  const PFN='https://upoegzpuuwrgmcyfgtez.supabase.co/functions/v1/parent-voice';
+  async function pvoice(o){ const r=await fetch(PFN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({t:ptok},o))}); if(!r.ok){ let m=''; try{ m=(await r.json()).error }catch(e){} throw new Error(m||('HTTP '+r.status)); } return r; }
+  function askForm(kind){
+    const t=todayInPakistan(), m0=t.slice(0,8)+'01', m=modal(`<h3 class="pl" style="margin-top:0">${kind==='leave'?T('Ask for leave','چھٹی کی درخواست'):kind==='diary'?T('Ask for the diary','ڈائری مانگیں'):T('Ask for an attendance report','حاضری رپورٹ مانگیں')}</h3><div class="grid2"><div><label>${T('From','کب سے')}</label><input type="date" id="rqF" value="${kind==='leave'?t:m0}"></div><div><label>${T('To','کب تک')}</label><input type="date" id="rqT" value="${t}"></div></div><label>${kind==='leave'?T('Reason','وجہ'):T('Anything to say (optional)','کچھ کہنا ہو (ضروری نہیں)')}</label><input id="rqN" maxlength="300"><p class="hint">${T('It goes to the admins of the madrassa. The answer comes here.','یہ مدرسہ کے ایڈمن کو جاتی ہے۔ جواب یہیں آئے گا۔')}</p><p id="rqE" style="color:var(--bad)"></p><div style="display:flex;gap:8px"><button class="btn" id="rqS">${T('Send','بھیجیں')}</button><button class="btn secondary" id="rqX">${T('Close','بند')}</button></div>`);
+    q('#rqX',m).onclick=()=>m.remove(); q('#rqS',m).onclick=async()=>{ const b=q('#rqS',m); b.disabled=true; try{ await prpc('pa_request',{p_kind:kind,p_from:q('#rqF',m).value||null,p_to:q('#rqT',m).value||null,p_note:q('#rqN',m).value.trim()}); m.remove(); okToast('saved'); ph=null; render(); }catch(e){ q('#rqE',m).textContent=perr(e); b.disabled=false; } };
+  }
+  function bindChild(){
+    const f=q('#paF'); if(f) f.onsubmit=async e=>{ e.preventDefault(); const u=q('#paU').value.trim(), p=q('#paP').value.trim(), E=q('#paE'); if(!/^\d{6}$/.test(p)||!u){ E.textContent=T('Write the username and the 6-digit PIN.','یوزر نیم اور 6 ہندسوں کا پن لکھیں۔'); return; } const b=f.querySelector('button'); b.disabled=true;
+      try{ const {data,error}=await sb.rpc('pa_login',{p_user:u,p_pin:p}); if(error) throw error; ptok=data.token; pmsg=''; try{ localStorage.setItem(PK,ptok); }catch(x){} ph=null; render(); }catch(x){ E.textContent=perr(x); b.disabled=false; } };
+    const re=q('#paRe'); if(re) re.onclick=()=>{ pmsg=''; render(); };
+    const o=q('#paOut'); if(o) o.onclick=async()=>{ try{ await prpc('pa_logout',{p_fcm:null}); }catch(e){} forget(); pmsg=''; render(); };
+    qa('.paRq').forEach(b=>b.onclick=()=>askForm(b.dataset.k)); qa('.paTalk').forEach(b=>b.onclick=()=>{ pv='talk'; ptalk=null; render(); });
+    qa('.paCard').forEach(b=>b.onclick=()=>giveCards([Object.assign({photo:(ph.student||{}).photo},pres[+b.dataset.i])],pres[+b.dataset.i].year));
+    qa('.paOpen').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ const d=await prpc('pa_diary',{p_req:b.dataset.id}); if(d.kind==='attendance'){ d.reports=[]; d.tests=[]; d.fees=[]; } window.hudKit.paper(window.hudKit.diary(d)); }catch(e){ alert(perr(e)); } b.disabled=false; });
+    if(ph&&ph.unread&&pv===''){ prpc('pa_read').catch(()=>{}); }
+    if(pv!=='talk'||!ph) return;
+    q('#tkBk').onclick=()=>{ if(prec){ window.hudKit.wavStop(); prec=null; } pv=''; ptalk=null; ph=null; render(); };
+    qa('.paPlay').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ const a=document.createElement('audio'); a.controls=true; a.style.maxWidth='100%'; a.src=URL.createObjectURL(await (await pvoice({mode:'get',id:b.dataset.id})).blob()); b.replaceWith(a); a.play().catch(()=>{}); }catch(e){ alert(perr(e)); b.disabled=false; } });
+    q('#paSend').onclick=async()=>{ const x=q('#paTx').value.trim(); if(!x) return; q('#paSend').disabled=true; try{ await prpc('pa_talk_text',{p_body:x}); ptalk=null; render(); }catch(e){ alert(perr(e)); q('#paSend').disabled=false; } };
+    const mic=q('#paMic'), mt=q('#paMicT'); mic.onclick=()=>{
+      if(!prec){ window.hudKit.wavStart(ok=>{ if(ok){ prec=true; mic.style.background='#b3261e'; mic.textContent='■'; } else mt.textContent=T('Microphone not allowed.','مائیک کی اجازت نہیں ملی۔'); },'paMic'); return; }
+      prec=null; const r=window.hudKit.wavStop(); mic.style.background='#1b8a3a'; mic.textContent='🎤'; if(!r||r.secs<1.5){ mt.textContent=T('Too short, speak again.','آواز بہت چھوٹی تھی، دوبارہ بولیں۔'); return; }
+      mt.innerHTML=''; const a=document.createElement('audio'); a.controls=true; a.style.maxWidth='100%'; a.src=URL.createObjectURL(r.blob); const g=document.createElement('button'); g.className='btn'; g.textContent=T('Send this voice','یہ آواز بھیجیں'); mt.append(a,document.createElement('br'),g);
+      g.onclick=async()=>{ g.disabled=true; try{ const b64=await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.readAsDataURL(r.blob); }); await pvoice({mode:'put',student:'',secs:Math.round(r.secs),audio:b64}); ptalk=null; render(); }catch(e){ alert(perr(e)); g.disabled=false; } }; };
+  }
+
+  // ---------- nav + render
+  const _nav=navItems; navItems=function(){ const it=_nav.apply(this,arguments);
+    if(adminOK){ if(admin()||(isTeacher()&&canRep())){ const i=it.findIndex(x=>x[0]==='naya'); it.splice(i<0?it.length:i,0,['more',T('More','مزید'),'check2']); } }
+    else if(!STAFF_APP){ const i=it.findIndex(x=>x[0]==='check'); it.splice(i<0?it.length:i,0,['child',T('My child','میرا بچہ'),'users']); }
+    return it; };
+  const _render=render; render=function(){
+    if(page==='child'||page==='more'){
+      guardPage(); if(page==='child'||page==='more'){ try{ stopScan(); }catch(e){}
+        const root=el('pageRoot');
+        if(page==='child'){ root.innerHTML=childPage(); bindChild(); }
+        else if(!adminOK){ root.innerHTML=renderAdminLogin(); bindEvents(); }
+        else { root.innerHTML=morePage(); bindMore(); }
+        try{ setPageTitle(); if(page==='child') document.title=T('My child','میرا بچہ')+' | '+T('Jamia Masjid Hudabia','جامع مسجد حدیبیہ'); }catch(e){} try{ renderBell(); }catch(e){} return; } }
+    _render.apply(this,arguments); const root=el('pageRoot');
+    if(page==='home'){ const s=soon(14); if(s.length){ const g=root.querySelector('.grid2'); if(g) g.insertAdjacentHTML('beforebegin',s.map(h=>`<div class="card hday"><span style="font-size:26px">🗓️</span><div><b>${T('Holiday','چھٹی')}: ${esc(hname(h))}</b><br><small>${esc(span(h))}</small></div></div>`).join('')); } }
+    if(page==='attendance'&&adminOK){ const d=selectedAttDate||todayInPakistan(), h=holidayOn(d); if(h) root.insertAdjacentHTML('afterbegin',`<div class="card hday"><span style="font-size:26px">🗓️</span><div><b>${esc(day(d))}: ${T('holiday','چھٹی')} (${esc(h)})</b><br><small>${T('Nobody can be marked absent on this day.','اس دن کسی کی غیر حاضری نہیں لگتی۔')}</small></div></div>`); }
+    if(page==='results'&&admin()){ const b=el('rsSave'); if(b) b.parentElement.insertAdjacentHTML('beforeend',`<button class="btn secondary" id="rsCards" style="margin:0">${T('Result cards (with position)','رزلٹ کارڈ (پوزیشن کے ساتھ)')}</button>`); const c=el('rsCards'); if(c) c.onclick=()=>{ rcY=resYear; window.hudMore('cards'); }; }
+    if(admin()) qa('.delStudent').forEach(b=>{ if(b.nextElementSibling&&b.nextElementSibling.classList.contains('lvStudent')) return; const x=document.createElement('button'); x.className='lvStudent'; x.textContent=T('Left','چھوڑ گیا'); x.onclick=()=>leaveForm(students[+b.dataset.i]); b.before(x); });
+  };
+  MAD_GUIDES.push(
+   ['Write the holidays','چھٹی کے دن لکھیں',['Open "More" and choose "Holidays & messages".','Press "Add a holiday", write the name and the dates, save.','On those days nobody can be marked absent, and parents see the holiday.'],['"مزید" کھولیں اور "چھٹیاں اور پیغام" چنیں۔','"چھٹی لکھیں" دبائیں، نام اور تاریخیں لکھ کر محفوظ کریں۔','ان دنوں غیر حاضری نہیں لگتی اور والدین کو چھٹی نظر آتی ہے۔']],
+   ['A child left the madrassa','بچہ مدرسہ چھوڑ گیا',['On the "Madrissa" page find him in the students list and press "Left".','Write the date and the reason.','His whole record stays under "More" > "Children who left"; one tap brings him back.'],['"مدرسہ" صفحے پر طلباء کی فہرست میں "چھوڑ گیا" دبائیں۔','تاریخ اور وجہ لکھیں۔','پورا ریکارڈ "مزید" > "چلے گئے بچے" میں رہتا ہے؛ ایک بٹن سے واپس آ جاتا ہے۔']],
+   ['Move a class to the next one','کلاس کو اگلی کلاس میں بھیجیں',['Open "More" and choose "Move a class".','Choose from which class to which class.','Untick those who stay, then press "Move".'],['"مزید" کھولیں اور "کلاس بدلیں" چنیں۔','کس کلاس سے کس کلاس میں، چنیں۔','جو وہیں رہیں ان کا نشان ہٹا کر "بھیجیں" دبائیں۔']],
+   ['Make result cards','رزلٹ کارڈ بنائیں',['Write the marks on the "Results & Prizes" page and save.','Press "Result cards (with position)".','Choose photo (WhatsApp) or print.'],['"نتائج و انعامات" پر نمبر لکھ کر محفوظ کریں۔','"رزلٹ کارڈ (پوزیشن کے ساتھ)" دبائیں۔','تصویر (واٹس ایپ) یا پرنٹ چنیں۔']],
+   ['Whose sabaq stands still','کس کا سبق رکا ہوا ہے',['Open "More" and choose "Sabaq check".','Red and orange children need attention.'],['"مزید" کھولیں اور "سبق کا جائزہ" چنیں۔','سرخ اور نارنجی والے بچوں کو توجہ چاہیے۔']],
+   ["Parents with an iPhone",'آئی فون والے والدین',['Give them the login card (page "Parents\' accounts").','They open the website, press "My child" and write the username and PIN.','They see attendance, lessons, fees, results and messages, and can ask for leave.'],['انہیں لاگ ان کارڈ دیں (صفحہ "والدین کے اکاؤنٹ")۔','وہ ویب سائٹ پر "میرا بچہ" دبا کر یوزر نیم اور پن لکھیں۔','حاضری، سبق، فیس، نتیجہ اور پیغام دیکھ سکتے ہیں اور چھٹی مانگ سکتے ہیں۔']]);
+  if(location.hash==='#child'&&!STAFF_APP) page='child';
+
+  // ---------- errors of this page go to the server: message + place in the file only
+  let sent=0; const seen={};
+  function report(m,st){ m=String(m||'').slice(0,300); if(!m||/^Script error|ResizeObserver|Failed to fetch|NetworkError|Load failed|AbortError|NotAllowedError/i.test(m)||seen[m]||sent>=3) return; seen[m]=1; sent++;
+    try{ sb.rpc('crash_report',{p_app:'web-madrassa',p_version:'2.6.0',p_device:(navigator.userAgent.match(/\(([^)]*)\)/)||[])[1]||'',p_os:'page '+page,p_body:m+'\n'+String(st||'').replace(/#[^\s:)]*/g,'').slice(0,1500)}).then(()=>{},()=>{}); }catch(e){} }
+  addEventListener('error',e=>{ if(e.error||e.message) report(e.message,(e.error&&e.error.stack)||(e.lineno+':'+e.colno)); });
+  addEventListener('unhandledrejection',e=>{ const r=e.reason; report((r&&r.message)||r,r&&r.stack); });
+})();
+</script>
 <script>
 /* First visit: Pakistan (time zone / browser language Urdu) opens in Urdu, everybody else in English; the choice is remembered (same key as the finance site). */
 (function(){
