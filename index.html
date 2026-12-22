@@ -3523,7 +3523,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     const kn=(x,y,r,vert)=>'<g transform="rotate('+(vert?90:0)+' '+x+' '+y+')"><ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+(r*0.62)+'" fill="'+OL+'" stroke="'+O+'" stroke-width="1.6"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+(r-2)+'" ry="'+(r*0.62-2)+'" fill="none" stroke="'+GD+'" stroke-width=".5"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*0.18)+'" fill="'+O+'"/></g>';
     const run=(x0,y0,x1,y1,vert,step,f)=>{ const n=Math.max(1,Math.floor(Math.hypot(x1-x0,y1-y0)/step)); let o=''; for(let i=0;i<=n;i++) o+=f(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,i,vert); return o; };
     // watermark
-    g+='<g fill="#146B3A" opacity=".07" font-size="11" font-family="Amiri,serif">'; for(let y=90,row=0;y<H-78;y+=22,row++) for(let x=80+(row%2)*30;x<W-110;x+=86) g+='<text x="'+x+'" y="'+y+'">جامعة الحديبية</text>'; g+='</g>';
+    g+='<g fill="#146B3A" opacity=".07" font-size="11" font-family="Amiri,serif">'; for(let y=90,row=0;y<H-78;y+=22,row++) for(let x=80+(row%2)*30;x<W-110;x+=86) g+='<text x="'+x+'" y="'+y+'">جامعہ حدیبیہ</text>'; g+='</g>';
     const b0=10,b1=44,m=(b0+b1)/2;
     g+='<path d="M'+b0+' '+b0+'H'+(W-b0)+'V'+(H-b0)+'H'+b0+'Z M'+b1+' '+b1+'V'+(H-b1)+'H'+(W-b1)+'V'+b1+'Z" fill="'+BG+'" fill-rule="evenodd"/>';
     g+='<rect x="'+b0+'" y="'+b0+'" width="'+(W-2*b0)+'" height="'+(H-2*b0)+'" fill="none" stroke="'+BD+'" stroke-width="1.2"/><rect x="'+b1+'" y="'+b1+'" width="'+(W-2*b1)+'" height="'+(H-2*b1)+'" fill="none" stroke="'+BD+'" stroke-width="1.2"/>';
@@ -3536,7 +3536,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     g+='<rect x="70" y="70" width="'+(W-140)+'" height="'+(H-140)+'" fill="none" stroke="#222" stroke-width="2"/><rect x="74" y="74" width="'+(W-148)+'" height="'+(H-148)+'" fill="none" stroke="#222" stroke-width=".7"/>';
     const seal=(cx,cy,r,col,id)=>'<g fill="none" stroke="'+col+'"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" stroke-width="1.6"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r-4)+'" stroke-width=".8"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*0.56)+'" stroke-width=".8"/></g>'+
       '<defs><path id="'+id+'a" d="M'+(cx-r*0.8)+' '+cy+' A'+(r*0.8)+' '+(r*0.8)+' 0 0 1 '+(cx+r*0.8)+' '+cy+'"/><path id="'+id+'b" d="M'+(cx-r*0.75)+' '+(cy+r*0.25)+' A'+(r*0.8)+' '+(r*0.8)+' 0 0 0 '+(cx+r*0.75)+' '+(cy+r*0.25)+'"/></defs>'+
-      '<text fill="'+col+'" font-family="Amiri,serif" font-weight="700" font-size="'+(r*0.27)+'" text-anchor="middle"><textPath href="#'+id+'a" startOffset="50%">جامعة الحديبية</textPath></text>'+
+      '<text fill="'+col+'" font-family="Amiri,serif" font-weight="700" font-size="'+(r*0.2)+'" text-anchor="middle"><textPath href="#'+id+'a" startOffset="50%">جامعہ حدیبیہ تعلیم القرآن</textPath></text>'+
       '<text fill="'+col+'" font-family="Amiri,serif" font-size="'+(r*0.2)+'" text-anchor="middle"><textPath href="#'+id+'b" startOffset="50%">كوجرانواله · باكستان</textPath></text>'+
       '<text x="'+cx+'" y="'+(cy+r*0.11)+'" fill="'+col+'" font-size="'+(r*0.3)+'" text-anchor="middle">★</text>';
     g+=seal(122,116,34,'#0B6B3A','sl')+seal(170,H-128,32,'#1A3F9A','st');
@@ -3549,13 +3549,13 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     const title=TAR[k]||('شهادة إتمام '+(CAR[k]||esc(c.course)));
     const bd=x=>'<bdi>'+x+'</bdi>';
     const body='الحمد لله رب العالمين، والصلاة والسلام على خاتم النبيين سيدنا محمد وعلى آله وصحبه أجمعين، وبعد:<br>'+
-      'تشهد رئاسة <span class="g">جامعة الحديبية، باكستان</span> بأنّ '+(son?'الطالب':'الطالبة')+': <b>'+esc(nA)+'</b>'+(fA?'  '+(son?'بن':'بنت')+': <b>'+esc(fA)+'</b>':'')+(c.dob?'  '+(son?'المولود':'المولودة')+' عام: <b>'+bd(esc(String(c.dob).slice(0,4)))+'</b>':'')+(c.city?'  من: <b>'+esc(c.city)+'</b>':'')+'<br>'+
-      (son?'قد أتمّ':'قد أتمّت')+' <span class="g">'+(CAR[k]||esc(c.course))+'</span> '+(son?'ونجح':'ونجحت')+' في الاختبار الذي انعقد تحت إشراف الجامعة'+(c.grade?' بتقدير: <span class="gr">'+esc(GAR[gk]||c.grade)+'</span>':'')+'  عام: <b>'+(hy?bd(hy)+'هـ  ':'')+bd(esc(String(c.date_to).slice(0,4)))+'م</b><br>'+
-      'وبناءً على ذلك قرّر مجلس الجامعة منح'+(son?'ه':'ها')+' هذه الشهادة، ونوصي'+(son?'ه':'ها')+' بتقوى الله عزّ وجلّ، وأن '+(son?'يتعاهد':'تتعاهد')+' القرآن الكريم بتلاوته آناء الليل وأطراف النهار، وأن '+(son?'يعمل':'تعمل')+' به. والله الموفق.';
+      'تشهد إدارة <span class="g">جامعہ حدیبیہ تعلیم القرآن، باكستان</span> بأنّ '+(son?'الطالب':'الطالبة')+': <b>'+esc(nA)+'</b>'+(fA?'  '+(son?'بن':'بنت')+': <b>'+esc(fA)+'</b>':'')+(c.dob?'  '+(son?'المولود':'المولودة')+' عام: <b>'+bd(esc(String(c.dob).slice(0,4)))+'</b>':'')+(c.city?'  من: <b>'+esc(c.city)+'</b>':'')+'<br>'+
+      (son?'قد أتمّ':'قد أتمّت')+' <span class="g">'+(CAR[k]||esc(c.course))+'</span> '+(son?'ونجح':'ونجحت')+' في الاختبار الذي انعقد تحت إشراف المدرسة'+(c.grade?' بتقدير: <span class="gr">'+esc(GAR[gk]||c.grade)+'</span>':'')+'  عام: <b>'+(hy?bd(hy)+'هـ  ':'')+bd(esc(String(c.date_to).slice(0,4)))+'م</b><br>'+
+      'وبناءً على ذلك قرّر مجلس المدرسة منح'+(son?'ه':'ها')+' هذه الشهادة، ونوصي'+(son?'ه':'ها')+' بتقوى الله عزّ وجلّ، وأن '+(son?'يتعاهد':'تتعاهد')+' القرآن الكريم بتلاوته آناء الليل وأطراف النهار، وأن '+(son?'يعمل':'تعمل')+' به. والله الموفق.';
     return '<div class="sanad3" style="-webkit-print-color-adjust:exact;print-color-adjust:exact">'+sanadSvg()+
       '<div class="s3no">'+esc(c.no)+'</div>'+
       '<div class="s3in"><div class="s3bis">بسم الله الرحمن الرحيم</div><div class="s3ti">'+title+'</div><div class="s3bo">'+body+'</div></div>'+
-      '<div class="s3sg"><div>توقيع المدرّس<small>'+esc(c.teacher||'')+'</small></div><div>ناظم التعليمات<small>&nbsp;</small></div><div>مهتمم الجامعة<small>Omer Chugtai Saab</small></div></div>'+
+      '<div class="s3sg"><div>توقيع المدرّس<small>'+esc(c.teacher||'')+'</small></div><div>ناظم التعليمات<small>&nbsp;</small></div><div>مهتمم المدرسة<small>Omer Chugtai Saab</small></div></div>'+
       '<div class="s3ft"><span>رقم الشهادة: '+bd(esc(c.no))+'</span><span>التاريخ: '+bd(day(c.issued_on||c.date_to))+'</span></div>'+
       (c.verify_code?'<div class="s3qr"><div data-q="https://jamiahudabia.github.io/sanad.html?n='+esc(c.no)+'&c='+esc(c.verify_code)+'"></div>Scan to verify</div>':'')+'</div>';
   }
@@ -3575,7 +3575,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     const teachers=[...new Set((shobaData||[]).flatMap(s=>(s.groups||[]).flatMap(g=>g.teachers||[])))];
     if(certForm) return `<h2 class="page-title">${T('','New certificate','نئی سند')}</h2><button class="btn secondary small" id="cfBack">← ${T('','Certificates','اسناد')}</button>
       <div class="card"><label>${T('','Child (or leave empty and write the name below, e.g. your own certificate)','بچہ (یا خالی چھوڑیں اور نیچے نام لکھیں، جیسے اپنی سند)')}</label><select id="cfKid"><option value="">${T('','— not in the list —','— فہرست میں نہیں —')}</option>${students.slice().sort((a,b)=>a.roll-b.roll).map(s=>`<option value="${esc(s.id)}">#${esc(s.roll)} ${esc(s.name)} (${esc(s.cls)})</option>`).join('')}</select>
-      <label>${T('','Name (English)','نام (انگریزی)')}</label><input id="cfN"><label>${T('','Name (Urdu)','نام (اردو)')}</label><input id="cfNu">
+      <label>${T('','Name (English)','نام (انگریزی)')}</label><input id="cfN"><label>${T('','Name in Urdu (printed on the certificate)','نام اردو میں (سند پر یہی چھپے گا)')}</label><input id="cfNu">
       <label>${T('','Son / daughter','ولد / بنت')}</label><select id="cfSon"><option value="1">ولد (son)</option><option value="0">بنت (daughter)</option></select>
       <label>${T('','Father','والد')}</label><input id="cfG"><label>${T('','Father (Urdu)','والد (اردو)')}</label><input id="cfGu">
       <label>${T('','Course','کورس')}</label><input id="cfC" list="cfCl"><datalist id="cfCl">${Object.keys(CUR).map(k=>`<option value="${k.replace(/\b\w/g,x=>x.toUpperCase())}">`).join('')}</datalist>
@@ -3602,7 +3602,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       const g=(shobaData||[]).flatMap(x=>x.groups||[]).find(g=>g.classes.includes(s.cls)&&g.teachers.length); if(g) el('cfTe').value=g.teachers.join(' / ');
       const k=Object.keys(CUR).find(k=>s.cls.toLowerCase().includes(k)); if(k) el('cfC').value=k.replace(/\b\w/g,x=>x.toUpperCase()); };
     const sv=el('cfSave'); if(sv) sv.onclick=async()=>{ const v=id=>el(id).value.trim(); const err=el('cfErr'); err.textContent='';
-      if(!v('cfN')||!v('cfC')||!v('cfT')){ err.textContent=T('','Write the name, course and end date.','نام، کورس اور آخری تاریخ لکھیں۔'); return; }
+      if(!v('cfN')||!v('cfNu')||!v('cfC')||!v('cfT')){ err.textContent=T('','Write the name (also in Urdu), course and end date.','نام (اردو میں بھی)، کورس اور آخری تاریخ لکھیں۔'); return; }
       sv.disabled=true;
       try{ const ed=(certForm&&typeof certForm==='object')?certForm:null; const c=await rpc(ed?'cert_update':'cert_issue_v2',{...(ed?{p_id:ed.id}:{p_student:v('cfKid')||null}),p_dob:v('cfDob')||null,p_city:v('cfCity'),p_course:v('cfC'),p_from:v('cfF')||null,p_to:v('cfT'),p_teacher:v('cfTe'),p_grade:v('cfGr')||null,p_son:v('cfSon')==='1',p_name:v('cfN'),p_name_ur:v('cfNu'),p_guardian:v('cfG'),p_guardian_ur:v('cfGu')});
         certs=null; certForm=false; render(); printSanad(c);
