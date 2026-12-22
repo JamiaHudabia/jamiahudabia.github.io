@@ -1,0 +1,6 @@
+Quran 16 Line, colour coded tajweed rules - by Qamar Apps (https://qamarapps.com/quran-16-line)
+Licence: Creative Commons Attribution-ShareAlike 4.0 International - https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes made by Jamia Hudabia, Gujranwala: the empty margins of the pages were trimmed, the paper was made plain white and the
+pictures were saved as smaller files. Nothing inside a page was changed. These files are shared under the same licence.
+File name = the page number printed on the page (2 to 554).
