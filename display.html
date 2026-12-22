@@ -162,7 +162,7 @@ body.notclock #hdr .mini{opacity:1}
 var URL_='https://upoegzpuuwrgmcyfgtez.supabase.co/rest/v1/rpc/get_site_content',
     KEY='sb_publishable_mJNXmVJV90NIFJUNVW_Dig_2wPCQcE_';
 var q=new URLSearchParams(location.search);
-var HIJRI_OFFSET=q.has('h')?parseInt(q.get('h'),10)||0:-1;   // Pakistan usually 1 day behind Saudi calendar; use ?h=0 to match Saudi
+var HIJRI_OFFSET=q.has('h')?parseInt(q.get('h'),10)||0:null;   // normally the admin's setting from the website/app (usually -1); ?h=0 overrides it on this screen
 var PRE_MIN=q.has('pre')?parseInt(q.get('pre'),10)||10:10;   // full-screen countdown starts this many minutes before namaz
 var NOW_MIN=3;                                              // "namaz time" screen stays this many minutes
 var SCENE_SEC={clock:15,table:15,cls:15,ann:12};
@@ -227,7 +227,7 @@ function dates(t){
   var base=new Date(Date.UTC(t.y,t.mo,t.d,12));
   var en=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(base);
   var ur=new Intl.DateTimeFormat('ur-PK-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(base);
-  var hb=new Date(base.getTime()+HIJRI_OFFSET*86400e3),hi='',hu='';
+  var hb=new Date(base.getTime()+(HIJRI_OFFSET!==null?HIJRI_OFFSET:(data&&data.hijri_offset!=null?data.hijri_offset:-1))*86400e3),hi='',hu='';
   try{hi=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(hb).replace(/ AH$/,'')+' AH';
       hu=new Intl.DateTimeFormat('ur-PK-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(hb)}catch(e){}
   return{en:en,ur:ur,hi:hi,hu:hu};

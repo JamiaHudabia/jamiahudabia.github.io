@@ -980,7 +980,7 @@ async function loadAll(){
   renderNav(); render(); renderBell();
   try{
     const {data} = await sb.rpc('get_site_content');
-    if(data){ content = {prayerTimes:data.prayer_times, announcements:data.announcements, classes:data.classes, prayerDate:data.prayer_date}; }
+    if(data){ content = {prayerTimes:data.prayer_times, announcements:data.announcements, classes:data.classes, prayerDate:data.prayer_date, hijriOffset:data.hijri_offset==null?-1:data.hijri_offset, maghribGap:data.maghrib_gap==null?3:data.maghrib_gap}; }
   }catch(e){ console.error('site_content load failed', e); }
   try{
     const {data} = await sb.rpc('admin_exists');
@@ -1043,6 +1043,24 @@ async function loadAdminData(){
   }catch(e){ showDebugError(e.message || String(e)); }
 }
 
+/* Islamic date: a calculated calendar plus the admin's correction (same number is used by the app and the display screen) */
+function hijriToday(off){
+  const d=new Date(new Date(todayInPakistan()+'T12:00:00Z').getTime()+off*864e5);
+  try{ return new Intl.DateTimeFormat((lang==='ur'?'ur-PK':'en')+'-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(d).replace(/ AH$/,''); }catch(e){ return ''; }
+}
+function hijriBox(){
+  const ur=lang==='ur', o=content.hijriOffset==null?-1:content.hijriOffset;
+  return `<div id="hijriBox" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
+    <p class="hint" style="margin:0 0 10px;">${ur?`مغرب کی جماعت روز اذان کے ${content.maghribGap==null?3:content.maghribGap} منٹ بعد خود ہو جاتی ہے۔ فرق بدلنا ہو تو مغرب کی نماز کا نیا وقت لکھ کر محفوظ کریں۔`:`The Maghrib jamaat is set to ${content.maghribGap==null?3:content.maghribGap} minutes after the azan by itself every day. To change the gap, save a new Maghrib time.`}</p>
+    <b>${ur?'اسلامی تاریخ':'Islamic date'}: ${esc(hijriToday(o))}</b>
+    <p class="hint" style="margin:4px 0 8px;">${ur?'چاند کے مطابق آج کی تاریخ غلط ہو تو یہاں درست کریں۔ ایپ اور اسکرین دونوں پر بدل جائے گی۔':"If today's date does not match the moon, correct it here. It changes in the app and on the screen."}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn secondary small" style="margin:0;" data-act="hijri" data-by="-1" ${o<=-3?'disabled':''}>${ur?'ایک دن پیچھے':'1 day back'}</button><button class="btn secondary small" style="margin:0;" data-act="hijri" data-by="1" ${o>=2?'disabled':''}>${ur?'ایک دن آگے':'1 day forward'}</button></div></div>`;
+}
+async function moveHijri(by){
+  const to=(content.hijriOffset==null?-1:content.hijriOffset)+by; if(to<-3||to>2) return;
+  try{ const {data,error}=await sb.rpc('set_hijri_offset',{p_username:adminUser,p_password:adminPass,p_offset:to}); if(error) throw error; content.hijriOffset=data; render(); okToast('content'); }
+  catch(e){ showDebugError(e.message||String(e)); }
+}
 async function pushSiteContent(){
   try{
     const {error} = await sb.rpc('update_site_content', {p_username:adminUser, p_password:adminPass, p_prayer_times:content.prayerTimes, p_announcements:content.announcements, p_classes:content.classes});
@@ -1212,6 +1230,7 @@ function renderHome(){
             ${adminOK?`<button class="pedit" data-i="${i}" data-act="editPrayer">✎ ${t().save}</button>`:''}
           </div>`; }).join('')}
       </div>
+      ${adminOK?hijriBox():''}
     </div>
     <div class="card">
       <h3>${t().announcements} ${adminOK?`<span class="edit-badge">${t().editMode}</span>`:''}</h3>
@@ -2774,6 +2793,7 @@ function bindEvents(){
     content.announcements.splice(Number(b.dataset.i),1); render(); await pushSiteContent();
   });
 
+  document.querySelectorAll('[data-act="hijri"]').forEach(b=> b.onclick = ()=>{ b.disabled=true; moveHijri(Number(b.dataset.by)); });
   document.querySelectorAll('[data-act="editPrayer"]').forEach(b=> b.onclick = ()=>{ editingPrayer = Number(b.dataset.i); render(); });
   const savePrayerBtn = el('savePrayerBtn');
   if(savePrayerBtn) savePrayerBtn.onclick = async ()=>{
