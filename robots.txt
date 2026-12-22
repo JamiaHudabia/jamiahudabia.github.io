@@ -1,0 +1,8 @@
+# Jamia Masjid Hudabia, Gujranwala
+User-agent: *
+Allow: /
+# large files used by the app only
+Disallow: /apk/
+Disallow: /quran/
+
+Sitemap: https://jamiahudabia.github.io/sitemap.xml

@@ -1,0 +1,16 @@
+# Jamia Masjid Hudabia and Jamia Hudabia Taleem Al Quran
+
+> A mosque and Quran school (madrassa) in Gujranwala, Punjab, Pakistan. In Urdu: جامع مسجد حدیبیہ، جامعہ حدیبیہ تعلیم القرآن، گوجرانوالہ.
+
+- Address: Chughtai Road, Zahid Colony, Small Industrial Estate No. 1, Gujranwala, Pakistan
+- Phone and WhatsApp: +92 322 5600912
+- Courses for boys: Qaida, Nazira, Hifz, Tajweed, Qiraat, Tarjuma, Tafseer, Alim course, school subjects
+- Courses for girls: Qaida, Nazira, Hifz, Tajweed, Tarjuma, Tafseer, Aalima course
+- Admission: online form on the website or by phone
+- Prayer times change every day; read them on the home page instead of quoting an old time
+
+## Pages
+
+- [Home](https://jamiahudabia.github.io/): today's prayer times (start and congregation) and announcements
+- [Quran classes and admission](https://jamiahudabia.github.io/admission.html): courses, documents, how to apply
+- [Privacy policy](https://jamiahudabia.github.io/privacy.html)
