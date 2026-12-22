@@ -10,7 +10,7 @@
 <meta name="description" content="Jamia Masjid Hudabia and Jamia Hudabia Taleem Al Quran: Quran (Hifz &amp; Nazra) classes, prayer times, admissions, attendance check and donations. Contact 0322 5600912.">
 <meta property="og:type" content="website"><meta property="og:title" content="Jamia Masjid Hudabia &amp; Jamia Hudabia Taleem Al Quran"><meta property="og:description" content="Quran classes, prayer times, admissions and attendance check."><meta property="og:image" content="https://jamiahudabia.github.io/madrassa-icon-512.png"><meta name="format-detection" content="telephone=yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Work+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=Work+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 <script src="vendor-supabase.js"></script>
 <script src="vendor-qrcode.js"></script>
 <style>
@@ -3516,48 +3516,39 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   const FLOWER=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><g transform="translate(15 15)">'+[0,60,120,180,240,300].map(a=>'<ellipse rx="3.2" ry="5.6" cy="-6.2" fill="#1E88C8" stroke="#0F5A8C" stroke-width=".5" transform="rotate('+a+')"/>').join('')+'<circle r="2.6" fill="#E59A1E"/></g></svg>');
   // border, seal and stamp drawn as SVG in a 842 x 595 box (same drawing as the staff app)
   function sanadSvg(){
-    const W=842,H=595,B='#1E88C8',BD='#0F5A8C',BL='#8CC8F0',BG='#EAF4FB',O='#E8892A',OL='#FAD9A8',GD='#B86E00';
-    let g='';
-    const ros=(x,y,r)=>{ let p=''; for(let i=0;i<8;i++){ p+='<ellipse cx="'+x+'" cy="'+(y-r*0.56)+'" rx="'+(r*0.26)+'" ry="'+(r*0.44)+'" fill="'+B+'" stroke="'+BD+'" stroke-width=".7" transform="rotate('+(i*45)+' '+x+' '+y+')"/>'; } return p+'<circle cx="'+x+'" cy="'+y+'" r="'+(r*0.3)+'" fill="'+BD+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*0.16)+'" fill="'+BL+'"/>'; };
-    const lv=(x,y,r,vert)=>'<g transform="rotate('+(vert?90:0)+' '+x+' '+y+')">'+[-1,1].map(sg=>'<path d="M'+x+' '+y+' Q'+(x+sg*r*0.9)+' '+(y-r*0.9)+' '+(x+sg*r*1.5)+' '+y+' Q'+(x+sg*r*0.9)+' '+(y+r*0.9)+' '+x+' '+y+'Z" fill="'+BL+'" stroke="'+BD+'" stroke-width=".6"/>').join('')+'<circle cx="'+x+'" cy="'+y+'" r="'+(r*0.22)+'" fill="'+BD+'"/></g>';
-    const kn=(x,y,r,vert)=>'<g transform="rotate('+(vert?90:0)+' '+x+' '+y+')"><ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+(r*0.62)+'" fill="'+OL+'" stroke="'+O+'" stroke-width="1.6"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+(r-2)+'" ry="'+(r*0.62-2)+'" fill="none" stroke="'+GD+'" stroke-width=".5"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*0.18)+'" fill="'+O+'"/></g>';
-    const run=(x0,y0,x1,y1,vert,step,f)=>{ const n=Math.max(1,Math.floor(Math.hypot(x1-x0,y1-y0)/step)); let o=''; for(let i=0;i<=n;i++) o+=f(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,i,vert); return o; };
-    // watermark
-    g+='<g fill="#146B3A" opacity=".07" font-size="11" font-family="Amiri,serif">'; for(let y=90,row=0;y<H-78;y+=22,row++) for(let x=80+(row%2)*30;x<W-110;x+=86) g+='<text x="'+x+'" y="'+y+'">جامعہ حدیبیہ</text>'; g+='</g>';
-    const b0=10,b1=44,m=(b0+b1)/2;
-    g+='<path d="M'+b0+' '+b0+'H'+(W-b0)+'V'+(H-b0)+'H'+b0+'Z M'+b1+' '+b1+'V'+(H-b1)+'H'+(W-b1)+'V'+b1+'Z" fill="'+BG+'" fill-rule="evenodd"/>';
-    g+='<rect x="'+b0+'" y="'+b0+'" width="'+(W-2*b0)+'" height="'+(H-2*b0)+'" fill="none" stroke="'+BD+'" stroke-width="1.2"/><rect x="'+b1+'" y="'+b1+'" width="'+(W-2*b1)+'" height="'+(H-2*b1)+'" fill="none" stroke="'+BD+'" stroke-width="1.2"/>';
-    const step=34, ed=(x,y,i,vert)=>i%2===0?ros(x,y,13):lv(x,y,9,vert);
-    g+=run(m,m,W-m,m,false,step,ed)+run(m,H-m,W-m,H-m,false,step,ed)+run(m,m+step,m,H-m-step,true,step,ed)+run(W-m,m+step,W-m,H-m-step,true,step,ed);
-    const k0=48,k1=64,km=(k0+k1)/2;
-    g+='<rect x="'+k0+'" y="'+k0+'" width="'+(W-2*k0)+'" height="'+(H-2*k0)+'" fill="none" stroke="'+O+'"/><rect x="'+k1+'" y="'+k1+'" width="'+(W-2*k1)+'" height="'+(H-2*k1)+'" fill="none" stroke="'+O+'"/>';
-    const ch=(x,y,i,vert)=>kn(x,y,7.5,vert);
-    g+=run(km+10,km,W-km-10,km,false,15,ch)+run(km+10,H-km,W-km-10,H-km,false,15,ch)+run(km,km+10,km,H-km-10,true,15,ch)+run(W-km,km+10,W-km,H-km-10,true,15,ch);
-    g+='<rect x="70" y="70" width="'+(W-140)+'" height="'+(H-140)+'" fill="none" stroke="#222" stroke-width="2"/><rect x="74" y="74" width="'+(W-148)+'" height="'+(H-148)+'" fill="none" stroke="#222" stroke-width=".7"/>';
+    // his chosen design: printed border (image) with an empty centre at x 77-764, y 75-521 of 842x595
+    const W=842,H=595;
+    let g='<image href="sanad-border.jpg" x="0" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="none"/>';
+    g+='<g fill="#A07A30" opacity=".08" font-size="11" font-family="Amiri,serif">'; for(let y=92,row=0;y<514;y+=19,row++) for(let x=86+(row%2)*30;x<736;x+=72) g+='<text x="'+x+'" y="'+y+'">جامعہ حدیبیہ</text>'; g+='</g>';
     const seal=(cx,cy,r,col,id)=>'<g fill="none" stroke="'+col+'"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" stroke-width="1.6"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r-4)+'" stroke-width=".8"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*0.56)+'" stroke-width=".8"/></g>'+
       '<defs><path id="'+id+'a" d="M'+(cx-r*0.8)+' '+cy+' A'+(r*0.8)+' '+(r*0.8)+' 0 0 1 '+(cx+r*0.8)+' '+cy+'"/><path id="'+id+'b" d="M'+(cx-r*0.75)+' '+(cy+r*0.25)+' A'+(r*0.8)+' '+(r*0.8)+' 0 0 0 '+(cx+r*0.75)+' '+(cy+r*0.25)+'"/></defs>'+
       '<text fill="'+col+'" font-family="Amiri,serif" font-weight="700" font-size="'+(r*0.2)+'" text-anchor="middle"><textPath href="#'+id+'a" startOffset="50%">جامعہ حدیبیہ تعلیم القرآن</textPath></text>'+
       '<text fill="'+col+'" font-family="Amiri,serif" font-size="'+(r*0.2)+'" text-anchor="middle"><textPath href="#'+id+'b" startOffset="50%">كوجرانواله · باكستان</textPath></text>'+
       '<text x="'+cx+'" y="'+(cy+r*0.11)+'" fill="'+col+'" font-size="'+(r*0.3)+'" text-anchor="middle">★</text>';
-    g+=seal(122,116,34,'#0B6B3A','sl')+seal(170,H-128,32,'#1A3F9A','st');
-    if(typeof LOGO_IMG!=='undefined') g+='<image href="'+LOGO_IMG+'" x="'+(W-84-150)+'" y="84" width="150" height="60" preserveAspectRatio="xMidYMin meet"/>';
+    g+='<g opacity=".82" transform="rotate(-10 510 448)">'+seal(510,448,30,'#1A3F9A','st')+'</g>';
+    if(typeof LOGO_IMG!=='undefined') g+='<image href="'+LOGO_IMG+'" x="612" y="90" width="132" height="60" preserveAspectRatio="xMaxYMid meet"/>';
     return '<svg class="s3bg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>';
   }
   function hijriYear(d){ try{ return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z')).replace(/\D/g,''); }catch(e){ return ''; } }
+  // Hijri date as used in Pakistan (one day behind the Umm al-Qura calendar), dd-mm-yyyy
+  function hijriFull(d){ try{ const t=new Date(d+'T12:00:00Z'); t.setUTCDate(t.getUTCDate()-1); const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).formatToParts(t); const g=k=>((p.find(x=>x.type===k)||{}).value||'').replace(/\D/g,''); return g('day')&&g('year')?g('day')+'-'+g('month')+'-'+g('year'):''; }catch(e){ return ''; } }
   function sanadHTML(c){
     const k=(c.course||'').toLowerCase(), son=c.son!==false, nA=c.name_ur||c.name, fA=c.guardian_ur||c.guardian, gk=(c.grade||'').toLowerCase(), hy=hijriYear(c.date_to);
     const title=TAR[k]||('شهادة إتمام '+(CAR[k]||esc(c.course)));
-    const bd=x=>'<bdi>'+x+'</bdi>';
-    const body='الحمد لله رب العالمين، والصلاة والسلام على خاتم النبيين سيدنا محمد وعلى آله وصحبه أجمعين، وبعد:<br>'+
-      'تشهد إدارة <span class="g">جامعہ حدیبیہ تعلیم القرآن، باكستان</span> بأنّ '+(son?'الطالب':'الطالبة')+': <b>'+esc(nA)+'</b>'+(fA?'  '+(son?'بن':'بنت')+': <b>'+esc(fA)+'</b>':'')+(c.dob?'  '+(son?'المولود':'المولودة')+' عام: <b>'+bd(esc(String(c.dob).slice(0,4)))+'</b>':'')+(c.city?'  من: <b>'+esc(c.city)+'</b>':'')+'<br>'+
-      (son?'قد أتمّ':'قد أتمّت')+' <span class="g">'+(CAR[k]||esc(c.course))+'</span> '+(son?'ونجح':'ونجحت')+' في الاختبار الذي انعقد تحت إشراف المدرسة'+(c.grade?' بتقدير: <span class="gr">'+esc(GAR[gk]||c.grade)+'</span>':'')+'  عام: <b>'+(hy?bd(hy)+'هـ  ':'')+bd(esc(String(c.date_to).slice(0,4)))+'م</b><br>'+
-      'وبناءً على ذلك قرّر مجلس المدرسة منح'+(son?'ه':'ها')+' هذه الشهادة، ونوصي'+(son?'ه':'ها')+' بتقوى الله عزّ وجلّ، وأن '+(son?'يتعاهد':'تتعاهد')+' القرآن الكريم بتلاوته آناء الليل وأطراف النهار، وأن '+(son?'يعمل':'تعمل')+' به. والله الموفق.';
+    const bd=x=>'<bdi>'+x+'</bdi>', v=x=>'<b>'+x+'</b>';
+    const l1='اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى خَاتَمِ النَّبِيِّينَ سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَصَحْبِهِ أَجْمَعِينَ، وَبَعْدُ:';
+    const l2='تَشْهَدُ إِدَارَةُ <span class="g">جامعہ حدیبیہ تعلیم القرآن</span> بِأَنَّ '+(son?'الطَّالِبَ':'الطَّالِبَةَ')+': '+v(esc(nA))+(fA?' '+(son?'بْنَ':'بِنْتَ')+': '+v(esc(fA)):'')+
+      (c.dob?' '+(son?'الْمَوْلُودَ':'الْمَوْلُودَةَ')+' عَامَ: '+v(bd(esc(String(c.dob).slice(0,4)))):'')+(c.city?' مِنْ: '+v(esc(c.city)):'');
+    const did=k==='hifz'?(son?'قَدْ حَفِظَ':'قَدْ حَفِظَتْ')+' <span class="g">الْقُرْآنَ الْكَرِيمَ كَامِلًا</span>':(son?'قَدْ أَتَمَّ':'قَدْ أَتَمَّتْ')+' <span class="g">'+(CAR[k]||esc(c.course))+'</span>';
+    const l3=did+'، وَ'+(son?'نَجَحَ':'نَجَحَتْ')+' فِي الِاخْتِبَارِ الْمُنْعَقِدِ تَحْتَ إِشْرَافِ الْمَدْرَسَةِ'+(c.grade?' بِتَقْدِيرِ: <span class="gr">'+esc(GAR[gk]||c.grade)+'</span>':'')+' عَامَ: '+v((hy?bd(hy)+'هـ / ':'')+bd(esc(String(c.date_to).slice(0,4)))+'م');
+    const l4='وَبِنَاءً عَلَى ذَلِكَ قَرَّرَ مَجْلِسُ الْمَدْرَسَةِ مَنْحَ'+(son?'هُ':'هَا')+' هَذِهِ الشَّهَادَةَ، وَنُوصِي'+(son?'هِ':'هَا')+' بِتَقْوَى اللَّهِ عَزَّ وَجَلَّ، وَأَنْ '+(son?'يَتَعَاهَدَ':'تَتَعَاهَدَ')+' الْقُرْآنَ الْكَرِيمَ بِتِلَاوَتِهِ آنَاءَ اللَّيْلِ وَأَطْرَافَ النَّهَارِ، وَأَنْ '+(son?'يَعْمَلَ':'تَعْمَلَ')+' بِهِ. وَاللَّهُ الْمُوَفِّقُ.';
+    const iss=c.issued_on||c.date_to, hd=hijriFull(iss);
     return '<div class="sanad3" style="-webkit-print-color-adjust:exact;print-color-adjust:exact">'+sanadSvg()+
-      '<div class="s3no">'+esc(c.no)+'</div>'+
-      '<div class="s3in"><div class="s3bis">بسم الله الرحمن الرحيم</div><div class="s3ti">'+title+'</div><div class="s3bo">'+body+'</div></div>'+
-      '<div class="s3sg"><div>توقيع المدرّس<small>'+esc(c.teacher||'')+'</small></div><div>ناظم التعليمات<small>&nbsp;</small></div><div>مهتمم المدرسة<small>Omer Chugtai Saab</small></div></div>'+
-      '<div class="s3ft"><span>رقم الشهادة: '+bd(esc(c.no))+'</span><span>التاريخ: '+bd(day(c.issued_on||c.date_to))+'</span></div>'+
-      (c.verify_code?'<div class="s3qr"><div data-q="https://jamiahudabia.github.io/sanad.html?n='+esc(c.no)+'&c='+esc(c.verify_code)+'"></div>Scan to verify</div>':'')+'</div>';
+      (c.verify_code?'<div class="s3qr"><div data-q="https://jamiahudabia.github.io/sanad.html?n='+esc(c.no)+'&c='+esc(c.verify_code)+'"></div></div>':'')+
+      '<div class="s3in"><div class="s3bis">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div><div class="s3ti">'+title+'</div><div class="s3sub"><i>❖</i>جامعہ حدیبیہ تعلیم القرآن<i>❖</i></div>'+
+      '<div class="s3bo"><p>'+l1+'</p><p>'+l2+'</p><p>'+l3+'</p><p>'+l4+'</p></div></div>'+
+      '<div class="s3sg"><div><span>تَوْقِيعُ الْمُدَرِّسِ</span><em></em><small>'+esc(c.teacher||'')+'</small></div><div><span>مُهْتَمِمُ الْمَدْرَسَةِ</span><em></em><small>Omer Chugtai Saab</small></div><div><span>نَاظِمُ التَّعْلِيمَاتِ</span><em></em><small>&nbsp;</small></div></div>'+
+      '<div class="s3ft"><span>رَقْمُ الشَّهَادَةِ: <b>'+bd(esc(c.no))+'</b></span><span>التَّارِيخُ: '+(hd?'<b>'+bd(hd)+'</b> هـ / ':'')+'<b>'+bd(day(iss))+'</b> م</span></div></div>';
   }
   function oldSanadHTML(c){
     const nU=c.name_ur||c.name, gU=c.guardian_ur||c.guardian, rel=c.son?'ولد':'بنت', cu=CUR[(c.course||'').toLowerCase()]||c.course, gr=c.grade?(GUR[c.grade.toLowerCase()]||c.grade):'';
@@ -3627,21 +3618,27 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
 .diary table{width:100%;border-collapse:collapse;font-size:11px}.diary td,.diary th{border:1px solid #bbb;padding:3px 5px;vertical-align:top}.diary th{background:#e8f3ee}
 .diary .sig{display:flex;justify-content:space-between;margin-top:40px}.diary .sig span{border-top:1px solid #111;width:60mm;padding-top:2px;font-size:11px}
 /* Arabic sanad (our own border; Jamia Hudabia instead of Wifaq) */
-.sanad3{width:297mm;height:210mm;position:relative;background:#FFFEF8;color:#222;overflow:hidden;font-family:'Amiri','Traditional Arabic','Times New Roman',serif;box-sizing:border-box}
+.sanad3{width:297mm;height:210mm;position:relative;background:#FFF9E6;color:#1a1a1a;overflow:hidden;font-family:'Amiri','Traditional Arabic','Times New Roman',serif;box-sizing:border-box}
 .sanad3 .s3bg{position:absolute;inset:0;width:100%;height:100%}
 .sanad3 bdi{unicode-bidi:isolate;direction:ltr}
-.sanad3 .s3no{position:absolute;left:24.7mm;top:53.6mm;width:36.7mm;text-align:center;color:#B3261E;font:700 17px Arial,sans-serif}
-.sanad3 .s3in{position:absolute;left:36.7mm;right:36.7mm;top:26mm;text-align:center;direction:rtl}
-.sanad3 .s3bis{color:#0B6B3A;font-size:13px}
-.sanad3 .s3ti{color:#0B6B3A;font-size:48px;font-weight:700;line-height:1.25}
-.sanad3 .s3bo{font-size:20px;line-height:2.05;margin-top:2mm}
-.sanad3 .s3bo b{color:#143C78;border-bottom:1px dotted #143C78;padding:0 4px}.sanad3 .s3bo .g{color:#0B6B3A}.sanad3 .s3bo .gr{color:#B86E00;font-weight:700}
-.sanad3 .s3sg{position:absolute;bottom:40mm;left:85mm;right:30mm;display:flex;justify-content:space-between;direction:rtl}
-.sanad3 .s3sg div{width:50mm;border-top:1px solid #222;text-align:center;font-size:15px;color:#0B6B3A;font-weight:700}
-.sanad3 .s3sg small{display:block;color:#222;font:700 11px Arial,sans-serif}
-.sanad3 .s3ft{position:absolute;right:32mm;left:80mm;bottom:27mm;font-size:14px;font-weight:700;direction:rtl;display:flex;justify-content:space-between}
-.sanad3 .s3qr{position:absolute;left:29.6mm;bottom:25mm;text-align:center;font:7px Arial,sans-serif}
-.sanad3 .s3qr img,.sanad3 .s3qr canvas{width:16mm!important;height:16mm!important}
+.sanad3 .s3qr{position:absolute;left:33.5mm;top:32mm;background:#fff;padding:1mm;line-height:0}
+.sanad3 .s3qr img,.sanad3 .s3qr canvas{width:19mm!important;height:19mm!important}
+.sanad3 .s3in{position:absolute;left:37mm;right:37mm;top:32.5mm;text-align:center;direction:rtl}
+.sanad3 .s3bis{font-size:15px;color:#222}
+.sanad3 .s3ti{font-family:'Aref Ruqaa','Amiri',serif;font-size:64px;font-weight:700;line-height:1.2;color:#111;margin:0 40mm}
+.sanad3 .s3sub{font-size:24px;font-weight:700;color:#7A4E12}
+.sanad3 .s3sub i{font-style:normal;color:#B8862B;font-size:17px;margin:0 3mm;vertical-align:2px}
+.sanad3 .s3bo{font-size:21px;line-height:1.75;margin-top:4mm;text-align:justify;text-align-last:right}
+.sanad3 .s3bo p{margin:0}
+.sanad3 .s3bo b{color:#0F2F66;border-bottom:1.2px dotted #666;padding:0 5px;font-weight:700}
+.sanad3 .s3bo .g{color:#0B5D2E;font-weight:700}.sanad3 .s3bo .gr{color:#9A5B00;font-weight:700;border-bottom:1.2px dotted #666;padding:0 5px}
+.sanad3 .s3sg{position:absolute;top:150mm;left:42mm;right:42mm;display:flex;justify-content:space-between;direction:rtl}
+.sanad3 .s3sg div{width:56mm;text-align:center}
+.sanad3 .s3sg span{display:block;font-size:18px;font-weight:700}
+.sanad3 .s3sg em{display:block;height:11mm;border-bottom:1.5px dotted #333}
+.sanad3 .s3sg small{display:block;font:700 10px Arial,sans-serif;margin-top:.8mm;color:#333}
+.sanad3 .s3ft{position:absolute;top:174.5mm;left:40mm;right:88mm;display:flex;justify-content:space-between;direction:rtl;font-size:16px;font-weight:700}
+.sanad3 .s3ft b{color:#0F2F66;border-bottom:1.2px dotted #666;padding:0 4px}
 .sanad2{width:297mm;height:210mm;box-sizing:border-box;position:relative;background:#FFFDF5;color:#222;overflow:hidden;font-family:'Amiri','Traditional Arabic','Times New Roman',serif}
 .sanad2 .bd1{position:absolute;inset:4mm;border:7mm solid transparent;border-image:repeating-radial-gradient(circle at 50% 50%,#1E88C8 0 2.2mm,#0F5A8C 2.2mm 2.6mm,#fffdf5 2.6mm 3.4mm) 30 round}
 .sanad2 .bd2{position:absolute;inset:12.5mm;border:3.5mm dotted #E59A1E}
