@@ -352,7 +352,10 @@ html[data-theme=classic] .tab.on{color:#241c05}
   html[data-theme=classic] body.many-tabs main{padding-bottom:110px}
 }
 @media (prefers-reduced-motion:reduce){.stat:hover,.prayer-card:hover{transform:none}.tab.on svg{transform:none}}
-</style><style>.avatar-circle.hud-photo{width:64px;height:64px;padding:0;overflow:hidden;border:2px solid rgba(255,255,255,.55);box-shadow:0 6px 14px rgba(0,0,0,.35)}.avatar-circle.hud-photo img{width:100%;height:100%;object-fit:cover;display:block}</style><style>/*hud-anim*/@keyframes hudDrop{from{opacity:0;transform:translate3d(0,-38px,0) rotateX(65deg) scale(.9)}60%{opacity:1;transform:translate3d(0,5px,0) rotateX(-8deg)}to{opacity:1;transform:none}}@keyframes hudRise{from{opacity:0;transform:translate3d(0,46px,0) scale(.96)}to{opacity:1;transform:none}}@keyframes hudIcon{from{opacity:0;transform:translate3d(0,-44px,0) scale(.5) rotate(-18deg)}65%{opacity:1;transform:translate3d(0,6px,0) scale(1.12) rotate(4deg)}to{opacity:1;transform:none}}.hw{display:inline-block;animation:hudDrop .65s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i,0)*55ms)}.hud-top{animation:hudDrop .6s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--d,0)*45ms)}.hud-rise{animation:hudRise .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--d,0)*70ms)}.hud-icon{animation:hudIcon .75s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:calc(var(--d,0)*70ms + 150ms)}@media (prefers-reduced-motion:reduce){.hw,.hud-top,.hud-rise,.hud-icon{animation:none !important}}@media print{.hw,.hud-top,.hud-rise,.hud-icon{animation:none !important}}</style></head>
+</style><style>.avatar-circle.hud-photo{width:64px;height:64px;padding:0;overflow:hidden;border:2px solid rgba(255,255,255,.55);box-shadow:0 6px 14px rgba(0,0,0,.35)}.avatar-circle.hud-photo img{width:100%;height:100%;object-fit:cover;display:block}</style><style>/*hud-anim*/@keyframes hudDrop{from{opacity:0;transform:translate3d(0,-38px,0) rotateX(65deg) scale(.9)}60%{opacity:1;transform:translate3d(0,5px,0) rotateX(-8deg)}to{opacity:1;transform:none}}@keyframes hudRise{from{opacity:0;transform:translate3d(0,46px,0) scale(.96)}to{opacity:1;transform:none}}@keyframes hudIcon{from{opacity:0;transform:translate3d(0,-44px,0) scale(.5) rotate(-18deg)}65%{opacity:1;transform:translate3d(0,6px,0) scale(1.12) rotate(4deg)}to{opacity:1;transform:none}}.hw{display:inline-block;animation:hudDrop .65s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i,0)*55ms)}.hud-top{animation:hudDrop .6s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--d,0)*45ms)}.hud-rise{animation:hudRise .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--d,0)*70ms)}.hud-icon{animation:hudIcon .75s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:calc(var(--d,0)*70ms + 150ms)}@media (prefers-reduced-motion:reduce){.hw,.hud-top,.hud-rise,.hud-icon{animation:none !important}}@media print{.hw,.hud-top,.hud-rise,.hud-icon{animation:none !important}}</style><style id="news-css">.ndot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e53935;margin-inline-start:5px;vertical-align:middle}
+.news{padding:16px 18px}.news.newest{border:1.5px solid var(--gold,#C9A24B)}.nwhead{font-weight:800;font-size:18px;color:var(--gold,#C9A24B)}.nwday{font-weight:700;opacity:.8;margin-bottom:8px}
+.news ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.news li{display:flex;gap:10px;align-items:flex-start;line-height:1.6}.nwk{flex:none;color:#fff;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:700;min-width:58px;text-align:center;line-height:1.7}.nwold{margin:18px 0 10px}</style>
+</head>
 <body>
 <div class="topnav">
   <div class="topnav-inner">
@@ -1163,6 +1166,7 @@ function render(){
   if(page==='admin') root.innerHTML = adminOK ? renderAdminPanel() : renderAdminLogin();
   if(page==='reports') root.innerHTML = canRep() ? renderReports() : renderAdminLogin();
   if(page==='attendance') root.innerHTML = canAtt() ? renderAttendancePage() : renderAdminLogin();
+  if(page==='naya') root.innerHTML = newsHTML();
   if(page==='madad') root.innerHTML = adminOK ? guidesHTML(MAD_GUIDES,'mg') : renderAdminLogin();
   if(page==='rozana') root.innerHTML = (adminOK && userRole==='admin') ? renderMadRozana() : renderAdminLogin();
   if(page==='team') root.innerHTML = (adminOK && userRole==='admin') ? renderTeam() : renderAdminLogin();
@@ -1198,6 +1202,7 @@ function render(){
   if(page==='team' && adminOK && userRole==='admin') bindTeamEvents();
   if(page==='rozana' && adminOK && userRole==='admin') bindMadRozana();
   if(page==='madad' && adminOK) bindGuides('mg');
+  if(page==='naya') bindNews(()=>page==='naya');
   renderBell();
 }
 
@@ -1961,7 +1966,7 @@ function bindCardsEvents(){
 
 function renderFoot(){
   const u = lang==='ur', f = el('footNote'); const y = new Date().getFullYear();
-  f.innerHTML = `<div>© ${y} ${u?'جامع مسجد حدیبیہ اور جامعہ حدیبیہ تعلیم القرآن':'Jamia Masjid Hudabia &amp; Jamia Hudabia Taleem Al Quran'}</div><div style="margin-top:4px;"><a class="fl" href="tel:+923225600912">${u?'فون':'Call'}: 0322 5600912</a><a class="fl" href="https://wa.me/923225600912" target="_blank" rel="noopener">WhatsApp</a><a class="fl" href="#" data-fp="home">${t().nav.home}</a><a class="fl" href="#" data-fp="check">${t().nav.check}</a><a class="fl" href="#" data-fp="mycontrib">${t().nav.mycontrib}</a><a class="fl" href="#" id="notifyLink">🔔 ${NL().link}</a></div>`;
+  f.innerHTML = `<div>© ${y} ${u?'جامع مسجد حدیبیہ اور جامعہ حدیبیہ تعلیم القرآن':'Jamia Masjid Hudabia &amp; Jamia Hudabia Taleem Al Quran'}</div><div style="margin-top:4px;"><a class="fl" href="tel:+923225600912">${u?'فون':'Call'}: 0322 5600912</a><a class="fl" href="https://wa.me/923225600912" target="_blank" rel="noopener">WhatsApp</a><a class="fl" href="#" data-fp="home">${t().nav.home}</a><a class="fl" href="#" data-fp="check">${t().nav.check}</a><a class="fl" href="#" data-fp="mycontrib">${t().nav.mycontrib}</a><a class="fl" href="#" data-fp="naya">${u?'کیا نیا ہے؟':"What's new"}</a><a class="fl" href="#" id="notifyLink">🔔 ${NL().link}</a></div>`;
   f.querySelectorAll('[data-fp]').forEach(a=> a.onclick=e=>{ e.preventDefault(); page=a.dataset.fp; render(); renderNav(); window.scrollTo(0,0); });
   { const nl=f.querySelector('#notifyLink'); if(nl) nl.onclick=e=>{ e.preventDefault(); openNotify(); }; }
 }
@@ -1976,7 +1981,7 @@ function linkifyContacts(root){
 }
 function setPageTitle(){
   const base = lang==='ur' ? 'جامع مسجد حدیبیہ' : 'Jamia Masjid Hudabia'; const N = t().nav||{};
-  const names = {home:N.home, madrissa:N.madrissa, check:N.check, mycontrib:N.mycontrib, reports:N.reports, attendance:N.attendance, team:N.team, scan:N.scan, hifz:N.hifz, results:N.results, progress:N.progress, admin:(adminOK?(lang==='ur'?'ڈیش بورڈ':'Dashboard'):(lang==='ur'?'اسٹاف لاگ ان':'Staff Login')), cards:(lang==='ur'?'شناختی کارڈ':'ID Cards'), leave:N.leave, export:N.export, report:(lang==='ur'?'رپورٹ':'Report')};
+  const names = {naya:(lang==='ur'?'کیا نیا ہے؟':"What's new"), home:N.home, madrissa:N.madrissa, check:N.check, mycontrib:N.mycontrib, reports:N.reports, attendance:N.attendance, team:N.team, scan:N.scan, hifz:N.hifz, results:N.results, progress:N.progress, admin:(adminOK?(lang==='ur'?'ڈیش بورڈ':'Dashboard'):(lang==='ur'?'اسٹاف لاگ ان':'Staff Login')), cards:(lang==='ur'?'شناختی کارڈ':'ID Cards'), leave:N.leave, export:N.export, report:(lang==='ur'?'رپورٹ':'Report')};
   document.title = (names[page] ? names[page]+' | ' : '') + base;
 }
 
@@ -2136,11 +2141,11 @@ const canRep = ()=> adminOK && (userRole==='admin' || (userInfo && userInfo.perm
 function staffName(u){ const a=accounts.find(x=>x.username===u); return a ? (a.display_name||a.username) : (userInfo && u===adminUser && userInfo.display_name ? userInfo.display_name : (u||'')); }
 function navItems(){
   if(STAFF_APP && !adminOK) return [['admin',XL().loginNav,'home']];
-  if(STAFF_APP && adminOK && !isTeacher()) return [['admin',XL().dash,'home'],['madrissa',t().nav.madrissa,'madrissa'],['reports',t().nav.reports,'reports'],['rozana',lang==='ur'?'روزانہ':'Daily','progress'],['madad',lang==='ur'?'کیسے کریں؟':'How to','check'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results']];
+  if(STAFF_APP && adminOK && !isTeacher()) return [['admin',XL().dash,'home'],['madrissa',t().nav.madrissa,'madrissa'],['reports',t().nav.reports,'reports'],['rozana',lang==='ur'?'روزانہ':'Daily','progress'],['madad',lang==='ur'?'کیسے کریں؟':'How to','check'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results'],['naya',newsLabel(),'check']];
   if(isTeacher()){
-    const it=[]; if(canAtt()) it.push(['attendance',t().nav.attendance,'attendance']); if(canAtt()) it.push(['scan',t().nav.scan,'scan']); if(canAtt()) it.push(['staff',lang==='ur'?'عملہ':'Staff','team']); if(canAtt()) it.push(['hifz',t().nav.hifz,'hifz']); if(canRep()) it.push(['reports',t().nav.reports,'reports']); return it;
+    const it=[]; if(canAtt()) it.push(['attendance',t().nav.attendance,'attendance']); if(canAtt()) it.push(['scan',t().nav.scan,'scan']); if(canAtt()) it.push(['staff',lang==='ur'?'عملہ':'Staff','team']); if(canAtt()) it.push(['hifz',t().nav.hifz,'hifz']); if(canRep()) it.push(['reports',t().nav.reports,'reports']); if(it.length) it.push(['naya',newsLabel(),'check']); return it;
   }
-  return [['home',t().nav.home,'home'],['madrissa',t().nav.madrissa,'madrissa']].concat(adminOK?[['reports',t().nav.reports,'reports'],['rozana',lang==='ur'?'روزانہ':'Daily','progress'],['madad',lang==='ur'?'کیسے کریں؟':'How to','check'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results']]:[]).concat([['check',t().nav.check,'check'],['progress',t().nav.progress,'progress'],['leave',t().nav.leave,'leave'],['mycontrib',t().nav.mycontrib,'mycontrib']]);
+  return [['home',t().nav.home,'home'],['madrissa',t().nav.madrissa,'madrissa']].concat(adminOK?[['reports',t().nav.reports,'reports'],['rozana',lang==='ur'?'روزانہ':'Daily','progress'],['madad',lang==='ur'?'کیسے کریں؟':'How to','check'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results']]:[]).concat([['check',t().nav.check,'check'],['progress',t().nav.progress,'progress'],['leave',t().nav.leave,'leave'],['mycontrib',t().nav.mycontrib,'mycontrib'],['naya',newsLabel(),'check']]);
 }
 function guardPage(){
   if(!isTeacher()) return;
@@ -2219,6 +2224,28 @@ function bindMadRozana(){
   const q=g('mrzQ'); if(q){ let tm; q.oninput=e=>{ mrz.q=e.target.value; clearTimeout(tm); tm=setTimeout(()=>{ const d=mrzDate(mrz.q); if(d&&d!==mrz.day){ open(d); } else if(mrz.q.trim().length>1&&!mrz.day){ open(todayInPakistan()); } else render(); const x=el('mrzQ'); if(x){ x.focus(); x.setSelectionRange(x.value.length,x.value.length); } },450); }; }
 }
 /* ===== end rozana ===== */
+/* ===== "What's new": every update from the first day until now. The list is news.json, written by tools/news/make.js (same source as the apps) ===== */
+let NEWS=null, newsWait=null;
+function loadNews(){ return newsWait||(newsWait=fetch('news.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>{ NEWS=Array.isArray(a)?a:[]; if(!NEWS.length) newsWait=null; })); }
+const newsKey=()=>NEWS&&NEWS[0]?NEWS[0].d+' '+NEWS[0].n.length:'';
+function newsFresh(){ try{ return !!newsKey() && localStorage.getItem('hud_news_m')!==newsKey(); }catch(e){ return false; } }
+const newsLabel=()=>(lang==='ur'?'کیا نیا ہے؟':"What's new")+(newsFresh()?'<i class="ndot"></i>':'');
+function newsDate(d){ try{ return new Date(d+'T12:00:00Z').toLocaleDateString(lang==='ur'?'ur-PK-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}); }catch(e){ return d; } }
+function newsHTML(){
+  const ur=lang==='ur', K={n:['New','نیا','#1b8a5a'],c:['Better','بہتر','#1976d2'],x:['Fixed','درست','#c96a1f']};
+  const head=`<h2 class="page-title">${ur?'کیا نیا ہے؟':"What's new"}</h2><p class="page-sub">${ur?'اس اپ ڈیٹ میں کیا بدلا، اور شروع سے اب تک کی پوری ہسٹری۔':'What changed in this update, and the whole history from the start.'}</p>`;
+  if(!NEWS) return head+`<div class="card">${ur?'لوڈ ہو رہا ہے…':'Loading…'}</div>`;
+  if(!NEWS.length) return head+`<div class="card">${ur?'فہرست نہیں کھلی۔ انٹرنیٹ چیک کر کے صفحہ دوبارہ کھولیں۔':'The list did not open. Check the internet and open the page again.'}</div>`;
+  const card=(r,i)=>`<div class="card news${i?'':' newest'}">${i?'':`<div class="nwhead">${ur?'اس اپ ڈیٹ میں نیا':'New in this update'}</div>`}<div class="nwday">${newsDate(r.d)}</div><ul>${r.n.map(l=>`<li><span class="nwk" style="background:${(K[l[0]]||K.n)[2]}">${(K[l[0]]||K.n)[ur?1:0]}</span><span>${esc(ur?l[3]:l[2])}</span></li>`).join('')}</ul></div>`;
+  return head+card(NEWS[0],0)+(NEWS.length>1?`<h3 class="nwold">${ur?'پرانے اپ ڈیٹس':'Earlier updates'}</h3>`:'')+NEWS.slice(1).map((r,i)=>card(r,i+1)).join('')+`<p class="page-sub" style="text-align:center">${ur?'یہاں سے شروع ہوا تھا':'This is where it started'}</p>`;
+}
+/* the page is open: load it if needed, then take the red dot away */
+function bindNews(shown){
+  if(!NEWS){ loadNews().then(()=>{ if(shown()){ render(); renderNav(); } }); return; }
+  if(newsFresh()){ try{ localStorage.setItem('hud_news_m',newsKey()); }catch(e){} renderNav(); }
+}
+loadNews().then(()=>{ if(newsFresh()) renderNav(); });
+/* ===== end what's new ===== */
 /* ===== "How to" guides (same idea as the apps' "Kaise karein") ===== */
 function guidesHTML(list, id){
   const ur=lang==='ur';
@@ -3124,6 +3151,7 @@ if(page==='mycontrib' && mycontribCode){ doMycontribSearch(mycontribCode); }
 if(window.__glass)return;window.__glass=1;
 var IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',madrissa:'<path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/>',reports:'<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>',check:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',mycontrib:'<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.600-7 10-7 10z"/>',dashboard:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/>',raseed:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',roznamcha:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 4v16M12 9h4"/>',totals:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',attendance:'<path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/>',team:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6M17 5a3 3 0 0 1 0 6M21 20c0-2.500-1.500-4.500-4-5.500"/>',dot:'<circle cx="12" cy="12" r="4"/>'};
 /*hud-ic*/Object.assign(IC,{"scan":"<path d=\"M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16\"/>","faces":"<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M9 10v.01M15 10v.01M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8\"/>","fees":"<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M6 9v.01M18 15v.01\"/>","staff":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18\"/>","hifz":"<path d=\"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 8h6\"/>","results":"<path d=\"M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 3 3M16 6h4v1a3 3 0 0 1-3 3M12 13v4M8 20h8\"/>","leave":"<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/>","admin":"<path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/>"});var SHORT={attendance:'Mark',team:'Team',check:'Check',mycontrib:'Giving',reports:'Report',dashboard:'Dashboard',roznamcha:'Roznamcha'};
+IC.naya='<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/>';
 var TH=[['midnight','Midnight Glass','مڈ نائٹ گلاس','Dark glass (default)','گہرا شیشہ (پہلے سے طے)'],['emerald','Frosted Emerald','فراسٹڈ ایمرلڈ','Green glass','ہرا شیشہ'],['light','Soft Light','ہلکا روشن','Bright glass, good in sunlight','روشن شیشہ، دھوپ میں بہتر'],['classic','Classic (Fast)','کلاسک (تیز)','Original look, no effects. Best for slow devices','پرانا انداز، بغیر ایفیکٹ۔ سست ڈیوائس کے لیے بہترین']];
 var G=function(s,r){return[].slice.call((r||document).querySelectorAll(s))},lastKey=null,first=true;
 function theme(){return document.documentElement.getAttribute('data-theme')||'midnight'}
@@ -3411,7 +3439,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   navItems=function(){
     const it=_nav.apply(this,arguments);
     if(!adminOK) return it;
-    if(admin()){ const i=it.findIndex(x=>x[0]==='admin'); it.splice(i<0?it.length:i+1,0,['shoba','شعبہ جات','users']); it.push(['sanad',T('','Certificates','اسناد'),'check2']); }
+    if(admin()){ const i=it.findIndex(x=>x[0]==='admin'); it.splice(i<0?it.length:i+1,0,['shoba',T('','Departments','شعبہ جات'),'users']); it.push(['sanad',T('','Certificates','اسناد'),'check2']); }
     else if(isTeacher()) it.unshift(['shoba',T('','My class','میری کلاس'),'users']);
     return it;
   };
@@ -3441,7 +3469,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     if(sh&&sh.groups[shGroup]) return groupPage(sh, sh.groups[shGroup]);
     if(sh) return `<h2 class="page-title">${esc(sName(sh))}</h2><p class="page-sub">${sideName(sh.side)}</p><button class="btn secondary small" id="shBack">← ${T('','Departments','شعبہ جات')}</button>`+
       (sh.groups.length?sh.groups.map((g,i)=>`<div class="card hscard" data-g="${i}"><h3 style="margin:0">${esc(gTitle(g))}</h3>${g.teachers.length?`<small style="color:var(--muted)">${g.classes.map(c=>esc(clsLbl(c))).join(' · ')}</small>`:''}${figs(counts(g.classes))}</div>`).join(''):`<div class="card">${T('','No class in this department yet.','اس شعبے میں ابھی کوئی کلاس نہیں۔')}</div>`);
-    return `<h2 class="page-title">${admin()?'شعبہ جات':T('','My classes','میری کلاسیں')}</h2><p class="page-sub">${T('',"Today's attendance by department",'شعبہ وار آج کی حاضری')}</p>`+
+    return `<h2 class="page-title">${admin()?T('','Departments','شعبہ جات'):T('','My classes','میری کلاسیں')}</h2><p class="page-sub">${T('',"Today's attendance by department",'شعبہ وار آج کی حاضری')}</p>`+
       (admin()?`<button class="btn secondary small" id="shEditBtn">${T('','Change names of departments and classes','شعبوں اور کلاسوں کے نام بدلیں')}</button>`:'')+
       ['bin','banaat'].map(side=>{ const ss=shobaData.filter(s=>s.side===side); if(!ss.length) return ''; return `<h3 style="margin:16px 0 6px">${sideName(side)}</h3>`+ss.map(s=>`<div class="card hscard" data-s="${esc(s.id)}"><h3 style="margin:0">${esc(sName(s))}${s.ur?` <small style="color:var(--muted)">${esc(s.name)}</small>`:''}</h3>${figs(counts(allClassesOf(s)))}</div>`).join(''); }).join('');
   }
