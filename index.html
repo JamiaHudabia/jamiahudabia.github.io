@@ -3587,7 +3587,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       <label>${T('','Father','والد')}</label><input id="cfG"><label>${T('','Father (Urdu)','والد (اردو)')}</label><input id="cfGu">
       <label>${T('','Course','کورس')}</label><input id="cfC" list="cfCl"><datalist id="cfCl">${Object.keys(CUR).map(k=>`<option value="${k.replace(/\b\w/g,x=>x.toUpperCase())}">`).join('')}</datalist>
       <div class="grid2"><div><label>${T('','From','کب سے')}</label><input id="cfF" type="date"></div><div><label>${T('','To','کب تک')}</label><input id="cfT" type="date" value="${today()}"></div></div>
-      <label>${T('','Teacher','استاد')}</label><input id="cfTe" list="cfTl"><datalist id="cfTl">${teachers.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+      <label>${T('','Teacher (in Urdu, printed on the certificate)','استاد کا نام (اردو میں، سند پر یہی چھپے گا)')}</label><input id="cfTe" dir="rtl">
       <div class="grid2"><div><label>${T('','Date of birth (optional)','تاریخ پیدائش (ضروری نہیں)')}</label><input id="cfDob" type="date"></div><div><label>${T('','City (Arabic/Urdu)','شہر (عربی/اردو)')}</label><input id="cfCity" value="كوجرانواله"></div></div>
       <label>${T('','Grade (optional)','درجہ (ضروری نہیں)')}</label><select id="cfGr"><option value="">—</option>${['Mumtaz','Jayyid Jiddan','Jayyid','Maqbool'].map(g=>`<option>${g}</option>`).join('')}</select>
       <div id="cfErr" style="color:var(--bad);margin-top:8px"></div><button class="btn" id="cfSave" style="margin-top:12px">${T('','Make certificate','سند بنائیں')}</button></div>`;
@@ -3606,7 +3606,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     const kid=el('cfKid'); if(kid) kid.onchange=()=>{ const s=students.find(x=>x.id===kid.value); if(!s) return;
       el('cfN').value=s.name||''; el('cfNu').value=s.name_ur||''; el('cfG').value=s.guardian||''; el('cfGu').value=s.guardian_ur||'';
       const sh=(shobaData||[]).find(x=>(x.classes||[]).some(c=>c.name===s.cls)); el('cfSon').value=sh&&sh.side==='banaat'?'0':'1';
-      const g=(shobaData||[]).flatMap(x=>x.groups||[]).find(g=>g.classes.includes(s.cls)&&g.teachers.length); if(g) el('cfTe').value=g.teachers.join(' / ');
+      const g=(shobaData||[]).flatMap(x=>x.groups||[]).find(g=>g.classes.includes(s.cls)&&g.teachers.length); 
       const k=Object.keys(CUR).find(k=>s.cls.toLowerCase().includes(k)); if(k) el('cfC').value=k.replace(/\b\w/g,x=>x.toUpperCase()); };
     const sv=el('cfSave'); if(sv) sv.onclick=async()=>{ const v=id=>el(id).value.trim(); const err=el('cfErr'); err.textContent='';
       if(!v('cfN')||!v('cfNu')||!v('cfC')||!v('cfT')){ err.textContent=T('','Write the name (also in Urdu), course and end date.','نام (اردو میں بھی)، کورس اور آخری تاریخ لکھیں۔'); return; }
