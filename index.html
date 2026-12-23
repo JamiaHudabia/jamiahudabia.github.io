@@ -4117,6 +4117,38 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     qa('.hoOff,.hoRule').forEach(i=>i.onchange=save);
   }
 
+  // ---------- azan recordings for the parents' app
+  const AFN='https://upoegzpuuwrgmcyfgtez.supabase.co/functions/v1/azan-voice', AFL='https://upoegzpuuwrgmcyfgtez.supabase.co/storage/v1/object/public/azan/'; let azl=null, azFile=null, azPlay=null;
+  function azErr(e){ const m=(e&&e.message)||'';
+    if(/too_big/.test(m)) return T('The file is too big. Up to 10 MB works.','فائل بہت بڑی ہے۔ 10 MB تک کی اذان چلتی ہے۔');
+    if(/bad_audio/.test(m)) return T('This does not look like a recording. Choose MP3, M4A, AAC or OGG.','یہ فائل اذان کی آواز نہیں لگتی۔ MP3، M4A، AAC یا OGG فائل چنیں۔');
+    if(/same_file/.test(m)) return T('This azan is already in the list.','یہ اذان پہلے سے رکھی ہوئی ہے۔');
+    if(/too_many/.test(m)) return T('There are 30 azans already. Delete an old one first.','30 اذانیں ہو چکی ہیں۔ پہلے کوئی پرانی مٹا دیں۔');
+    return err(e); }
+  async function azCall(b){ const r=await fetch(AFN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({u:adminUser,p:adminPass},b))}); const o=await r.json().catch(()=>({})); if(!r.ok) throw new Error(o.error||('HTTP '+r.status)); return o; }
+  function azanTab(){
+    return `<div class="card v24"><p class="hint" style="margin-top:0">${T('Parents see these azans in their app. Everyone downloads the one they like, and it plays at prayer time.','والدین کو یہ اذانیں اپنی ایپ میں نظر آتی ہیں۔ جس کو جو پسند ہو ڈاؤن لوڈ کر لیتا ہے، پھر نماز کے وقت وہی اذان بجتی ہے۔')}</p><label class="btn" style="display:inline-block;cursor:pointer">+ ${T('Choose an azan file','اذان کی فائل چنیں')}<input type="file" id="azF" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus" style="position:absolute;width:1px;height:1px;opacity:0"></label><p class="hint" id="azE" style="color:#c0392b"></p>
+    ${!azl?`<p class="hint">${T('Loading...','لوڈ ہو رہا ہے...')}</p>`:!azl.length?`<p class="hint">${T('No azan here yet.','ابھی کوئی اذان نہیں رکھی گئی۔')}</p>`:azl.map(a=>`<div class="v24row"><div class="grow"><b>${esc(UR()&&a.name_ur?a.name_ur:a.name)}</b><br><small style="color:var(--muted)">${a.fajr?T('Fajr azan','فجر کی اذان'):T('Azan for the other prayers','باقی نمازوں کی اذان')} · ${(a.bytes/1048576).toFixed(1)} MB</small></div><button class="btn small azP" data-id="${esc(a.id)}">${T('Listen','سنیں')}</button><button class="btn secondary small azEd" data-id="${esc(a.id)}">${T('Edit','بدلیں')}</button><button class="btn secondary small azD" data-id="${esc(a.id)}">${T('Delete','مٹائیں')}</button></div>`).join('')}</div>`;
+  }
+  function azHush(){ if(azPlay){ azPlay.pause(); URL.revokeObjectURL(azPlay.src); azPlay=null; } qa('.azP').forEach(b=>b.textContent=T('Listen','سنیں')); }
+  function azForm(a,f){
+    const m=modal(`<h3 class="pl" style="margin-top:0">${T('Azan','اذان')}</h3><label>${T('Name','نام')}</label><input id="azN" maxlength="60" value="${esc(a.name||'')}" placeholder="Madina"><label>${T('Name in Urdu (optional)','اردو نام (ضروری نہیں)')}</label><input id="azU" maxlength="60" dir="rtl" value="${esc(a.name_ur||'')}" placeholder="مدینہ منورہ"><label class="chk" style="display:block;margin:10px 0"><input type="checkbox" id="azJ" ${a.fajr?'checked':''}> ${T('This is a Fajr azan (with الصلاة خير من النوم)','یہ فجر کی اذان ہے (الصلاۃ خیر من النوم والی)')}</label><p class="hint" id="azM" style="color:#c0392b"></p><button class="btn" id="azS">${T('Save','محفوظ کریں')}</button> <button class="btn secondary" id="azX">${T('Cancel','رہنے دیں')}</button>`);
+    q('#azX',m).onclick=()=>m.remove();
+    q('#azS',m).onclick=async()=>{ const B=q('#azS',m), n=q('#azN',m).value.trim(); if(n.length<2){ q('#azM',m).textContent=T('Write a name.','نام لکھیں۔'); return; } B.disabled=true; const old=B.textContent; B.textContent=f?T('Uploading...','اپ لوڈ ہو رہی ہے...'):'...';
+      try{ if(f){ const d=await new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]||''); r.onerror=()=>no(new Error('bad_audio')); r.readAsDataURL(f); }); await azCall({mode:'put',name:n,name_ur:q('#azU',m).value.trim(),fajr:q('#azJ',m).checked,audio:d}); }
+        else await rpc('azan_edit',{p_id:a.id,p_name:n,p_name_ur:q('#azU',m).value.trim(),p_fajr:q('#azJ',m).checked});
+        m.remove(); okToast('saved'); azl=null; render(); }catch(e){ q('#azM',m).textContent=azErr(e); B.disabled=false; B.textContent=old; } };
+  }
+  function bindAzan(){
+    azHush();
+    if(!azl) sb.rpc('get_azan_voices').then(({data,error})=>{ if(error){ const x=q('#azE'); if(x) x.textContent=azErr(error); return; } azl=data||[]; if(tab==='azan'&&page==='more') render(); });
+    q('#azF').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; if(f.size>1e7){ q('#azE').textContent=azErr({message:'too_big'}); return; } azForm({name:f.name.replace(/\.[^.]*$/,'').slice(0,60),fajr:/fajr|فجر/i.test(f.name)},f); };
+    qa('.azEd').forEach(b=>b.onclick=()=>azForm(azl.find(a=>a.id===b.dataset.id)));
+    qa('.azD').forEach(b=>b.onclick=async()=>{ if(!confirm(T('Delete this azan? Phones that already have it keep it.','یہ اذان مٹا دیں؟ جن فونوں میں آ چکی ہے وہاں رہے گی۔'))) return; try{ await azCall({mode:'del',id:b.dataset.id}); azl=null; render(); }catch(e){ alert(azErr(e)); } });
+    qa('.azP').forEach(b=>b.onclick=async()=>{ const on=azPlay&&azPlay.dataset.id===b.dataset.id; azHush(); if(on) return; b.textContent='...';
+      try{ const r=await fetch(AFL+azl.find(a=>a.id===b.dataset.id).file); if(!r.ok) throw new Error('HTTP '+r.status); azPlay=new Audio(URL.createObjectURL(await r.blob())); azPlay.dataset.id=b.dataset.id; azPlay.onended=azHush; await azPlay.play(); b.textContent=T('Stop','روکیں'); }catch(e){ azHush(); q('#azE').textContent=azErr(e); } });
+  }
+
   // ---------- class move
   let mvFrom='', mvTo='';
   const classList=()=>(content&&content.classes)||[...new Set(students.map(s=>s.cls))];
@@ -4206,12 +4238,12 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
 
   // ---------- page "More"
   let tab='';
-  const TABS=()=>admin()?[['holidays',T('Holidays & messages','چھٹیاں اور پیغام')],['sabaq',T('Sabaq check','سبق کا جائزہ')],['cards',T('Result cards','رزلٹ کارڈ')],['move',T('Move a class','کلاس بدلیں')],['left',T('Children who left','چلے گئے بچے')]]:[['sabaq',T('Sabaq check','سبق کا جائزہ')]];
+  const TABS=()=>admin()?[['holidays',T('Holidays & messages','چھٹیاں اور پیغام')],['azan',T('Azan voices','اذان کی آوازیں')],['sabaq',T('Sabaq check','سبق کا جائزہ')],['cards',T('Result cards','رزلٹ کارڈ')],['move',T('Move a class','کلاس بدلیں')],['left',T('Children who left','چلے گئے بچے')]]:[['sabaq',T('Sabaq check','سبق کا جائزہ')]];
   function morePage(){
     const L=TABS(); if(!L.some(x=>x[0]===tab)) tab=L[0][0];
-    return `<h2 class="page-title">${T('More','مزید')}</h2><div class="mchips">${L.map(x=>`<button class="btn small mtab ${tab===x[0]?'':'secondary'}" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>`+({holidays:holidaysTab,sabaq:sabaqTab,cards:cardsTab,move:moveTab,left:leftTab})[tab]();
+    return `<h2 class="page-title">${T('More','مزید')}</h2><div class="mchips">${L.map(x=>`<button class="btn small mtab ${tab===x[0]?'':'secondary'}" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>`+({holidays:holidaysTab,azan:azanTab,sabaq:sabaqTab,cards:cardsTab,move:moveTab,left:leftTab})[tab]();
   }
-  function bindMore(){ qa('.mtab').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; if(tab==='left') left=null; if(tab==='sabaq') sabaq=null; if(tab==='cards') rcRows=null; render(); }); ({holidays:bindHolidays,sabaq:bindSabaq,cards:bindCards,move:bindMove,left:bindLeft})[tab](); }
+  function bindMore(){ qa('.mtab').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; if(tab==='left') left=null; if(tab==='azan') azl=null; if(tab==='sabaq') sabaq=null; if(tab==='cards') rcRows=null; render(); }); ({holidays:bindHolidays,azan:bindAzan,sabaq:bindSabaq,cards:bindCards,move:bindMove,left:bindLeft})[tab](); }
   window.hudMore=t=>{ tab=t; page='more'; if(t==='cards') rcRows=null; render(); renderNav(); };
 
   // ---------- the parents' own page
@@ -4379,6 +4411,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   MAD_GUIDES.push(
    ['Give the sabaq for home and hear it','گھر کا سبق دیں اور سنیں',['Open "Sabaq for home" and choose "Give sabaq".','Tick the children, press "Give sabaq", choose the surah and the ayahs.','The child records it in the app or on "My child"; it appears under "Listen". Press "Right" or "Again"; after "Right" the next sabaq comes by itself.','If there is no phone at home, listen in class and press "Recited".'],['"گھر کا سبق" کھولیں اور "سبق دیں" چنیں۔','بچوں پر نشان لگا کر "سبق دیں" دبائیں، سورہ اور آیتیں چنیں۔','بچہ ایپ یا "میرا بچہ" سے ریکارڈنگ بھیجتا ہے؛ وہ "سنیں" میں آتی ہے۔ "ٹھیک" یا "دوبارہ" دبائیں؛ ٹھیک پر اگلا سبق خود آ جاتا ہے۔','جس کے گھر فون نہیں، اس کا سبق کلاس میں سن کر "سنا دیا" دبائیں۔']],
    ['Write the holidays','چھٹی کے دن لکھیں',['Open "More" and choose "Holidays & messages".','Press "Add a holiday", write the name and the dates, save.','On those days nobody can be marked absent, and parents see the holiday.'],['"مزید" کھولیں اور "چھٹیاں اور پیغام" چنیں۔','"چھٹی لکھیں" دبائیں، نام اور تاریخیں لکھ کر محفوظ کریں۔','ان دنوں غیر حاضری نہیں لگتی اور والدین کو چھٹی نظر آتی ہے۔']],
+   ['Put an azan in the parents\' app','والدین کی ایپ میں اذان رکھیں',['Open "More" and choose "Azan voices".','Press "Choose an azan file", write its name, tick it if it is the Fajr azan, save.','Parents open the azan settings in their app, listen, download it, and it plays at prayer time.'],['"مزید" کھولیں اور "اذان کی آوازیں" چنیں۔','"اذان کی فائل چنیں" دبائیں، نام لکھیں، فجر کی ہو تو نشان لگائیں، محفوظ کریں۔','والدین اپنی ایپ میں اذان کی سیٹنگز کھول کر سنتے ہیں، ڈاؤن لوڈ کرتے ہیں، اور وہی اذان نماز کے وقت بجتی ہے۔']],
    ['A child left the madrassa','بچہ مدرسہ چھوڑ گیا',['On the "Madrissa" page find him in the students list and press "Left".','Write the date and the reason.','His whole record stays under "More" > "Children who left"; one tap brings him back.'],['"مدرسہ" صفحے پر طلباء کی فہرست میں "چھوڑ گیا" دبائیں۔','تاریخ اور وجہ لکھیں۔','پورا ریکارڈ "مزید" > "چلے گئے بچے" میں رہتا ہے؛ ایک بٹن سے واپس آ جاتا ہے۔']],
    ['Move a class to the next one','کلاس کو اگلی کلاس میں بھیجیں',['Open "More" and choose "Move a class".','Choose from which class to which class.','Untick those who stay, then press "Move".'],['"مزید" کھولیں اور "کلاس بدلیں" چنیں۔','کس کلاس سے کس کلاس میں، چنیں۔','جو وہیں رہیں ان کا نشان ہٹا کر "بھیجیں" دبائیں۔']],
    ['Make result cards','رزلٹ کارڈ بنائیں',['Write the marks on the "Results & Prizes" page and save.','Press "Result cards (with position)".','Choose photo (WhatsApp) or print.'],['"نتائج و انعامات" پر نمبر لکھ کر محفوظ کریں۔','"رزلٹ کارڈ (پوزیشن کے ساتھ)" دبائیں۔','تصویر (واٹس ایپ) یا پرنٹ چنیں۔']],
