@@ -28,7 +28,7 @@ class Recite{
   gram(b,i){ return b[i]<<12|b[i+1]<<8|b[i+2]<<4|b[i+3]; }
   ayahAt(x){ const f=this.from; let lo=0,hi=6236; while(lo<hi){ const m=(lo+hi+1)>>1; if(f[m]<=x) lo=m; else hi=m-1; } return f[lo]===x&&lo===6236?6236:lo; }
   find(heard,near){ return this._find(fold(heard),near); }
-  _find(whole,near){ const out=[], q=body(whole), m=Math.min(q.length,70);
+  _find(whole,near,spread=0.12){ const out=[], q=body(whole), m=Math.min(q.length,70);
     if(m<6){ if(q.length<whole.length&&q.length===0) out.push({ayah:0,end:0,score:1}); return out; }
     const L=this.letters, from=this.from, n=L.length, shift=80, votes=new Int32Array(((n+2*shift)>>2)+2);
     for(let i=0;i+4<=m;i++) for(let p=this.head[this.gram(q,i)];p>=0;p=this.next[p]) votes[(p-i+shift)>>2]++;
@@ -40,7 +40,7 @@ class Recite{
       let e=this.ayahAt(Math.max(r[1],r[2]-1)); if(e>a&&r[2]-from[e]<=2) e--;
       const k=out.findIndex(h=>h.ayah===a); if(k<0) out.push({ayah:a,end:e,score}); else if(out[k].score<score) out[k]={ayah:a,end:e,score}; }
     out.sort((x,y)=>y.score-x.score||Math.abs(x.ayah-near)-Math.abs(y.ayah-near));
-    while(out.length&&out[out.length-1].score<out[0].score-0.12) out.pop(); return out; }
+    while(out.length&&out[out.length-1].score<out[0].score-spread) out.pop(); return out; }
   _follow(q,first,last,where){ const L=this.letters, from=this.from, N=last-first+1, state=new Array(N).fill(0); let m=q.length; const lo=from[first], w=Math.min(from[last+1]-lo,m*2+160);
     if(m<3||w<1) return state; if(m>700){ q=q.slice(0,700); m=700; }
     const W=w+1, way=new Int16Array((m+1)*W), h=new Int32Array(W); for(let j=1;j<=w;j++){ h[j]=-30-2*j; way[j]=3; }
@@ -97,4 +97,4 @@ const PARA=[3,21,39,57,75,93,111,129,147,165,183,201,219,237,255,273,291,309,327
 /** "Al-Baqarah 1 se 5" (as the server writes it) in the language of the page. */
 function label(s,ur){ const m=/^(.+?) (\d+)(?: se (?:(\D.*?) )?(\d+))?$/.exec(s||''); if(!m) return s||''; const nm=x=>{ const i=NAMES.indexOf(x); return ur&&i>=0?NAMES_AR[i]:x; }; return nm(m[1])+' '+m[2]+(m[4]?(ur?' تا ':' to ')+(m[3]?nm(m[3])+' ':'')+m[4]:''); }
 root.QuranLib={LENGTH,START,surah,number,fold,sure,Recite,Places,FIRST,LAST,NAMES,NAMES_AR,PARA,label};
-})(typeof window==='undefined'?module.exports:window);
+})(typeof window!=='undefined'?window:typeof importScripts==='function'?self:module.exports);
