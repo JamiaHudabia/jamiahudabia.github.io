@@ -13,4 +13,5 @@
 
 - [Home](https://jamiahudabia.github.io/): today's prayer times (start and congregation) and announcements
 - [Quran classes and admission](https://jamiahudabia.github.io/admission.html): courses, documents, how to apply
+- [Quran, 16 lines, colour tajweed](https://jamiahudabia.github.io/quran.html): read the printed pages, find an ayah by reciting it, cover ayahs and be tested
 - [Privacy policy](https://jamiahudabia.github.io/privacy.html)

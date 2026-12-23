@@ -35,6 +35,9 @@
   <li><strong>Face data (only with consent):</strong> if a parent has given written consent, a numeric face template (a list of numbers, not a photo) is stored so attendance can be marked by face scan. A student without consent is never enrolled.</li>
   <li><strong>Parents' questions:</strong> voice or written messages that a parent sends to the madrassa from the child's account, and the madrassa's answers. They are stored privately and can be opened only by that child's account and by the madrassa's admins. An admin can delete them; a parent may ask for this at any time.</li>
   <li><strong>Test voice notes:</strong> when an examiner reports a Quran test by speaking, the recording is stored privately and is sent to Google (Gemini) only to turn it into text. Parents' questions are not sent to Google.</li>
+  <li><strong>Sabaq recited at home:</strong> when a child records the lesson learnt at home, the recording is stored privately. It can be opened only by that child's account, by the teachers of the class and by the madrassa's admins. It is not sent to Google. A copy is saved on the madrassa's own computer; after 7 days the recording is deleted from the server and only that copy remains. A parent may ask for it to be erased.</li>
+  <li><strong>Points and streaks:</strong> the days on which a child read the Quran or recited, the points given or taken by the madrassa, and the ayahs children send to each other. Other children on the app see only the child's name, the length of the streak and an ayah that was sent to them: no class, roll number, photo, phone number or points.</li>
+  <li><strong>Finding an ayah by voice:</strong> the voice is turned into text by the speech service of the phone or browser (Google on Android and in Chrome, Apple in Safari). We do not record or keep this voice; the text is compared on the device itself.</li>
   <li><strong>Staff:</strong> name, attendance, in/out times and, with consent, a face template.</li>
   <li><strong>Donors and receipts (finance site):</strong> donor name, phone, amounts, months and receipt numbers.</li>
   <li><strong>Accounts:</strong> usernames and password hashes for staff accounts. Passwords are stored hashed, never as plain text.</li>
@@ -51,7 +54,7 @@
 
 <h2>4. Camera</h2>
 <p>The camera is used only for scanning ID-card QR codes and for the optional face scan. Camera images are processed on the device. Only the face template (numbers) is sent to the server, and only for people whose guardians have consented. You can use the app without the camera.</p>
-<p><strong>Microphone:</strong> it is used only while you press the record button, for a parent's question, the madrassa's answer or a test report. You can listen before sending, and you can write instead of speaking.</p>
+<p><strong>Microphone:</strong> it is used only while you press the record button, for a parent's question, the madrassa's answer, a test report, the sabaq recited at home, or to find an ayah and be tested by reciting. A recording can be listened to before it is sent.</p>
 
 <h2>5. Who can see the data</h2>
 <ul>
@@ -69,7 +72,7 @@
 <p>To work without internet, the app keeps a temporary copy of pages you recently viewed on your own device. This copy is separate for each user and is erased when you log out.</p>
 
 <h2>8. Children</h2>
-<p>The data about children is entered and managed by the madrassa with the knowledge of their parents or guardians. Children do not create accounts and do not use the app on their own.</p>
+<p>The data about children is entered and managed by the madrassa with the knowledge of their parents or guardians. Children do not create accounts. At home they use the login card that the madrassa gives to their family, with the knowledge of their parents, to read the Quran, record their sabaq and see their points. There is no chat: children cannot write or speak to each other, they can only choose an ayah of the Quran to send.</p>
 
 <h2>9. Keeping and deleting data</h2>
 <p>We keep student and finance records while they are needed for the madrassa's work and record-keeping. A parent or guardian may ask us to correct data, withdraw face-scan consent, or delete their child's data (including photo and face template). Withdrawing consent removes the face template. To request this, contact us as described below.</p>
@@ -91,6 +94,9 @@
 <ul>
   <li><strong>طلبہ:</strong> نام، والد/سرپرست کا نام، کلاس، رول نمبر، والدین کا فون نمبر، حاضری، روزانہ کی رپورٹ، حفظ کی پیش رفت، نتیجہ، فیس کا ریکارڈ، اور تصویر (اگر مدرسے نے لگائی ہو)۔</li>
   <li><strong>چہرے کا ڈیٹا (صرف اجازت سے):</strong> اگر والدین نے تحریری اجازت دی ہو تو چہرے کے اعداد (تصویر نہیں) محفوظ ہوتے ہیں تاکہ حاضری چہرے سے لگ سکے۔ جس بچے کی اجازت نہ ہو اس کا چہرہ کبھی محفوظ نہیں ہوتا۔</li>
+  <li><strong>گھر پر سنایا گیا سبق:</strong> بچہ گھر کا سبق ریکارڈ کرے تو وہ ریکارڈنگ نجی طور پر محفوظ ہوتی ہے۔ اسے صرف اسی بچے کا اکاؤنٹ، اس کی کلاس کے استاد اور مدرسہ کے ایڈمن سن سکتے ہیں۔ یہ Google کو نہیں بھیجی جاتی۔ اس کی ایک کاپی مدرسہ کے اپنے کمپیوٹر پر محفوظ ہوتی ہے؛ 7 دن بعد ریکارڈنگ سرور سے مٹ جاتی ہے اور صرف وہی کاپی رہتی ہے۔ والدین اسے مٹانے کا کہہ سکتے ہیں۔</li>
+  <li><strong>پوائنٹس اور سلسلہ:</strong> بچے نے کن دنوں میں قرآن پڑھا یا سبق سنایا، مدرسہ کے دیے یا کاٹے ہوئے پوائنٹس، اور وہ آیتیں جو بچے ایک دوسرے کو بھیجتے ہیں۔ ایپ پر دوسرے بچوں کو صرف نام، سلسلے کے دن اور انہیں بھیجی گئی آیت نظر آتی ہے: کلاس، رول نمبر، تصویر، فون نمبر یا پوائنٹس نہیں۔</li>
+  <li><strong>آواز سے آیت ڈھونڈنا:</strong> آواز کو فون یا براؤزر کی اپنی سروس لکھائی میں بدلتی ہے (اینڈرائیڈ اور Chrome میں Google، Safari میں Apple)۔ ہم یہ آواز نہ ریکارڈ کرتے ہیں نہ رکھتے ہیں؛ لکھائی آپ کے اپنے فون پر ہی ملائی جاتی ہے۔</li>
   <li><strong>سٹاف:</strong> نام، حاضری، آنے جانے کا وقت اور اجازت کے ساتھ چہرے کے اعداد۔</li>
   <li><strong>ڈونرز اور رسیدیں:</strong> نام، فون، رقم، مہینہ اور رسید نمبر۔</li>
   <li><strong>اکاؤنٹس:</strong> سٹاف کے یوزر نیم اور پاس ورڈ (پاس ورڈ سادہ شکل میں نہیں، محفوظ شکل میں رکھے جاتے ہیں)۔</li>
@@ -117,7 +123,7 @@
 <p>انٹرنیٹ کے بغیر چلانے کے لیے ایپ آپ کے اپنے فون پر حال ہی میں دیکھے گئے صفحات کی عارضی کاپی رکھتی ہے۔ ہر صارف کی کاپی الگ ہوتی ہے اور لاگ آؤٹ پر مٹ جاتی ہے۔</p>
 
 <h2>بچے</h2>
-<p>بچوں کا ڈیٹا مدرسہ ان کے والدین/سرپرست کے علم میں رکھتا ہے۔ بچے خود اکاؤنٹ نہیں بناتے اور نہ ایپ اکیلے استعمال کرتے ہیں۔</p>
+<p>بچوں کا ڈیٹا مدرسہ ان کے والدین/سرپرست کے علم میں رکھتا ہے۔ بچے خود اکاؤنٹ نہیں بناتے۔ گھر پر وہ والدین کے علم میں اسی لاگ ان کارڈ سے ایپ چلاتے ہیں جو مدرسہ نے گھر والوں کو دیا ہے: قرآن پڑھنے، سبق ریکارڈ کرنے اور اپنے پوائنٹس دیکھنے کے لیے۔ ایپ میں بات چیت (چیٹ) نہیں: بچے ایک دوسرے کو نہ لکھ سکتے ہیں نہ بول سکتے ہیں، صرف قرآن کی کوئی آیت چن کر بھیج سکتے ہیں۔</p>
 
 <h2>ڈیٹا کی درستی اور حذف</h2>
 <p>والدین یا سرپرست ڈیٹا درست کروا سکتے ہیں، چہرہ سکین کی اجازت واپس لے سکتے ہیں، یا اپنے بچے کا ڈیٹا (تصویر اور چہرے کے اعداد سمیت) حذف کروا سکتے ہیں۔ اجازت واپس لینے پر چہرے کے اعداد مٹا دیے جاتے ہیں۔</p>
