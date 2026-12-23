@@ -222,7 +222,7 @@
 .idcard .cn{font-size:8.2pt;font-weight:800;line-height:1.12;margin-top:1mm;padding:0 1.5mm;color:#1c5a30;word-break:break-word}
 .idcard .gd{font-size:6.4pt;font-weight:700;color:#5a3a1a;line-height:1.15;padding:0 1.5mm;word-break:break-word}
 .idcard .cm{font-size:6.6pt;margin-top:.5mm;color:#5a3a1a;font-weight:600}
-.idcard .cq{width:16.5mm;height:16.5mm;margin-top:1mm;background:#fff}.idcard .cq img,.idcard .cq canvas{width:16.5mm!important;height:16.5mm!important;display:block}
+.idcard .cq{width:16.5mm;height:16.5mm;margin-top:1mm;background:#fff;position:relative}.idcard .cq::before,.idcard .cq::after{position:absolute;top:5mm;width:14mm;text-align:center;font-size:7.5pt;font-weight:800;color:#1c7a3e;line-height:1.9;white-space:pre}.idcard .cq::before{content:'حاضری\A Hazri';right:100%}.idcard .cq::after{content:'فیس\A Fees';left:100%}.idcard .cq img,.idcard .cq canvas{width:16.5mm!important;height:16.5mm!important;display:block}
 .idcard .ft{position:absolute;left:0;right:0;bottom:0;background:#5a3a1a;color:#f3d98a;font-size:5.6pt;font-weight:700;padding:.7mm 0;line-height:1.25}
 .cardwrap{position:relative}.cardwrap .regen{margin-top:4px;width:48mm}
 @media print{@page{size:A4 portrait;margin:5mm}body.printcards .topnav,body.printcards .bg,body.printcards .cg,body.printcards header,body.printcards nav,body.printcards footer,body.printcards .noprint,body.printcards .tabbar,body.printcards #debugBanner,body.printcards .mobile-drawer,body.printcards .regen{display:none!important}body.printcards,body.printcards main{background:#fff!important;padding:0!important;margin:0!important;max-width:none!important}.cardsgrid{grid-template-columns:repeat(4,48mm);gap:2mm;justify-content:start;direction:ltr}.idcard{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -412,7 +412,7 @@ en:{
   homeTitle:"Welcome",homeSub:"Prayer times, announcements, and community info.",
   heroEyebrow:"Assalamu Alaikum", heroLine:"A place of worship, learning, and community.",
   prayerTimes:"Prayer Times",announcements:"Announcements",editMode:"Editing enabled",
-  add:"Add",save:"Save",late:"Late",photoL:"Photo",photoPick:"Choose photo",photoRemove:"Remove photo",photoSaved:"Photo saved.",photoRemoved:"Photo removed.",photoBad:"Could not use this photo. Try another picture.",photoBulk:"Upload many photos at once",photoBulkHint:"Name each file with the roll number (for example 12.jpg). Photos are matched by roll number.",photoBulkDone:"Done: {ok} saved, {skip} skipped (no matching roll number).",photoNone:"No photo",photoBusy:"Uploading…",scanTitle:"Scan (IN / OUT)",scanStart:"Start camera",scanStop:"Stop camera",scanFlip:"Switch camera",scanIn:"IN — Arrived",scanOut:"OUT — Left",scanDup:"Already scanned a moment ago",scanAlreadyOut:"Already marked OUT today",scanBadQr:"This QR is not recognised.",scanDenied:"Not allowed for this student.",scanCamErr:"Could not open the camera. Allow camera permission (the site must be on HTTPS).",scanWait:"Show the card to the camera",scanToday:"Today",scanCIn:"In",scanCOut:"Out",scanInside:"Inside now",scanNoScans:"No scans yet today.",scanHelp:"Keep the phone on a stand. The student shows the QR on the ID card.",scanErr:"Could not record this scan. Try again.",inL:"IN",outL:"OUT",nav_scan:"Scan",cardsBtn:"Print ID cards (QR)",cardsTitle:"Student ID cards",cardsHelp:"Each card has a QR. Print on thick paper or PVC, cut and laminate. 12 cards per A4 page (vertical).",cardsPrint:"Print",cardsBack:"Back",cardsRegen:"New QR (lost card)",cardsRegenAsk:"The old card will stop working. Make a new QR for this student?",cardsLoading:"Loading…",cardsErr:"Could not load cards.",cardsClass:"Class",cardsAll:"All",cardsHost:"Jamia Masjid Hudabia",cancel:"Cancel",editBtn:"Edit",editStudent:"Edit Student",rollTaken:"This roll number is already used by another student.",badPhone:"Enter a valid mobile number (at least 7 digits) or leave it empty.",contactHelp:"The last 3 digits of this number are the parents' code to check attendance (roll-last 3 digits). If you change the roll or number, tell the parents. You can enter up to 3 numbers separated by commas; WhatsApp buttons appear for each.",saveFailed:"Could not save. Check the details and try again.",forMonthL:"For Month",monthsPaidL:"Months Paid",monthsDueL:"Months Due",allClear:"All months are paid. JazakAllah Khair!",noMonthly:"No monthly chanda receipts yet.",receiptNoL:"Receipt",remove:"Remove",
+  add:"Add",save:"Save",late:"Late",photoL:"Photo",photoPick:"Choose photo",photoRemove:"Remove photo",photoSaved:"Photo saved.",photoRemoved:"Photo removed.",photoBad:"Could not use this photo. Try another picture.",photoBulk:"Upload many photos at once",photoBulkHint:"Name each file with the roll number (for example 12.jpg). Photos are matched by roll number.",photoBulkDone:"Done: {ok} saved, {skip} skipped (no matching roll number).",photoNone:"No photo",photoBusy:"Uploading…",scanTitle:"Scan (IN / OUT)",scanStart:"Start camera",scanStop:"Stop camera",scanFlip:"Switch camera",scanIn:"IN — Arrived",scanOut:"OUT — Left",scanDup:"Already scanned a moment ago",scanAlreadyOut:"Already marked OUT today",scanBadQr:"This QR is not recognised.",scanDenied:"Not allowed for this student.",scanCamErr:"Could not open the camera. Allow camera permission (the site must be on HTTPS).",scanWait:"Show the card to the camera",scanToday:"Today",scanCIn:"In",scanCOut:"Out",scanInside:"Inside now",scanNoScans:"No scans yet today.",scanHelp:"Keep the phone on a stand. The student shows the QR on the ID card.",scanErr:"Could not record this scan. Try again.",inL:"IN",outL:"OUT",nav_scan:"Scan",cardsBtn:"Print ID cards (QR)",cardsTitle:"Student ID cards",cardsHelp:"This one card marks attendance and also takes the fee (scan its QR). Print on thick paper or PVC, cut and laminate. 12 cards per A4 page (vertical).",cardsPrint:"Print",cardsBack:"Back",cardsRegen:"New QR (lost card)",cardsRegenAsk:"The old card will stop working. Make a new QR for this student?",cardsLoading:"Loading…",cardsErr:"Could not load cards.",cardsClass:"Class",cardsAll:"All",cardsHost:"Jamia Masjid Hudabia",cancel:"Cancel",editBtn:"Edit",editStudent:"Edit Student",rollTaken:"This roll number is already used by another student.",badPhone:"Enter a valid mobile number (at least 7 digits) or leave it empty.",contactHelp:"The last 3 digits of this number are the parents' code to check attendance (roll-last 3 digits). If you change the roll or number, tell the parents. You can enter up to 3 numbers separated by commas; WhatsApp buttons appear for each.",saveFailed:"Could not save. Check the details and try again.",forMonthL:"For Month",monthsPaidL:"Months Paid",monthsDueL:"Months Due",allClear:"All months are paid. JazakAllah Khair!",noMonthly:"No monthly chanda receipts yet.",receiptNoL:"Receipt",remove:"Remove",
   madrissaTitle:"Madrissa",madrissaSub:"Classes offered and admission form.",
   classesOffered:"Classes Offered",applyAdmission:"Apply for Admission",
   studentName:"Student Name",fatherGuardian:"Father / Guardian Name",age:"Age",
@@ -472,7 +472,7 @@ ur:{
   homeTitle:"خوش آمدید",homeSub:"نماز کے اوقات، اعلانات اور کمیونٹی کی معلومات۔",
   heroEyebrow:"السلام علیکم", heroLine:"عبادت، تعلیم اور برادری کا مرکز۔",
   prayerTimes:"نماز کے اوقات",announcements:"اعلانات",editMode:"ترمیم فعال ہے",
-  add:"شامل کریں",save:"محفوظ کریں",late:"تاخیر",photoL:"تصویر",photoPick:"تصویر منتخب کریں",photoRemove:"تصویر ہٹائیں",photoSaved:"تصویر محفوظ ہو گئی۔",photoRemoved:"تصویر ہٹا دی گئی۔",photoBad:"یہ تصویر استعمال نہیں ہو سکی۔ کوئی اور تصویر آزمائیں۔",photoBulk:"ایک ساتھ کئی تصویریں اپ لوڈ کریں",photoBulkHint:"ہر فائل کا نام رول نمبر ہو (مثلاً 12.jpg)۔ تصویریں رول نمبر سے ملائی جاتی ہیں۔",photoBulkDone:"مکمل: {ok} محفوظ، {skip} چھوڑی گئیں (رول نمبر نہیں ملا)۔",photoNone:"تصویر نہیں",photoBusy:"اپ لوڈ ہو رہی ہے…",scanTitle:"اسکین (آمد / چھٹی)",scanStart:"کیمرہ چلائیں",scanStop:"کیمرہ بند کریں",scanFlip:"کیمرہ بدلیں",scanIn:"آمد (IN)",scanOut:"چھٹی (OUT)",scanDup:"ابھی ابھی اسکین ہو چکا",scanAlreadyOut:"آج چھٹی پہلے ہی لگ چکی",scanBadQr:"یہ QR پہچانا نہیں گیا۔",scanDenied:"اس طالب علم کی اجازت نہیں۔",scanCamErr:"کیمرہ نہیں کھل سکا۔ کیمرے کی اجازت دیں (سائٹ HTTPS پر ہونی چاہیے)۔",scanWait:"کارڈ کیمرے کے سامنے کریں",scanToday:"آج",scanCIn:"آمد",scanCOut:"چھٹی",scanInside:"اندر موجود",scanNoScans:"آج ابھی کوئی اسکین نہیں۔",scanHelp:"فون اسٹینڈ پر رکھیں۔ طالب علم شناختی کارڈ کا QR دکھائے۔",scanErr:"یہ اسکین محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",inL:"آمد",outL:"چھٹی",nav_scan:"اسکین",cardsBtn:"شناختی کارڈ پرنٹ کریں (QR)",cardsTitle:"طلبہ کے شناختی کارڈ",cardsHelp:"ہر کارڈ پر QR ہے۔ موٹے کاغذ یا PVC پر پرنٹ کریں، کاٹیں اور لیمینیٹ کریں۔ ایک A4 پر 12 کارڈ (عمودی)۔",cardsPrint:"پرنٹ",cardsBack:"واپس",cardsRegen:"نیا QR (کارڈ گم)",cardsRegenAsk:"پرانا کارڈ کام کرنا چھوڑ دے گا۔ اس طالب علم کا نیا QR بنائیں؟",cardsLoading:"لوڈ ہو رہا ہے…",cardsErr:"کارڈ لوڈ نہیں ہو سکے۔",cardsClass:"کلاس",cardsAll:"سب",cardsHost:"جامع مسجد حدیبیہ",cancel:"منسوخ",editBtn:"ترمیم",editStudent:"طالب علم کی ترمیم",rollTaken:"یہ رول نمبر کسی دوسرے طالب علم کے پاس ہے۔",badPhone:"درست موبائل نمبر درج کریں (کم از کم 7 ہندسے) یا خالی چھوڑ دیں۔",contactHelp:"اس نمبر کے آخری 3 ہندسے والدین کا حاضری چیک کرنے کا کوڈ ہیں (رول نمبر-آخری 3 ہندسے)۔ رول یا نمبر بدلیں تو والدین کو بتا دیں۔ آپ کوما سے الگ کرکے 3 نمبر تک لکھ سکتے ہیں، ہر نمبر کا واٹس ایپ بٹن آئے گا۔",saveFailed:"محفوظ نہیں ہو سکا۔ تفصیل چیک کر کے دوبارہ کوشش کریں۔",forMonthL:"مہینہ",monthsPaidL:"ادا شدہ مہینے",monthsDueL:"باقی مہینے",allClear:"تمام مہینے ادا ہیں۔ جزاک اللہ خیر!",noMonthly:"ابھی تک ماہانہ چندے کی کوئی رسید نہیں۔",receiptNoL:"رسید",remove:"ہٹائیں",
+  add:"شامل کریں",save:"محفوظ کریں",late:"تاخیر",photoL:"تصویر",photoPick:"تصویر منتخب کریں",photoRemove:"تصویر ہٹائیں",photoSaved:"تصویر محفوظ ہو گئی۔",photoRemoved:"تصویر ہٹا دی گئی۔",photoBad:"یہ تصویر استعمال نہیں ہو سکی۔ کوئی اور تصویر آزمائیں۔",photoBulk:"ایک ساتھ کئی تصویریں اپ لوڈ کریں",photoBulkHint:"ہر فائل کا نام رول نمبر ہو (مثلاً 12.jpg)۔ تصویریں رول نمبر سے ملائی جاتی ہیں۔",photoBulkDone:"مکمل: {ok} محفوظ، {skip} چھوڑی گئیں (رول نمبر نہیں ملا)۔",photoNone:"تصویر نہیں",photoBusy:"اپ لوڈ ہو رہی ہے…",scanTitle:"اسکین (آمد / چھٹی)",scanStart:"کیمرہ چلائیں",scanStop:"کیمرہ بند کریں",scanFlip:"کیمرہ بدلیں",scanIn:"آمد (IN)",scanOut:"چھٹی (OUT)",scanDup:"ابھی ابھی اسکین ہو چکا",scanAlreadyOut:"آج چھٹی پہلے ہی لگ چکی",scanBadQr:"یہ QR پہچانا نہیں گیا۔",scanDenied:"اس طالب علم کی اجازت نہیں۔",scanCamErr:"کیمرہ نہیں کھل سکا۔ کیمرے کی اجازت دیں (سائٹ HTTPS پر ہونی چاہیے)۔",scanWait:"کارڈ کیمرے کے سامنے کریں",scanToday:"آج",scanCIn:"آمد",scanCOut:"چھٹی",scanInside:"اندر موجود",scanNoScans:"آج ابھی کوئی اسکین نہیں۔",scanHelp:"فون اسٹینڈ پر رکھیں۔ طالب علم شناختی کارڈ کا QR دکھائے۔",scanErr:"یہ اسکین محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",inL:"آمد",outL:"چھٹی",nav_scan:"اسکین",cardsBtn:"شناختی کارڈ پرنٹ کریں (QR)",cardsTitle:"طلبہ کے شناختی کارڈ",cardsHelp:"اسی ایک کارڈ سے حاضری بھی لگتی ہے اور فیس بھی وصول ہوتی ہے (QR سکین کریں)۔ موٹے کاغذ یا PVC پر پرنٹ کریں، کاٹیں اور لیمینیٹ کریں۔ ایک A4 پر 12 کارڈ (عمودی)۔",cardsPrint:"پرنٹ",cardsBack:"واپس",cardsRegen:"نیا QR (کارڈ گم)",cardsRegenAsk:"پرانا کارڈ کام کرنا چھوڑ دے گا۔ اس طالب علم کا نیا QR بنائیں؟",cardsLoading:"لوڈ ہو رہا ہے…",cardsErr:"کارڈ لوڈ نہیں ہو سکے۔",cardsClass:"کلاس",cardsAll:"سب",cardsHost:"جامع مسجد حدیبیہ",cancel:"منسوخ",editBtn:"ترمیم",editStudent:"طالب علم کی ترمیم",rollTaken:"یہ رول نمبر کسی دوسرے طالب علم کے پاس ہے۔",badPhone:"درست موبائل نمبر درج کریں (کم از کم 7 ہندسے) یا خالی چھوڑ دیں۔",contactHelp:"اس نمبر کے آخری 3 ہندسے والدین کا حاضری چیک کرنے کا کوڈ ہیں (رول نمبر-آخری 3 ہندسے)۔ رول یا نمبر بدلیں تو والدین کو بتا دیں۔ آپ کوما سے الگ کرکے 3 نمبر تک لکھ سکتے ہیں، ہر نمبر کا واٹس ایپ بٹن آئے گا۔",saveFailed:"محفوظ نہیں ہو سکا۔ تفصیل چیک کر کے دوبارہ کوشش کریں۔",forMonthL:"مہینہ",monthsPaidL:"ادا شدہ مہینے",monthsDueL:"باقی مہینے",allClear:"تمام مہینے ادا ہیں۔ جزاک اللہ خیر!",noMonthly:"ابھی تک ماہانہ چندے کی کوئی رسید نہیں۔",receiptNoL:"رسید",remove:"ہٹائیں",
   madrissaTitle:"مدرسہ",madrissaSub:"دستیاب جماعتیں اور داخلہ فارم۔",
   classesOffered:"دستیاب جماعتیں",applyAdmission:"داخلہ فارم",
   studentName:"طالب علم کا نام",fatherGuardian:"والد / سرپرست کا نام",age:"عمر",
@@ -3758,7 +3758,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   function modal(html){ const m=document.createElement('div'); m.className='hsm'; m.innerHTML=`<div class="box v24">${html}</div>`; m.onclick=e=>{ if(e.target===m) m.remove(); }; document.body.appendChild(m); return m; }
   /* a paper of ours: first the choice photo / print, then it is made. after() draws the QR codes into it. */
   function printHTML(html,after){ hudPhoto.ask(async()=>{ const h=hudPhoto.host(); h.style.width='794px'; h.innerHTML=html; if(after) after(h); await new Promise(r=>setTimeout(r,200));
-      const cards=[...h.querySelectorAll('.lcard')]; await hudPhoto.of(cards.length?cards:[h.firstElementChild],cards.length?'Login-card':'Hudabia',2); h.innerHTML=''; },()=>printNow(html,after)); }
+      const cards=[...h.querySelectorAll('.lcard,.fcard')]; await hudPhoto.of(cards.length?cards:[h.firstElementChild],cards.length?(cards[0].dataset.nm||'Login-card'):(h.firstElementChild.dataset.nm||'Hudabia'),2); h.innerHTML=''; },()=>printNow(html,after)); }
   function printNow(html,after){ const p=el('hudPrint'); p.innerHTML=html; document.body.classList.add('hudprint'); if(after) after(p); setTimeout(()=>{ window.print(); setTimeout(()=>{ document.body.classList.remove('hudprint'); p.innerHTML=''; },600); },350); }
   const W={present:T('Present','آیا'),absent:T('Absent','نہیں آیا'),late:T('Late','لیٹ'),leave:T('Leave','چھٹی')};
   const kidName=id=>{ const s=students.find(x=>x.id===id); return s?('#'+s.roll+' '+nmOf(s)):'—'; };
@@ -4455,6 +4455,122 @@ window.hudPhoto=(function(){
     m.querySelector('[data-a=p]').onclick=()=>{ m.remove(); photo(); }; m.querySelector('[data-a=d]').onclick=()=>{ m.remove(); print(); };
   }
   return {file,show,of,ask,host};
+})();
+</script>
+
+<style id="hud-v27">
+.dpaper{background:#fff;color:#111;font-family:Arial,'Noto Nastaliq Urdu',sans-serif;padding:26px 30px;box-sizing:border-box;width:794px;max-width:100%;font-size:12px;line-height:1.35}
+.dpaper[dir=rtl]{line-height:1.9;font-family:'Noto Nastaliq Urdu',Arial,sans-serif}
+.dpaper .dh{display:flex;gap:12px;align-items:center;border-bottom:2px solid #0d6b4b;padding-bottom:8px;margin-bottom:10px}.dpaper .dh img{height:54px}
+.dpaper,.dpaper *,.fcard *{text-shadow:none!important;letter-spacing:normal;text-transform:none}
+.cardwrap .regen{width:48mm;box-sizing:border-box;font-size:11px;padding:6px 4px;text-align:center}
+.dpaper h1{font-size:19px;margin:0;color:#0d6b4b}.dpaper h2{font-size:14px;margin:0;color:#111}.dpaper h3{font-size:13.5px;margin:12px 0 5px;color:#0d6b4b;border-inline-start:4px solid #0d6b4b;padding-inline-start:7px}
+.dpaper table{width:100%;border-collapse:collapse;margin:0 0 6px}.dpaper td,.dpaper th{border:1px solid #b9b9b9;padding:3px 6px;text-align:start;vertical-align:top;color:#111;background:none}.dpaper th{background:#e8f3ee}.dpaper tr{break-inside:avoid}
+.dpaper .nm{margin:3px 0;font-weight:700}
+.fcards{display:grid;grid-template-columns:1fr 1fr;gap:4mm;padding:5mm;width:210mm;max-width:100%;box-sizing:border-box;background:#fff}
+.fcard{border:1px solid #999;border-radius:3mm;box-sizing:border-box;break-inside:avoid;page-break-inside:avoid;background:#fff;color:#111;font-family:Arial,sans-serif;font-size:11px;overflow:hidden;height:89mm;display:flex;flex-direction:column}
+.fcard .h{background:#0d6b4b;color:#fff;font-weight:700;display:flex;justify-content:space-between;padding:2mm 3mm;font-size:14px}
+.fcard .b{padding:2mm 3mm;display:flex;gap:2mm}.fcard .b>div:first-child{flex:1;min-width:0}.fcard .q{width:21mm;height:21mm}.fcard .q img,.fcard .q canvas{width:21mm!important;height:21mm!important;display:block}
+.fcard .g{display:grid;grid-template-columns:repeat(4,1fr);margin:0 3mm;border-top:1px solid #aaa;border-inline-start:1px solid #aaa}.fcard .g div{border-bottom:1px solid #aaa;border-inline-end:1px solid #aaa;height:11.5mm;padding:1mm;box-sizing:border-box;font-size:9px;color:#666}.fcard .g b{display:block;text-align:center;font-size:13px}
+.fcard .f{margin-top:auto;padding:1mm 3mm 2mm;font-size:9px;color:#666;display:flex;justify-content:space-between}
+.dpbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.dpbar .btn{margin:0}
+@media print{ .dpbar{display:none!important} body.hudprint .dpaper{padding:0;width:100%} body.hudprint .fcards{padding:0;width:100%} }
+</style>
+<script>
+/* ===== 2.7: the whole madrassa's day on paper (attendance; sabaq, sabqi, manzil) + fee cards with the child's QR. Same as in the staff app. ===== */
+(function(){
+  const UR=()=>lang==='ur', T=(en,ur)=>UR()?ur:en;
+  const W=k=>({present:T('Present','حاضر'),absent:T('Absent','غیر حاضر'),late:T('Late','لیٹ'),leave:T('Leave','چھٹی')}[k]||T('Not marked','نہیں لگی'));
+  const C={present:'#0d6b4b',absent:'#c62828',late:'#be6e00',leave:'#2864b4','':'#777'};
+  const nm=r=>UR()&&r.name_ur?r.name_ur:r.name;
+  const kit=()=>window.hudKit;
+  const dayName=d=>new Date(d+'T00:00:00Z').toLocaleDateString(UR()?'ur-PK':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+  const bad=e=>{ const m=String((e&&e.message)||e||''); return /forbidden/.test(m)?T('Only the admin can open past days.','پرانے دن صرف ایڈمن دیکھ سکتا ہے۔'):/fetch|network/i.test(m)?T('No internet.','انٹرنیٹ نہیں ہے۔'):T('Could not load: ','لوڈ نہیں ہوا: ')+m; };
+  const group=rows=>{ const g=new Map(); rows.forEach(r=>{ if(!g.has(r.cls)) g.set(r.cls,[]); g.get(r.cls).push(r); }); return [...g]; };
+  const head=(title,day,cls)=>'<div class="dh"><img src="'+CARD_EMB+'" alt=""><div><h1>'+T('Jamia Hudabia','جامعہ حدیبیہ')+'</h1><h2>'+title+'</h2><div>'+esc(dayName(day))+' · '+(cls?esc(clsLbl(cls)):T('Whole madrassa','پورا مدرسہ'))+'</div></div></div>';
+  const line=(label,l,col)=>l.length?'<div class="nm" style="color:'+col+'">'+label+' ('+l.length+'): '+l.map(r=>'#'+r.roll+' '+esc(nm(r))).join(T(', ','، '))+'</div>':'';
+  const tb=(h,rows)=>'<table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  const wrap=(name,html)=>'<div class="dpaper" data-nm="'+name+'" dir="'+(UR()?'rtl':'ltr')+'">'+html+'</div>';
+  const KEYS=['present','late','absent','leave',''];
+  function attHTML(d,cls){
+    const rows=d.rows.filter(r=>!cls||r.cls===cls), g=group(rows), st=r=>'<b style="color:'+C[r.status||'']+'">'+W(r.status)+'</b>';
+    const sum=(n,l)=>[n,l.length].concat(KEYS.map(k=>l.filter(r=>(r.status||'')===k).length));
+    return wrap('Hazri-'+d.day,head(T('Daily attendance report','روزانہ حاضری رپورٹ'),d.day,cls)
+      +tb([T('Class','کلاس'),T('Total','کل')].concat(KEYS.map(W)),g.map(([c,l])=>sum(esc(clsLbl(c)),l)).concat(g.length>1?[sum('<b>'+T('Total','کل')+'</b>',rows)]:[]))
+      +line(T('Absent','غیر حاضر'),rows.filter(r=>r.status==='absent'),C.absent)+line(T('Late','لیٹ آئے'),rows.filter(r=>r.status==='late'),C.late)+line(T('On leave','چھٹی پر'),rows.filter(r=>r.status==='leave'),C.leave)
+      +g.map(([c,l])=>{ const half=Math.ceil(l.length/2), h=[T('Roll','رول'),T('Name','نام'),T('Attendance','حاضری')], cell=r=>r?[r.roll,esc(nm(r)),st(r)]:['','','']; const out=[]; for(let i=0;i<half;i++) out.push(cell(l[i]).concat(cell(l[half+i]))); return '<h3>'+esc(clsLbl(c))+' ('+l.length+')</h3>'+tb(h.concat(h),out); }).join(''));
+  }
+  const written=r=>!!r.home||!!(r.rep&&['sabaq','sabqi','manzil','note'].some(k=>String(r.rep[k]||'').trim()));
+  function part(r,k){
+    const p=r.rep||{}, t=String(p[k]||'').trim(), mi=String(p[k+'_m']||'').trim(), at=String(p[k+'_a']||'').trim();
+    let s=t; if(!s&&k==='sabaq'&&r.home) s=(window.QuranLib?QuranLib.label(r.home.label,UR()):r.home.label)+(r.home.status==='ok'?' ✓':' ('+(r.home.status==='again'?T('again','دوبارہ'):T('not heard yet','سننا باقی'))+')');
+    return esc([s,mi&&mi!=='0'?T('mistakes ','غلطی ')+mi:'',at&&at!=='0'?T('stops ','اٹکن ')+at:''].filter(Boolean).join(' · ')||'-');
+  }
+  function repHTML(d,cls){
+    const rows=d.rows.filter(r=>!cls||r.cls===cls), g=group(rows);
+    return wrap('Sabaq-'+d.day,head(T('Daily lesson report: sabaq, sabqi, manzil','روزانہ سبق رپورٹ: سبق، سبقی، منزل'),d.day,cls)
+      +tb([T('Class','کلاس'),T('Total','کل'),T('Written','لکھا گیا'),T('Not written','باقی')],g.map(([c,l])=>[esc(clsLbl(c)),l.length,l.filter(written).length,l.filter(r=>!written(r)).length]))
+      +g.map(([c,l])=>{ const w=l.filter(written), no=l.filter(r=>!written(r)), away=no.filter(r=>r.status==='absent'||r.status==='leave');
+        return '<h3>'+esc(clsLbl(c))+' ('+w.length+' / '+l.length+')</h3>'+(w.length?tb([T('Roll','رول'),T('Name','نام'),T('Sabaq','سبق'),T('Sabqi','سبقی'),T('Manzil','منزل'),T('Note','نوٹ')],w.map(r=>[r.roll,esc(nm(r)),part(r,'sabaq'),part(r,'sabqi'),part(r,'manzil'),esc((r.rep&&r.rep.note)||(r.home&&r.home.note)||'')])):'')
+          +line(T('Not here that day','آئے ہی نہیں'),away,'#777')+line(T('Nothing written','سبق نہیں لکھا گیا'),no.filter(r=>!away.includes(r)),C.absent); }).join(''));
+  }
+  async function open(day,kind){
+    day=day||todayInPakistan(); if(isTeacher()) day=todayInPakistan();
+    const m=kit().modal('<h3 class="pl" style="margin-top:0">🖨 '+T('Daily report','روزانہ رپورٹ')+'</h3><div id="drIn">'+T('Loading…','لوڈ ہو رہا ہے…')+'</div>'), box=m.querySelector('#drIn');
+    let d=null, cls='';
+    async function load(){ box.innerHTML=T('Loading…','لوڈ ہو رہا ہے…'); try{ const r=await sb.rpc('day_report',{p_username:adminUser,p_password:adminPass,p_day:day}); if(r.error) throw r.error; d=r.data; draw(); }catch(e){ box.innerHTML='<p style="color:var(--bad)">'+esc(bad(e))+'</p>'; } }
+    function draw(){
+      if(!d.att) kind='rep'; if(!d.rep) kind='att';
+      const rows=d.rows.filter(r=>!cls||r.cls===cls), cl=[...new Set(d.rows.map(r=>r.cls))], n=k=>rows.filter(r=>(r.status||'')===k).length, w=rows.filter(written).length;
+      box.innerHTML='<label>'+T('Date','تاریخ')+'</label><input type="date" id="drD" value="'+esc(day)+'" max="'+esc(todayInPakistan())+'" '+(isTeacher()?'disabled':'')+'>'
+        +'<div class="dpbar" style="margin-top:10px">'+(d.att?'<button class="btn '+(kind==='att'?'':'secondary')+' small" data-k="att">'+T('Attendance','حاضری')+'</button>':'')+(d.rep?'<button class="btn '+(kind==='rep'?'':'secondary')+' small" data-k="rep">'+T('Sabaq, sabqi, manzil','سبق، سبقی، منزل')+'</button>':'')+'</div>'
+        +'<label>'+T('Class','کلاس')+'</label><select id="drC"><option value="">'+T('Whole madrassa','پورا مدرسہ')+'</option>'+cl.map(c=>'<option value="'+esc(c)+'" '+(c===cls?'selected':'')+'>'+esc(clsLbl(c))+'</option>').join('')+'</select>'
+        +'<p style="font-weight:700">'+(kind==='att'?KEYS.map(k=>'<span style="color:'+(k?C[k]:'inherit')+'">'+W(k)+': '+n(k)+'</span>').join(' · '):T('Written: ','لکھا گیا: ')+w+' · '+T('Not written: ','باقی: ')+(rows.length-w))+'</p>'
+        +(kind==='att'&&n('')?'<p class="hint">'+T('Some children are not marked yet: the report will say so.','کچھ بچوں کی حاضری ابھی نہیں لگی: رپورٹ میں لکھا آئے گا۔')+'</p>':'')
+        +(kind==='rep'&&!w?'<p class="hint">'+T('Nobody\'s lesson was written on this day, so the report will be empty.','اس دن کسی کا سبق نہیں لکھا گیا، اس لیے رپورٹ خالی آئے گی۔')+'</p>':'')
+        +'<div class="dpbar" style="margin:12px 0 0"><button class="btn" id="drGo" '+(rows.length?'':'disabled')+'>📷 / 🖨 '+T('Photo, print or PDF','تصویر، پرنٹ یا PDF')+'</button><button class="btn secondary" id="drX">'+T('Close','بند')+'</button></div>';
+      box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ kind=b.dataset.k; draw(); });
+      box.querySelector('#drC').onchange=e=>{ cls=e.target.value; draw(); };
+      box.querySelector('#drD').onchange=e=>{ if(e.target.value){ day=e.target.value; load(); } };
+      box.querySelector('#drX').onclick=()=>m.remove();
+      box.querySelector('#drGo').onclick=()=>{ m.remove(); kit().paper(kind==='att'?attHTML(d,cls):repHTML(d,cls)); };
+    }
+    load();
+  }
+  /* ---------- fee cards: twelve months + the child's QR ---------- */
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  async function feeCards(){
+    const Y=+todayInPakistan().slice(0,4), m=kit().modal('<h3 class="pl" style="margin-top:0">'+T('Fee cards','فیس کارڈ')+'</h3><p>'+T('12 months on every card: paid, due or free. The child\'s QR is on it too, so attendance and fees can be scanned from it.','ہر کارڈ پر 12 مہینے: ادا، باقی یا معاف۔ بچے کا QR بھی اسی پر ہے، حاضری اور فیس دونوں اسی سے سکین ہوتی ہیں۔')+'</p><label>'+T('Year','سال')+'</label><select id="fcY"><option>'+Y+'</option><option>'+(Y-1)+'</option></select><label>'+T('Class','کلاس')+'</label><select id="fcC"><option value="">'+t().cardsAll+'</option>'+[...new Set((cardData||[]).map(c=>c.cls))].map(c=>'<option value="'+esc(c)+'">'+esc(clsLbl(c))+'</option>').join('')+'</select><label>'+T('Child','بچہ')+'</label><select id="fcS"></select><div class="dpbar" style="margin:12px 0 0"><button class="btn" id="fcGo">'+T('Make the cards','کارڈ بنائیں')+'</button><button class="btn secondary" id="fcX">'+T('Close','بند')+'</button></div><p id="fcM" class="hint"></p>');
+    const q=x=>m.querySelector(x), kids=()=>{ q('#fcS').innerHTML='<option value="">'+t().cardsAll+'</option>'+(cardData||[]).filter(c=>!q('#fcC').value||c.cls===q('#fcC').value).map(c=>'<option value="'+esc(c.student_id)+'">'+esc(c.roll)+'. '+esc(nm(c))+'</option>').join(''); };
+    kids(); q('#fcC').onchange=kids; q('#fcX').onclick=()=>m.remove();
+    q('#fcGo').onclick=async()=>{
+      const y=+q('#fcY').value, cls=q('#fcC').value, one=q('#fcS').value, now=todayInPakistan().slice(0,7), msg=q('#fcM'); q('#fcGo').disabled=true; msg.textContent=T('Loading…','لوڈ ہو رہا ہے…');
+      try{
+        const keys=MON.map((_,i)=>y+'-'+String(i+1).padStart(2,'0')), res=await Promise.all(keys.map(k=>k>now?null:sb.rpc('fee_board',{p_username:adminUser,p_password:adminPass,p_month:k})));
+        const by=new Map(); res.forEach((r,i)=>{ if(!r) return; if(r.error) throw r.error; (r.data||[]).forEach(o=>{ if((cls&&o.r_cls!==cls)||(one&&o.r_student!==one)) return; const x=by.get(o.r_student)||{m:{}}; x.o=o; x.m[i]=o.r_free?3:o.r_paid?['p',o.r_receipt]:(o.r_start&&keys[i]<o.r_start)?0:2; by.set(o.r_student,x); }); });
+        const list=[...by.values()].sort((a,b)=>String(a.o.r_cls).localeCompare(b.o.r_cls)||a.o.r_roll-b.o.r_roll); if(!list.length) throw new Error(T('no children','کوئی بچہ نہیں'));
+        const tok={}; (cardData||[]).forEach(c=>tok[c.student_id]=c.token);
+        const html='<div class="fcards">'+list.map(({o,m})=>{ const due=Object.values(m).filter(v=>v===2).length, free=!!o.r_free;
+          return '<div class="fcard" data-nm="Fees-card"><div class="h"><span>Jamia Hudabia</span><span>فیس کارڈ '+y+'</span></div><div class="b"><div><b style="font-size:15px">'+esc(o.r_name)+'</b><div>Roll '+esc(o.r_roll)+' - '+esc(o.r_cls)+(o.r_guardian?' - s/o '+esc(o.r_guardian):'')+'</div>'+(o.r_name_ur?'<div dir="rtl" style="font-size:13px;line-height:1.9;text-align:left">'+esc(o.r_name_ur)+'</div>':'')+'<b style="color:#0d6b4b">'+(free?'Fees muaaf hai':'Mahana fees: Rs '+Number(o.r_fee||0).toLocaleString('en-US'))+'</b></div>'+(tok[o.r_student]?'<div class="q" data-q="HUDS:'+esc(tok[o.r_student])+'"></div>':'')+'</div><div class="g">'
+            +MON.map((n,i)=>{ const v=m[i]; return '<div style="background:'+(Array.isArray(v)?'#e2f4e9':v===2?'#fde8e6':v===3?'#e8eef6':v===0?'#eee':'#fff')+'">'+n+(Array.isArray(v)?'<b style="color:#0d6b4b">✓'+(v[1]?' <small style="font-weight:400">#'+esc(v[1])+'</small>':'')+'</b>':v===2?'<b style="color:#c62828">باقی</b>':v===3?'<b style="color:#46648f">معاف</b>':'')+'</div>'; }).join('')
+            +'</div><div style="padding:1.5mm 3mm;font-weight:700;color:'+(due&&!free?'#c62828':'#0d6b4b')+'">'+(free?'':due?'Baqaya: '+due+' mahine (Rs '+(Number(o.r_fee||0)*due).toLocaleString('en-US')+')':'Is waqt tak ki sab fees ada hai')+'</div><div class="f"><span>'+(tok[o.r_student]?'Hazri aur fees: isi QR se · ':'')+'Print: '+todayInPakistan().split('-').reverse().join('-')+'</span><span>Dastakhat / Muhar: __________</span></div></div>'; }).join('')+'</div>';
+        m.remove(); kit().paper(html,h=>h.querySelectorAll('[data-q]').forEach(d=>{ if(window.QRCode) new QRCode(d,{text:d.dataset.q,width:180,height:180,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }));
+      }catch(e){ q('#fcGo').disabled=false; msg.textContent=bad(e); }
+    };
+  }
+  /* ---------- buttons on the pages ---------- */
+  const bar=(day,kind)=>'<div class="dpbar"><button class="btn small" data-dayrep="'+kind+'" data-day="'+esc(day||'')+'">🖨 '+(kind==='rep'?T('Report of all: sabaq, sabqi, manzil','سب کی رپورٹ: سبق، سبقی، منزل'):T('Attendance report of the whole madrassa','پورے مدرسے کی حاضری رپورٹ'))+'</button>'+'</div>';
+  const after=(h,x)=>{ const i=h.indexOf('</h2>'); return i<0?h:h.slice(0,i+5)+x+h.slice(i+5); };
+  const _a=renderAttendancePage; renderAttendancePage=function(){ return after(_a.apply(this,arguments),bar(selectedAttDate||'','att')); };
+  const _r=renderReports; renderReports=function(){ return after(_r.apply(this,arguments),bar(reportDate||'','rep')); };
+  const _d=renderMadRozana; renderMadRozana=function(){ const h=_d.apply(this,arguments); return mrz.day?after(h,bar(mrz.day,'att')+bar(mrz.day,'rep')):h; };
+  const _c=renderCards; renderCards=function(){ const h=_c.apply(this,arguments); return cardData?h.replace('<select id="cardsCls"','<button class="btn secondary" id="feeCardsBtn" style="margin:0;">'+T('Fee cards (12 months)','فیس کارڈ (12 مہینے)')+'</button><select id="cardsCls"'):h; };
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-dayrep]'); if(b){ e.preventDefault(); open(b.dataset.day,b.dataset.dayrep); } else if(e.target.closest&&e.target.closest('#feeCardsBtn')) feeCards(); });
+  try{ MAD_GUIDES.push(
+   ['Daily report of the whole madrassa','پورے مدرسے کی روزانہ رپورٹ',['Mark the attendance, then press "Attendance report of the whole madrassa" on the same page.','For the lessons open "Report" and press "Report of all: sabaq, sabqi, manzil".','Choose the date and the class, then photo, PDF or print.'],['حاضری لگائیں، پھر اسی صفحے پر "پورے مدرسے کی حاضری رپورٹ" والا بٹن دبائیں۔','سبق کے لیے "رپورٹ" کھولیں اور "سب کی رپورٹ: سبق، سبقی، منزل" دبائیں۔','تاریخ اور کلاس چنیں، پھر تصویر، PDF یا پرنٹ۔']],
+   ["Print the children's cards",'بچوں کے کارڈ پرنٹ کریں',['On the "Madrissa" page press "Print ID cards (QR)".','One card does both: its QR marks the attendance and takes the fee.','"Fee cards (12 months)" makes the card with the paid and unpaid months. It has the same QR.'],['"مدرسہ" صفحے پر "شناختی کارڈ پرنٹ کریں (QR)" دبائیں۔','ایک ہی کارڈ سے دونوں کام: اس کا QR حاضری بھی لگاتا ہے اور فیس بھی وصول کرتا ہے۔','"فیس کارڈ (12 مہینے)" سے وہ کارڈ بنتا ہے جس پر ادا اور باقی مہینے لکھے ہیں۔ اس پر بھی وہی QR ہے۔']]
+  ); }catch(e){}
+  window.hudDay={open,att:attHTML,rep:repHTML};
 })();
 </script>
 </body>
