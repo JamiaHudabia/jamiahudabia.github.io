@@ -100,17 +100,19 @@ function paint(a){ const c=light(a); return c?P.pieces(page,a).map(b=>[b,c]):[];
 // the cover has the colour the paper has there: a highlight must not show the shape of the word
 const under=(p,c)=>{ if(!c) return tint(p,'c',p.cover,p.paper); const v=[1,3,5].map((k,i)=>Math.trunc(p.paper[i]*parseInt(c.slice(k,k+2),16)/255)); return tint(p,'c'+c,p.cover,v); };
 // the ink of every word of the page, cut out of the picture once: to cover it or to colour it
-const inks=new Map(); let anim=0;
+const inks=new Map(); let anim=0, settle=0;
 function pieces(){ const im=$('pg').querySelector('img'); if(!Z||!im||!im.complete||!im.naturalWidth||page>Q.LAST) return null; let k=inks.get(page); if(k) return k; const c=document.createElement('canvas'); c.width=1080; c.height=1640; const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0,1080,1640); k=E.readInk(x.getImageData(0,0,1080,1640).data,page,Z.pages[page],P); inks.set(page,k); if(inks.size>4) inks.delete(inks.keys().next().value); return k; }
 function tint(p,key,mask,c){ const k='_'+key; if(p[k]) return p[k]; const n=document.createElement('canvas'); n.width=p.w; n.height=p.h; const x=n.getContext('2d'), d=x.createImageData(p.w,p.h); for(let i=0;i<mask.length;i++){ d.data[4*i]=c[0]; d.data[4*i+1]=c[1]; d.data[4*i+2]=c[2]; d.data[4*i+3]=mask[i]; } x.putImageData(d,0,0); return p[k]=n; }
 function ink(){ const g=$('pg'), cv=g.querySelector('canvas'); if(!cv) return; const need=mode!=='read'||seen.size||cursor>=0||Object.keys(faults).length, x=cv.getContext('2d'); if(!need){ g.classList.remove('wait'); x.clearRect(0,0,1080,1640); return; }
   const ps=pieces(); if(!ps){ g.classList.toggle('wait',mode!=='read'&&page<=Q.LAST); if(page>Q.LAST) x.clearRect(0,0,1080,1640); return; } x.clearRect(0,0,1080,1640); const t=performance.now(); let more=false;
-  for(const p of ps){ if(!p.w) continue; const st=seen.get(p.word), hl=p.word===cursor&&mode!=='test'?'#cdf3da':light(Z.ayahOf(p.word)); if(covered(p.word)){ x.drawImage(under(p,p.word===cursor?'':hl),p.x,p.y); continue; }
-    if(p.word===cursor&&mode!=='test'){ x.globalCompositeOperation='multiply'; x.fillStyle='#cdf3da'; x.beginPath(); (x.roundRect?x.roundRect(p.x-7,p.y-5,p.w+14,p.h+10,12):x.rect(p.x-7,p.y-5,p.w+14,p.h+10)); x.fill(); x.globalCompositeOperation='source-over'; }
-    if(st&&st!==E.SAID&&st!==SEEN){ x.drawImage(under(p,hl),p.x,p.y); x.drawImage(st===E.SLIP?tint(p,'a',p.ink,[219,117,0]):tint(p,'r',p.ink,[211,47,47]),p.x,p.y); }
-    const age=t-(born.get(p.word)||-1e9); if(age<380&&mode!=='read'){ more=true; x.globalAlpha=1-age/380; x.drawImage(under(p,hl),p.x,p.y); x.globalAlpha=1; }
+  for(const p of ps){ if(!p.w) continue; const st=seen.get(p.word); if(covered(p.word)){ x.drawImage(under(p,light(Z.ayahOf(p.word))),p.x,p.y); continue; }
+    // the canvas lies on the picture: a box must let the letters through
+    const bad=st&&st!==E.SAID&&st!==SEEN, sl=st===E.SLIP, box=(c,g)=>{ x.fillStyle=c; x.beginPath(); (x.roundRect?x.roundRect(p.x-6,p.y-5,p.w+12,p.h+g,11):x.rect(p.x-6,p.y-5,p.w+12,p.h+g)); x.fill(); }, age=t-(born.get(p.word)||-1e9);
+    if(bad) x.drawImage(under(p,light(Z.ayahOf(p.word))),p.x,p.y);
+    if(age<380&&mode!=='read'){ more=true; x.globalAlpha=1-age/380; x.drawImage(under(p,light(Z.ayahOf(p.word))),p.x,p.y); x.globalAlpha=1; }
+    if(bad){ box(sl?'rgba(255,160,20,.27)':'rgba(255,50,50,.24)',14); x.drawImage(sl?tint(p,'a',p.ink,[219,117,0]):tint(p,'r',p.ink,[211,47,47]),p.x,p.y); x.fillStyle=sl?'#db7500':'#d32f2f'; x.fillRect(p.x-2,p.y+p.h+3,p.w+4,6); } else if(p.word===cursor&&mode!=='test') box('rgba(38,190,105,.24)',10);
     if(st===undefined&&mode==='read'&&faults[p.word]){ x.fillStyle='rgba(211,47,47,.75)'; x.fillRect(p.x+4,p.y+p.h+3,p.w-8,5); } }
-  g.classList.remove('wait'); if(more&&!anim) anim=requestAnimationFrame(()=>{ anim=0; ink(); }); }
+  g.classList.remove('wait'); if(more){ if(!anim) anim=requestAnimationFrame(()=>{ anim=0; ink(); }); clearTimeout(settle); settle=setTimeout(ink,420); } }
 // what went wrong before: gone after three right recitations. pages recited from memory come back after 1, 3, 7 ... days. Kept in this browser only
 let faults={}, mem={}; try{ faults=JSON.parse(store('hud_qfaults')||'{}'); mem=JSON.parse(store('hud_qmem')||'{}'); }catch(e){} const keep=()=>{ store('hud_qfaults',JSON.stringify(faults)); store('hud_qmem',JSON.stringify(mem)); };
 const plus=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10), GAPS=[1,3,7,14,30,60];
