@@ -62,7 +62,9 @@
   .bell-panel .bn-item .bn-time{color:var(--muted);font-size:11px;margin-top:3px;}
   .bell-panel .bn-empty{padding:20px;text-align:center;color:var(--muted);font-size:13px;}
   .bell-panel .bn-head{padding:12px 16px;font-weight:700;color:var(--teal-900);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;}
-  .bell-panel .bn-head button{all:unset;cursor:pointer;font-size:12px;color:var(--muted);}
+  .bell-wrap .bell-panel{background:linear-gradient(var(--glass,transparent),var(--glass,transparent)),var(--bg,#fff);-webkit-backdrop-filter:none;backdrop-filter:none;}
+  .bell-panel .bn-head button{all:unset;cursor:pointer;font-size:13px;font-weight:700;color:#fff;background:var(--teal-700,#0E6B4B);border-radius:9px;padding:6px 12px;}
+  .bell-dot.num{width:auto;min-width:18px;height:18px;line-height:18px;padding:0 4px;box-sizing:border-box;top:-3px;right:-4px;border-radius:9px;font-size:11px;font-weight:800;color:#fff;text-align:center;background:#E53935;}
 
   main{max-width:1240px;margin:0 auto;padding:32px 22px 70px;}
   .page-title{font-size:30px;margin:0 0 6px;color:var(--teal-900);}
@@ -500,7 +502,7 @@ ur:{
   addStudentManual:"براہ راست طالب علم شامل کریں",selectMonth:"مہینہ منتخب کریں",monthlyAttendance:"ماہانہ حاضری رپورٹ",
   daysPresent:"حاضر دن",daysAbsent:"غیر حاضر دن",attRate:"حاضری فیصد",
   fillRequired:"براہ کرم ضروری خانے پُر کریں۔",
-  notifications:"اطلاعات",noNotifications:"ابھی کوئی اطلاع نہیں۔",markAllRead:"سب پڑھی ہوئی نشان زد کریں",
+  notifications:"اطلاعات",noNotifications:"ابھی کوئی اطلاع نہیں۔",markAllRead:"سب پڑھ لیے",
   admissionDate:"تاریخ داخلہ",dob:"تاریخ پیدائش",studentIdCard:"طالب علم شناختی کارڈ نمبر / بی فارم",
   fatherIdCard:"والد شناختی کارڈ نمبر",residence:"رہائش",prevInfo:"سابقہ معلومات (اگر کوئی ہو)",
   requiredDocsTitle:"داخلے کے لیے ضروری کاغذات و اشیاء",
@@ -2227,12 +2229,17 @@ function bindMadRozana(){
 /* ===== end rozana ===== */
 /* ===== "What's new": every update from the first day until now. The list is news.json, written by tools/news/make.js (same source as the apps) ===== */
 let NEWS=null, newsWait=null;
-function loadNews(){ return newsWait||(newsWait=fetch('news.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>{ NEWS=Array.isArray(a)?a:[]; if(!NEWS.length) newsWait=null; })); }
-const newsKey=()=>NEWS&&NEWS[0]?NEWS[0].d+' '+NEWS[0].n.length:'';
+function loadNews(){ return newsWait||(newsWait=fetch('news.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>{ NEWSALL=Array.isArray(a)?a:[]; newsFor(); if(!NEWS.length) newsWait=null; })); }
+/* visitors and parents see only what concerns them; staff sees everything after the login */
+let NEWSALL=[];
+function newsFor(){ NEWS=NEWSALL.map(r=>({...r,n:r.n.filter(l=>adminOK||!l[4])})).filter(r=>r.n.length); }
+const newsKey=()=>{ if(NEWS) newsFor(); return newsKey0(); };
+const newsKey0=()=>NEWS&&NEWS[0]?NEWS[0].d+' '+NEWS[0].n.length:'';
 function newsFresh(){ try{ return !!newsKey() && localStorage.getItem('hud_news_m')!==newsKey(); }catch(e){ return false; } }
 const newsLabel=()=>(lang==='ur'?'کیا نیا ہے؟':"What's new")+(newsFresh()?'<i class="ndot"></i>':'');
 function newsDate(d){ try{ return new Date(d+'T12:00:00Z').toLocaleDateString(lang==='ur'?'ur-PK-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}); }catch(e){ return d; } }
 function newsHTML(){
+  if(NEWS) newsFor();
   const ur=lang==='ur', K={n:['New','نیا','#1b8a5a'],c:['Better','بہتر','#1976d2'],x:['Fixed','درست','#c96a1f']};
   const head=`<h2 class="page-title">${ur?'کیا نیا ہے؟':"What's new"}</h2><p class="page-sub">${ur?'اس اپ ڈیٹ میں کیا بدلا، اور شروع سے اب تک کی پوری ہسٹری۔':'What changed in this update, and the whole history from the start.'}</p>`;
   if(!NEWS) return head+`<div class="card">${ur?'لوڈ ہو رہا ہے…':'Loading…'}</div>`;
@@ -2773,8 +2780,7 @@ function renderBell(){
     (notifications.length ? notifications.map(n=>`<div class="bn-item">${escMsg(notifLbl(n.msg))}<div class="bn-time">${fmtDateTime(n.time)}</div></div>`).join('') : `<div class="bn-empty">${t().noNotifications}</div>`);
   const mrb = el('markReadBtn');
   if(mrb) mrb.onclick = async ()=>{
-    notifications.forEach(n=>n.read=true); renderBell();
-    try{ await sb.rpc('mark_notifications_read', {p_username:adminUser, p_password:adminPass}); }
+    try{ if(window.hudReadAll) await window.hudReadAll(); notifications.forEach(n=>n.read=true); renderBell(); }
     catch(e){ showDebugError(e.message || String(e)); }
   };
 }
@@ -4016,14 +4022,17 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   };
   // bell: what is waiting, by kind (same as the staff app); a click opens the page where it is handled
   let inbox=null;
+  // number to 0 for this account; nothing is deleted, work still to do stays in the list. Also empties this website's notes in the phone's own list
+  window.hudReadAll=async()=>{ inbox=await rpc('bell_read'); try{ const g=await navigator.serviceWorker.getRegistration(); if(g) (await g.getNotifications()).forEach(n=>n.close()); }catch(e){} };
   async function loadInbox(){ if(!adminOK) return; try{ inbox=await rpc('staff_inbox'); renderBell(); }catch(e){} }
   const _rb=renderBell;
   renderBell=function(){ _rb.apply(this,arguments); try{
     if(!inbox||!adminOK) return; const g=(inbox.groups||[]).filter(x=>x.count>0&&['leaves','requests','talks','ghar','admissions'].includes(x.key));
     const L={leaves:['Leave requests','چھٹی کی درخواستیں','attendance'],requests:["Parents' requests",'والدین کی درخواستیں','parents'],talks:["Parents' questions",'والدین کے سوال','parents'],admissions:['Admission forms','داخلہ فارم','madrissa'],ghar:['Recordings of the home sabaq','گھر کے سبق کی ریکارڈنگز','ghar']};
-    const dot=el('bellDot'); if(dot&&g.length) dot.style.display='block';
+    const dot=el('bellDot'), N=inbox.total||0; if(dot){ dot.style.display=N?'block':'none'; dot.textContent=N>99?'99+':N; dot.classList.add('num'); }
+    const mr=el('markReadBtn'); if(mr) mr.style.display=N?'':'none';
     const panel=el('bellPanel'); if(!panel||!g.length) return;
-    panel.insertAdjacentHTML('afterbegin', g.map(x=>'<div class="bn-item ibx" data-k="'+x.key+'" style="cursor:pointer;font-weight:700">'+(UR()?L[x.key][1]:L[x.key][0])+' <span class="rchip bad">'+x.count+'</span></div>').join(''));
+    panel.insertAdjacentHTML('afterbegin', g.map(x=>'<div class="bn-item ibx" data-k="'+x.key+'" style="cursor:pointer;font-weight:700">'+(UR()?L[x.key][1]:L[x.key][0])+' <span class="rchip'+((x.new==null?x.count:x.new)?' bad':'')+'">'+x.count+'</span></div>').join(''));
     panel.querySelectorAll('.ibx').forEach(d=>d.onclick=()=>{ const k=d.dataset.k; if(k==='requests'){ ptab='req'; preqs=null; } if(k==='talks'){ ptab='talk'; talkKid=null; talkRows=null; talks=null; } if(k==='ghar'){ document.getElementById('bellPanel').style.display='none'; return window.hudGhar(); } page=L[k][2]; render(); renderNav(); });
   }catch(e){} };
   const _lad2=loadAdminData; loadAdminData=async function(){ await _lad2.apply(this,arguments); loadInbox(); };
