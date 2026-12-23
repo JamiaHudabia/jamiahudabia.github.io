@@ -52,7 +52,15 @@
     <div class="meta" id="v-parent">Version 2.2.1 &middot; takreeban 3 MB</div>
   </section>
 
-  <section class="card">
+  <!-- the private household app: only shown to somebody who was sent the link apps.html?kharch -->
+  <section class="card" id="card-zati" hidden>
+    <h2>Zaati Kharch</h2>
+    <p class="for">Ghar ke samaan ka hisaab. Username aur password admin se milta hai.</p>
+    <a class="btn" id="dl-zati" href="apk/Hudabia-Zati-2.6.0.apk" download>Zaati Kharch app download karein</a>
+    <div class="meta" id="v-zati">takreeban 4 MB</div>
+  </section>
+
+  <section class="card" id="card-how">
     <h3>Install kaise karein</h3>
     <ol>
       <li>Upar app ka button dabayein. File download hogi.</li>
@@ -71,7 +79,11 @@
 (function(){
   var URL_='https://upoegzpuuwrgmcyfgtez.supabase.co/rest/v1/rpc/get_app_version';
   var KEY='sb_publishable_mJNXmVJV90NIFJUNVW_Dig_2wPCQcE_';
-  ['finance','staff','parent'].forEach(function(app){
+  if(/[?&]kharch\b/.test(location.search)){
+    var cs=document.querySelectorAll('.card,.warn'); for(var i=0;i<cs.length;i++) cs[i].hidden=['card-zati','card-how'].indexOf(cs[i].id)<0;
+    document.querySelector('h1').textContent='Zaati Kharch';
+  }
+  ['finance','staff','parent','zati'].forEach(function(app){
     fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify({p_app:app})})
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(d){
