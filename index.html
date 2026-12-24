@@ -3599,55 +3599,59 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
   const TAR={hifz:'شهادة حفظ القرآن الكريم',nazira:'شهادة ناظرة القرآن الكريم',qaida:'شهادة القاعدة النورانية',tajweed:'شهادة التجويد',qiraat:'شهادة القراءات',tarjuma:'شهادة ترجمة القرآن الكريم',tafseer:'شهادة تفسير القرآن الكريم','alim course':'شهادة العالمية','aalima course':'شهادة العالمية'};
   const GAR={mumtaz:'ممتاز','jayyid jiddan':'جيد جدًا',jayyid:'جيد',maqbool:'مقبول'};
   const FLOWER=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><g transform="translate(15 15)">'+[0,60,120,180,240,300].map(a=>'<ellipse rx="3.2" ry="5.6" cy="-6.2" fill="#1E88C8" stroke="#0F5A8C" stroke-width=".5" transform="rotate('+a+')"/>').join('')+'<circle r="2.6" fill="#E59A1E"/></g></svg>');
-  // border, seal and stamp drawn as SVG in a 842 x 595 box (same drawing as the staff app)
-  function sanadSvg(){
-    // printed-style border (image) with an empty centre at x 77-764, y 75-521 of 842x595; layout after the Wifaq shahadah (his photos)
-    const W=842,H=595;
-    let g='<image href="sanad-border.jpg" x="0" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="none"/>';
-    g+='<g fill="#8C7A55" opacity=".06" font-size="10" font-family="\'Noto Nastaliq Urdu\',Amiri,serif">'; for(let y=96,row=0;y<514;y+=20,row++) for(let x=84+(row%2)*40;x<730;x+=120) g+='<text x="'+x+'" y="'+y+'">جامعہ حدیبیہ تعلیم القرآن</text>'; g+='</g>';
-    const seal=(cx,cy,r,col,id)=>'<g fill="none" stroke="'+col+'"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" stroke-width="1.6"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r-4)+'" stroke-width=".8"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*0.56)+'" stroke-width=".8"/></g>'+
-      '<defs><path id="'+id+'a" d="M'+(cx-r*0.8)+' '+cy+' A'+(r*0.8)+' '+(r*0.8)+' 0 0 1 '+(cx+r*0.8)+' '+cy+'"/><path id="'+id+'b" d="M'+(cx-r*0.75)+' '+(cy+r*0.25)+' A'+(r*0.8)+' '+(r*0.8)+' 0 0 0 '+(cx+r*0.75)+' '+(cy+r*0.25)+'"/></defs>'+
-      '<text fill="'+col+'" font-family="Amiri,serif" font-weight="700" font-size="'+(r*0.2)+'" text-anchor="middle"><textPath href="#'+id+'a" startOffset="50%">جامعہ حدیبیہ تعلیم القرآن</textPath></text>'+
-      '<text fill="'+col+'" font-family="Amiri,serif" font-size="'+(r*0.2)+'" text-anchor="middle"><textPath href="#'+id+'b" startOffset="50%">كوجرانواله · باكستان</textPath></text>'+
-      '<text x="'+cx+'" y="'+(cy+r*0.11)+'" fill="'+col+'" font-size="'+(r*0.3)+'" text-anchor="middle">★</text>';
-    g+='<g opacity=".85" transform="rotate(-8 175 459)">'+seal(175,459,24,'#1A3F9A','st')+'</g>';
-    if(typeof LOGO_IMG!=='undefined') g+='<image href="'+LOGO_IMG+'" x="612" y="88" width="132" height="56" preserveAspectRatio="xMaxYMid meet"/>';
-    return '<svg class="s3bg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>';
+  // the certificate is drawn on a 1123 x 794 sheet (A4 landscape), same numbers as the Canva page and the staff app
+  const SM='جامعہ حدیبیہ تعلیم القرآن', SADR='جامعہ حدیبیہ تعلیم القرآن، چغتائی روڈ، زاہد کالونی، سمال انڈسٹریل اسٹیٹ نمبر 1، گوجرانوالہ';
+  const SX=u=>170+(u-20)*0.483, SB=n=>294+(n-1)*39;
+  function sanadSvg(hifz,inside){
+    const nas="font-family=\"'Noto Nastaliq Urdu',Amiri,serif\" direction=\"rtl\"";
+    let g='<rect width="1123" height="794" fill="#FEFAED"/><image href="sanad-border.jpg" width="1123" height="794" preserveAspectRatio="none"/>'+
+      '<rect x="124" y="119.5" width="874.5" height="555" fill="#FEFAED" stroke="#111" stroke-width="2"/><rect x="128.3" y="123.8" width="865.9" height="546.4" fill="none" stroke="#111" stroke-width=".8"/>';
+    let w=''; for(let y=26,r=0;y<546;y+=26,r++) for(let x=(r%2)*78-20;x<926;x+=156) w+='<text x="'+x+'" y="'+y+'">'+SM+'</text>';
+    g+='<svg x="128.8" y="124.3" width="864.9" height="545.4" viewBox="0 0 866 546"><g fill="#8C7A55" opacity=".15" font-size="13" text-anchor="middle" '+nas+'>'+w+'</g></svg>';
+    if(typeof LOGO_IMG!=='undefined') g+='<image href="'+LOGO_IMG+'" x="787" y="154.6" width="160" height="60.8" preserveAspectRatio="xMaxYMid meet"/>';
+    if(hifz) g+='<image href="sanad-title-hifz.png" x="361.2" y="147" width="400" height="111.8"/>';
+    g+=inside;
+    // four places to sign, right to left - no names on purpose
+    ['مهتمم المدرسة','مدير المدرسة','ناظم التعليمات','نائب المدير'].forEach((t,i)=>{ const cx=849.9-i*194.3; g+='<text x="'+cx+'" y="541" font-size="13.2" font-weight="700" text-anchor="middle" '+nas+'>'+t+'</text><line x1="'+(cx-75)+'" x2="'+(cx+75)+'" y1="591" y2="591" stroke="#111" stroke-width=".8" stroke-dasharray="3 1.9"/>'; });
+    g+='<text x="561" y="658" font-size="12" font-weight="700" text-anchor="middle" '+nas+'>'+SADR+'</text>';
+    return '<svg class="s3bg" viewBox="0 0 1123 794" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>';
   }
   function hijriYear(d){ try{ return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z')).replace(/\D/g,''); }catch(e){ return ''; } }
   function sanadHTML(c){
-    const k=(c.course||'').toLowerCase(), son=c.son!==false, nA=c.name_ur||c.name, fA=c.guardian_ur||c.guardian, gk=(c.grade||'').toLowerCase(), hy=hijriYear(c.date_to);
-    const bd=x=>'<bdi>'+x+'</bdi>', v=(x,w)=>'<b'+(w?' style="min-width:'+w+'mm"':'')+'>'+x+'</b>';
-    const M='جامعہ حدیبیہ تعلیم القرآن', hifz=k==='hifz';
-    const what=hifz?'حفظ القرآن الكريم':String(TAR[k]||('شهادة '+(CAR[k]||esc(c.course)))).replace(/^شهادة\s+/,'');
-    const yr=v((hy?bd(hy)+'ھ / ':'')+bd(esc(String(c.date_to).slice(0,4)))+'ء',30);
-    // the wording of the Wifaq shahadah (his photo), with our madrassa in place of Wifaq
-    let t='الحمد لله رب العٰلمين، والصلوٰة والسلام على خاتم النبيين، سيدنا محمد وعلى آله وصحبه اجمعين، وبعد :<br>'+
-      'تشهد إدارة ”'+M+'“ باکستان، بأنّ '+(son?'الطالب':'الطالبة')+' '+v(esc(nA),48)+
-      (fA?' '+(son?'بن':'بنت')+' '+v(esc(fA),40):'')+(c.city?' من '+v(esc(c.city),28):'')+(c.dob?' '+(son?'المولود':'المولودة')+' في عام '+v(bd(esc(String(c.dob).slice(0,4))),20):'')+' '+
-      (hifz?(son?'قد حفظ':'قد حفظت')+' القرآن الكريم كاملاً بظهر القلب مع التجويد':(son?'قد أتمّ':'قد أتمّت')+' '+(CAR[k]||esc(c.course)))+
-      ' في '+v(M+' گوجرانوالہ',50)+' عام '+yr+' '+(son?'ونجح':'ونجحت')+' في '+(hifz?'اختبار الحفظ':'الاختبار')+' المنعقد تحت إشراف المدرسة'+(c.grade?' بتقدير '+v(esc(GAR[gk]||c.grade),24):'')+
-      ' وبناءً على ذلك قرّر مجلس المدرسة '+(son?'منحه':'منحها')+' شهادة '+what+'، ومهتمم المدرسة إذ '+(son?'يمنحه':'يمنحها')+' هذه الشهادة '+(son?'يوصيه':'يوصيها')+' بتقوى الله عزّ وجلّ، وأن '+(son?'يتعاهد':'تتعاهد')+' القرآن الكريم بتلاوته آناء الليل وأطراف النهار، وأن '+(son?'يعمل':'تعمل')+' بتعاليمه، وأن '+(son?'يعلّمه':'تعلّمه')+' غيره، والله الموفّق.';
-    const iss=c.issued_on||c.date_to;
-    const top=hifz?'<img class="s3tim" src="sanad-title-hifz.png" alt="شهادة حفظ القرآن الكريم">':'<div class="s3in"><div class="s3bis">بسم الله الرحمن الرحيم</div><div class="s3ti">'+(TAR[k]||('شهادة إتمام '+(CAR[k]||esc(c.course))))+'</div></div>';
-    return '<div class="sanad3" style="-webkit-print-color-adjust:exact;print-color-adjust:exact">'+sanadSvg()+
-      (c.verify_code?'<div class="s3qr"><div data-q="https://jamiahudabia.github.io/sanad.html?n='+esc(c.no)+'&c='+esc(c.verify_code)+'"></div></div>':'')+top+
-      '<div class="s3bo">'+t+'</div>'+
-      '<div class="s3sg"><div><span>مهتمم المدرسة</span><em></em><small>محمد عمر چغتائی</small></div><div><span>ناظم التعليمات</span><em></em><small>&nbsp;</small></div><div><span>المدرّس</span><em></em><small>'+esc(c.teacher||'')+'</small></div><div><span>ختم المدرسة</span><em></em><small>&nbsp;</small></div></div>'+
-      '<div class="s3ft"><span>رقم الشهادة '+v(bd(esc(c.no)),22)+'</span><span>محل الإصدار '+v('گوجرانوالہ',26)+'</span><span>التاريخ '+v(bd(day(iss)),26)+'</span></div></div>';
+    const k=(c.course||'').toLowerCase(), son=c.son!==false, nA=c.name_ur||c.name, fA=c.guardian_ur||c.guardian, hy=hijriYear(c.date_to), gy=String(c.date_to||'').slice(0,4), by=String(c.dob||'').slice(0,4);
+    const hifz=k==='hifz', printed=hifz&&son, ed=x=>String(x).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+    const am="font-family=\"Amiri,serif\" direction=\"rtl\"", nas="font-family=\"'Noto Nastaliq Urdu',Amiri,serif\" direction=\"rtl\"", tm="font-family=\"'Times New Roman',Tinos,serif\"";
+    // a filled-in value on its dotted blank: centre and room in units of the printed line; long names shrink to fit (fitSanad)
+    const val=(t,n,u0,u1,size,font,dy)=>t?'<text x="'+SX((u0+u1)/2).toFixed(1)+'" y="'+(SB(n)-1.5+(dy||0))+'" font-size="'+size+'" font-weight="700" text-anchor="middle" data-w="'+((u1-u0-14)*0.483).toFixed(1)+'" '+font+'>'+esc(t)+'</text>':'';
+    let inside='', html='';
+    if(printed){
+      // the wording itself is the original print (picture); only the values are typed
+      const nm=String(nA||'');
+      inside='<image href="sanad-body-hifz.png" x="170" y="'+(SB(1)-52*0.483).toFixed(2)+'" width="782.5" height="230.7"/>'+
+        val('”'+SM+'“',2,1075,1417,16,am)+(nm.length>24?val(nm,2,44,736,16.5,am):val(nm,2,440,736,16.5,am))+val(fA,3,1186,1572,16.5,am)+val(c.city,3,861,1103,16.5,am)+val(by,3,486,682,15,tm)+
+        val(SM,4,820,1256,16.5,am)+val('گوجرانوالہ',4,560,820,16.5,am)+val(gy?gy+'ء':'',4,300,476,13,tm+' direction="rtl"')+val(hy?ed(hy)+'ھ':'',4,300,476,12,am,16);
+    } else {
+      // girls and the other courses: the same wording typed (the printed one is written for a boy who finished Hifz)
+      const bd=x=>'<bdi>'+x+'</bdi>', v=(x,w)=>'<b'+(w?' style="min-width:'+w+'px"':'')+'>'+x+'</b>', what=hifz?'حفظ القرآن الكريم':String(TAR[k]||('شهادة '+(CAR[k]||esc(c.course)))).replace(/^شهادة\s+/,'');
+      if(!hifz||!son) inside=hifz?'':'<text x="561" y="172" font-size="15" fill="#1E5A3A" text-anchor="middle" '+am+'>بسم الله الرحمن الرحيم</text><text x="561" y="232" font-size="50" font-weight="700" fill="#1E5A3A" text-anchor="middle" data-w="470" font-family="\'Aref Ruqaa\',Amiri,serif" direction="rtl">'+(TAR[k]||('شهادة إتمام '+(CAR[k]||esc(c.course))))+'</text>';
+      html='<div class="s3bo">الحمد لله ربّ العٰلمين، والصلوٰة والسلام على خاتم النبيّين، سيّدنا محمّد وعلىٰ اٰله وصحبه اجمعين، وبعد :<br>'+
+        'تشهد رئاسة ”'+SM+'“ باكستان، بأنّ '+(son?'الطالب':'الطالبة')+' '+v(esc(nA),190)+(fA?' '+(son?'بن':'بنت')+' '+v(esc(fA),170):'')+(c.city?' من '+v(esc(c.city),100):'')+(by?' '+(son?'المولود':'المولودة')+' في عام '+v(bd(esc(by)),70):'')+' '+
+        (hifz?(son?'قد حفظ':'قد حفظت')+' القرآن الكريم كاملاً بظهر القلب مع التجويد':(son?'قد أتمّ':'قد أتمّت')+' '+(CAR[k]||esc(c.course)))+
+        ' في '+v(SM+' گوجرانوالہ',250)+' عام '+v((hy?bd(hy)+'ھ / ':'')+bd(esc(gy))+'ء',120)+' وبناءً على ذلك قرّر مجلس المدرسة '+(son?'منحه':'منحها')+' شهادة '+what+'، ورئيس المدرسة إذ '+(son?'يمنحه':'يمنحها')+' هذه الشهادة '+(son?'يوصيه':'يوصيها')+' بتقوى الله عزّ وجلّ، وأن '+(son?'يتعاهد':'تتعاهد')+' القرآن الكريم '+(son?'بتلاوته':'بتلاوته')+' آناء الليل وأطراف النهار، وأن '+(son?'يعمل':'تعمل')+' بتعاليمه، وأن '+(son?'يعلّمه':'تعلّمه')+' غيره، والله الموفّق.</div>';
+    }
+    const ltr=x=>'<tspan direction="ltr" unicode-bidi="isolate" '+tm+' font-weight="700">'+esc(x)+'</tspan>';
+    inside+='<text x="939" y="624" font-size="13.2" text-anchor="start" '+nas+'>رقم الشهادة\u00A0\u00A0\u00A0'+ltr(c.no)+'</text><text x="554" y="624" font-size="13.2" text-anchor="middle" '+nas+'>محل الإصدار\u00A0\u00A0\u00A0<tspan font-weight="700">گوجرانوالہ</tspan></text><text x="172" y="624" font-size="13.2" text-anchor="end" '+nas+'>التاريخ\u00A0\u00A0\u00A0'+ltr(day(c.issued_on||c.date_to))+'</text>';
+    return '<div class="sanad3" style="-webkit-print-color-adjust:exact;print-color-adjust:exact">'+sanadSvg(hifz,inside)+html+
+      (c.verify_code?'<div class="s3qr"><div data-q="https://jamiahudabia.github.io/sanad.html?n='+esc(c.no)+'&c='+esc(c.verify_code)+'"></div></div>':'')+'</div>';
   }
-  function oldSanadHTML(c){
-    const nU=c.name_ur||c.name, gU=c.guardian_ur||c.guardian, rel=c.son?'ولد':'بنت', cu=CUR[(c.course||'').toLowerCase()]||c.course, gr=c.grade?(GUR[c.grade.toLowerCase()]||c.grade):'';
-    const en=`This is to certify that ${esc(c.name)}${c.guardian?` ${c.son?'s/o':'d/o'} ${esc(c.guardian)}`:''} has completed ${esc(c.course)} at Jamia Hudabia${c.date_from?` from ${day(c.date_from)}`:''} to ${day(c.date_to)}${c.grade?` with grade ${esc(c.grade)}`:''}.`;
-    return `<div class="sanad"><div class="b1"></div><div class="b2"></div><div class="ur t1">بسم اللہ الرحمن الرحیم</div>${typeof LOGO_IMG!=='undefined'?`<img src="${LOGO_IMG}" alt="">`:''}<div class="ur t2">سندِ تکمیل</div><div class="t3">CERTIFICATE OF COMPLETION</div>
-      <div class="ur body">تصدیق کی جاتی ہے کہ <b>${esc(nU)}</b>${gU?` ${rel} ${esc(gU)}`:''} نے ${c.date_from?day(c.date_from)+' سے ':''}${day(c.date_to)} تک جامعہ ہدابیہ میں <b>${esc(cu)}</b> مکمل کیا${gr?` اور درجہ <b style="color:#B8860B">${esc(gr)}</b> حاصل کیا`:''}۔<br><span style="font-size:14px;color:#0D6B4B">اللہ تعالیٰ علم و عمل میں برکت عطا فرمائے۔ آمین</span></div>
-      <div class="en">${en}</div>
-      <div class="signs"><div class="sg"><span class="ur">دستخط</span><br><b>Omer Chugtai Saab</b></div><div class="seal ur">مہر</div><div class="sg"><span class="ur">دستخط استاد</span><br><b>${esc(c.teacher||'')}</b></div></div>
-      <div class="foot"><span>Sanad No. ${esc(c.no)}</span><span>Tareekh: ${day(c.issued_on)}</span></div></div>`;
-  }
-  function printSanad(c,how){ if(!how) return hudPhoto.ask(()=>printSanad(c,'photo'),()=>printSanad(c,'print')); const p=el('sanadPrint'); p.innerHTML=sanadHTML(c); p.querySelectorAll('[data-q]').forEach(d=>{ if(window.QRCode) new QRCode(d,{text:d.dataset.q,width:120,height:120,correctLevel:QRCode.CorrectLevel.M}); });
-    if(how==='photo'){ p.style.cssText='display:block;position:absolute;left:-9999px;top:0'; setTimeout(async()=>{ await hudPhoto.of([p.firstElementChild],'Sanad-'+(c.no||''),2); p.style.cssText=''; p.innerHTML=''; },400); return; }
-    document.body.classList.add('sanadprint'); setTimeout(()=>{ window.print(); setTimeout(()=>document.body.classList.remove('sanadprint'),500); },300); }
+  function fitSanad(p){ p.querySelectorAll('text[data-w]').forEach(t=>{ const w=+t.dataset.w; for(let i=0;i<14&&t.getComputedTextLength()>w;i++) t.setAttribute('font-size',(+t.getAttribute('font-size')*0.95).toFixed(2)); });
+    const b=p.querySelector('.s3bo'); if(b) for(let f=20;f>13&&b.scrollHeight>b.clientHeight+2;f-=0.5){ b.style.fontSize=f+'px'; b.style.lineHeight=(f*1.9)+'px'; } }
+  async function printSanad(c,how){ if(!how) return hudPhoto.ask(()=>printSanad(c,'photo'),()=>printSanad(c,'print')); const p=el('sanadPrint'); p.innerHTML=sanadHTML(c); p.querySelectorAll('[data-q]').forEach(d=>{ if(window.QRCode) new QRCode(d,{text:d.dataset.q,width:720,height:720,correctLevel:QRCode.CorrectLevel.H}); });
+    if(how!=='photo') document.body.classList.add('sanadprint'); const pre=[...p.querySelectorAll('image')].map(i=>i.getAttribute('href')).filter(h=>h&&!h.startsWith('data:')).map(h=>new Promise(r=>{ const m=new Image(); m.onload=m.onerror=r; m.src=h; }));
+    p.style.cssText='display:block;position:absolute;left:-9999px;top:0'; try{ await Promise.race([Promise.all([...pre,document.fonts.load("700 16px Amiri",'محمد'),document.fonts.load("700 13px 'Noto Nastaliq Urdu'",'محمد')]),new Promise(r=>setTimeout(r,6000))]); }catch(e){} fitSanad(p);
+    if(how==='photo'){ await hudPhoto.of([p.firstElementChild],'Sanad-'+(c.no||''),2.2); p.style.cssText=''; p.innerHTML=''; return; }
+    p.style.cssText='';
+    setTimeout(()=>{ window.print(); setTimeout(()=>document.body.classList.remove('sanadprint'),500); },300); }
   function sanadPage(){
     if(!admin()) return `<div class="card">${T('','Only an admin can give certificates.','صرف ایڈمن سند دے سکتا ہے۔')}</div>`;
     if(certs===null){ rpc('cert_list',{}).then(d=>{ certs=d||[]; if(page==='sanad') render(); }).catch(()=>{ certs=[]; }); }
@@ -3659,11 +3663,9 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
       <label>${T('','Father','والد')}</label><input id="cfG"><label>${T('','Father (Urdu)','والد (اردو)')}</label><input id="cfGu">
       <label>${T('','Course','کورس')}</label><input id="cfC" list="cfCl"><datalist id="cfCl">${Object.keys(CUR).map(k=>`<option value="${k.replace(/\b\w/g,x=>x.toUpperCase())}">`).join('')}</datalist>
       <div class="grid2"><div><label>${T('','From','کب سے')}</label><input id="cfF" type="date"></div><div><label>${T('','To','کب تک')}</label><input id="cfT" type="date" value="${today()}"></div></div>
-      <label>${T('','Teacher (in Urdu, printed on the certificate)','استاد کا نام (اردو میں، سند پر یہی چھپے گا)')}</label><input id="cfTe" dir="rtl">
       <div class="grid2"><div><label>${T('','Date of birth (optional)','تاریخ پیدائش (ضروری نہیں)')}</label><input id="cfDob" type="date"></div><div><label>${T('','City (Arabic/Urdu)','شہر (عربی/اردو)')}</label><input id="cfCity" value="كوجرانواله"></div></div>
-      <label>${T('','Grade (optional)','درجہ (ضروری نہیں)')}</label><select id="cfGr"><option value="">—</option>${['Mumtaz','Jayyid Jiddan','Jayyid','Maqbool'].map(g=>`<option>${g}</option>`).join('')}</select>
       <div id="cfErr" style="color:var(--bad);margin-top:8px"></div><button class="btn" id="cfSave" style="margin-top:12px">${T('','Make certificate','سند بنائیں')}</button></div>`;
-    return `<h2 class="page-title">${T('','Certificates (Sanad)','اسناد')}</h2><p class="page-sub">${T('','For a child who completed a course. Print, then the teacher and Omer Chugtai Saab sign with a pen.','کورس مکمل ہونے پر۔ پرنٹ کے بعد استاد اور عمر چغتائی صاحب قلم سے دستخط کریں۔')}</p>
+    return `<h2 class="page-title">${T('','Certificates (Sanad)','اسناد')}</h2><p class="page-sub">${T('','For a child who completed a course. Print, then mohtamim, principal, nazim-e-taleemat and vice principal sign with a pen.','کورس مکمل ہونے پر۔ پرنٹ کے بعد مہتمم، پرنسپل، ناظم تعلیمات اور وائس پرنسپل قلم سے دستخط کریں۔')}</p>
       <button class="btn" id="cfNew">+ ${T('','New certificate','نئی سند')}</button>`+
       (certs===null?`<div class="card">…</div>`:certs.length?`<div class="card">${certs.map((c,i)=>`<div class="hskid"><div style="flex:1"><b>#${esc(c.no)} ${esc(c.name)}</b><br><small style="color:var(--muted)">${esc(c.course)} · ${day(c.date_from)||'?'} - ${day(c.date_to)}</small></div><button class="btn secondary small cfPr" data-i="${i}">${T('','Print','پرنٹ')}</button> <button class="btn secondary small cfEd" data-i="${i}">${T('','Change','بدلیں')}</button> <button class="btn secondary small cfDel" data-i="${i}" style="color:var(--bad)">${T('','Delete','مٹائیں')}</button></div>`).join('')}</div>`:`<div class="card">${T('','No certificate given yet.','ابھی کوئی سند نہیں دی گئی۔')}</div>`);
   }
@@ -3673,7 +3675,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     document.querySelectorAll('.cfPr').forEach(b=>b.onclick=()=>printSanad(certs[+b.dataset.i]));
     document.querySelectorAll('.cfEd').forEach(b=>b.onclick=()=>{ certForm=Object.assign({},certs[+b.dataset.i]); render(); });
     if(certForm&&typeof certForm==='object'){ const c=certForm, sv2=(id,x)=>{ const e=el(id); if(e) e.value=x==null?'':x; };
-      sv2('cfKid',c.student_id||''); sv2('cfN',c.name); sv2('cfNu',c.name_ur); sv2('cfG',c.guardian); sv2('cfGu',c.guardian_ur); sv2('cfSon',c.son===false?'0':'1'); sv2('cfC',c.course); sv2('cfF',c.date_from); sv2('cfT',c.date_to); sv2('cfTe',c.teacher); sv2('cfGr',c.grade||''); sv2('cfDob',c.dob); sv2('cfCity',c.city); const kk=el('cfKid'); if(kk) kk.disabled=true; }
+      sv2('cfKid',c.student_id||''); sv2('cfN',c.name); sv2('cfNu',c.name_ur); sv2('cfG',c.guardian); sv2('cfGu',c.guardian_ur); sv2('cfSon',c.son===false?'0':'1'); sv2('cfC',c.course); sv2('cfF',c.date_from); sv2('cfT',c.date_to); sv2('cfDob',c.dob); sv2('cfCity',c.city); const kk=el('cfKid'); if(kk) kk.disabled=true; }
     document.querySelectorAll('.cfDel').forEach(b=>b.onclick=async()=>{ const c=certs[+b.dataset.i]; if(!confirm(T('','Delete certificate #'+c.no+'? Its QR will then say "not real".','سند نمبر '+c.no+' مٹا دیں؟ اس کا QR پھر "اصلی نہیں" دکھائے گا۔'))) return; try{ await rpc('cert_delete',{p_id:c.id}); certs=null; render(); }catch(e){ alert(errText(e)); } });
     const kid=el('cfKid'); if(kid) kid.onchange=()=>{ const s=students.find(x=>x.id===kid.value); if(!s) return;
       el('cfN').value=s.name||''; el('cfNu').value=s.name_ur||''; el('cfG').value=s.guardian||''; el('cfGu').value=s.guardian_ur||'';
@@ -3683,7 +3685,7 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
     const sv=el('cfSave'); if(sv) sv.onclick=async()=>{ const v=id=>el(id).value.trim(); const err=el('cfErr'); err.textContent='';
       if(!v('cfN')||!v('cfNu')||!v('cfC')||!v('cfT')){ err.textContent=T('','Write the name (also in Urdu), course and end date.','نام (اردو میں بھی)، کورس اور آخری تاریخ لکھیں۔'); return; }
       sv.disabled=true;
-      try{ const ed=(certForm&&typeof certForm==='object')?certForm:null; const c=await rpc(ed?'cert_update':'cert_issue_v2',{...(ed?{p_id:ed.id}:{p_student:v('cfKid')||null}),p_dob:v('cfDob')||null,p_city:v('cfCity'),p_course:v('cfC'),p_from:v('cfF')||null,p_to:v('cfT'),p_teacher:v('cfTe'),p_grade:v('cfGr')||null,p_son:v('cfSon')==='1',p_name:v('cfN'),p_name_ur:v('cfNu'),p_guardian:v('cfG'),p_guardian_ur:v('cfGu')});
+      try{ const ed=(certForm&&typeof certForm==='object')?certForm:null; const c=await rpc(ed?'cert_update':'cert_issue_v2',{...(ed?{p_id:ed.id}:{p_student:v('cfKid')||null}),p_dob:v('cfDob')||null,p_city:v('cfCity'),p_course:v('cfC'),p_from:v('cfF')||null,p_to:v('cfT'),p_teacher:ed?(ed.teacher||null):null,p_grade:ed?(ed.grade||null):null,p_son:v('cfSon')==='1',p_name:v('cfN'),p_name_ur:v('cfNu'),p_guardian:v('cfG'),p_guardian_ur:v('cfGu')});
         certs=null; certForm=false; render(); printSanad(c);
       }catch(e){ err.textContent=errText(e); sv.disabled=false; } };
   }
@@ -3709,20 +3711,10 @@ document.documentElement.addEventListener('pointerleave',function(){cg.classList
 .sanad3{width:297mm;height:210mm;position:relative;background:#FEFAED;color:#000;overflow:hidden;font-family:'Noto Nastaliq Urdu','Amiri',serif;box-sizing:border-box}
 .sanad3 .s3bg{position:absolute;inset:0;width:100%;height:100%}
 .sanad3 bdi{unicode-bidi:isolate;direction:ltr;font-family:'Times New Roman',serif}
-.sanad3 .s3qr{position:absolute;left:33.5mm;top:31mm;background:#fff;padding:1mm;line-height:0}
-.sanad3 .s3qr img,.sanad3 .s3qr canvas{width:18mm!important;height:18mm!important}
-.sanad3 .s3tim{position:absolute;left:50%;transform:translateX(-50%);top:28mm;width:128mm}
-.sanad3 .s3in{position:absolute;left:60mm;right:60mm;top:29mm;text-align:center;direction:rtl}
-.sanad3 .s3bis{font-family:'Amiri',serif;font-size:14px;color:#1E5A3A}
-.sanad3 .s3ti{font-family:'Aref Ruqaa','Amiri',serif;font-size:58px;font-weight:700;line-height:1.2;color:#1E5A3A}
-.sanad3 .s3bo{position:absolute;left:35mm;right:35mm;top:66mm;direction:rtl;font-size:20px;line-height:2.3;text-align:justify;text-align-last:right}
-.sanad3 .s3bo b,.sanad3 .s3ft b{display:inline-block;text-align:center;border-bottom:1px dotted #333;padding:0 4mm;font-weight:700;line-height:1.6}
-.sanad3 .s3sg{position:absolute;top:144mm;left:33mm;right:33mm;display:flex;direction:rtl}
-.sanad3 .s3sg div{flex:1;text-align:center}
-.sanad3 .s3sg span{display:block;font-size:14px;font-weight:700}
-.sanad3 .s3sg em{display:block;height:9mm}
-.sanad3 .s3sg small{display:block;font-size:12px;font-weight:700}
-.sanad3 .s3ft{position:absolute;top:173mm;left:38mm;right:38mm;display:flex;justify-content:space-between;direction:rtl;font-size:14px}
+.sanad3 .s3qr{position:absolute;left:43.6mm;top:37mm;width:24mm;height:24mm;box-sizing:border-box;background:#fff;border:.25mm solid #111;padding:1.9mm;line-height:0}
+.sanad3 .s3qr img,.sanad3 .s3qr canvas{width:20mm!important;height:20mm!important;image-rendering:pixelated}
+.sanad3 .s3bo{position:absolute;left:46mm;right:46mm;top:70.5mm;height:62mm;direction:rtl;font-family:'Amiri',serif;font-size:20px;line-height:38px;text-align:justify;text-align-last:right}
+.sanad3 .s3bo b{display:inline-block;text-align:center;border-bottom:1px dotted #333;padding:0 3mm;font-weight:700;line-height:1.5}
 .sanad2{width:297mm;height:210mm;box-sizing:border-box;position:relative;background:#FFFDF5;color:#222;overflow:hidden;font-family:'Amiri','Traditional Arabic','Times New Roman',serif}
 .sanad2 .bd1{position:absolute;inset:4mm;border:7mm solid transparent;border-image:repeating-radial-gradient(circle at 50% 50%,#1E88C8 0 2.2mm,#0F5A8C 2.2mm 2.6mm,#fffdf5 2.6mm 3.4mm) 30 round}
 .sanad2 .bd2{position:absolute;inset:12.5mm;border:3.5mm dotted #E59A1E}

@@ -44,7 +44,7 @@ fetch(URL_,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Conte
   var rows=[['Sanad No.',esc(d.no)],['Naam / نام',esc(d.name)+(d.name_ur?'<br><span class="ur">'+esc(d.name_ur)+'</span>':'')],
     ['Walid / والد',esc(d.guardian||'')+(d.guardian_ur?'<br><span class="ur">'+esc(d.guardian_ur)+'</span>':'')],
     ['Course / کورس',esc(d.course)],['Muddat / مدت',(d.from?day(d.from)+' – ':'')+day(d.to)],
-    ['Darja / درجہ',esc(d.grade||'—')],['Ustaad / استاد',esc(d.teacher||'—')],['Jaari hui / تاریخ',day(d.issued_on)]];
+    ['Jaari hui / تاریخ',day(d.issued_on)]];
   out.innerHTML='<div class="ok">✓ Asli certificate<br><span class="ur">یہ سند اصلی ہے</span></div>'+
     (d.photo&&/^data:image\/(jpeg|png|webp);base64,/.test(d.photo)?'<img class="photo" alt="" src="'+d.photo+'">':'')+
     '<table>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join('')+'</table>'+
