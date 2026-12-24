@@ -1179,7 +1179,7 @@ function render(){
   if(page==='scan') root.innerHTML = canAtt() ? renderScanPage() : renderAdminLogin();
   if(page==='faces') root.innerHTML = (adminOK && userRole==='admin') ? renderFacesPage() : renderAdminLogin();
   if(page==='fees') root.innerHTML = (adminOK && userRole==='admin') ? renderFeesPage() : renderAdminLogin();
-  if(page==='staff') root.innerHTML = canAtt() ? renderStaffPage() : renderAdminLogin();
+  if(page==='staff') root.innerHTML = canAtt()&&!isTeacher() ? renderStaffPage() : renderAdminLogin();
   if(page==='cards') root.innerHTML = renderCards();
   if(page==='leave') root.innerHTML = renderLeavePage();
   if(page==='hifz') root.innerHTML = renderHifzPage();
@@ -1200,7 +1200,7 @@ function render(){
   if(page==='scan' && canAtt()) bindScanEvents();
   if(page==='faces' && adminOK && userRole==='admin') bindFacesEvents();
   if(page==='fees' && adminOK && userRole==='admin') feesMount();
-  if(page==='staff' && canAtt()) staffMount();
+  if(page==='staff' && canAtt() && !isTeacher()) staffMount();
   if(page==='reports' && canRep()) bindReportEvents();
   if(page==='team' && adminOK && userRole==='admin') bindTeamEvents();
   if(page==='rozana' && adminOK && userRole==='admin') bindMadRozana();
@@ -2146,7 +2146,7 @@ function navItems(){
   if(STAFF_APP && !adminOK) return [['admin',XL().loginNav,'home']];
   if(STAFF_APP && adminOK && !isTeacher()) return [['admin',XL().dash,'home'],['madrissa',t().nav.madrissa,'madrissa'],['reports',t().nav.reports,'reports'],['rozana',lang==='ur'?'روزانہ':'Daily','progress'],['madad',lang==='ur'?'کیسے کریں؟':'How to','check'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results'],['naya',newsLabel(),'check']];
   if(isTeacher()){
-    const it=[]; if(canAtt()) it.push(['attendance',t().nav.attendance,'attendance']); if(canAtt()) it.push(['scan',t().nav.scan,'scan']); if(canAtt()) it.push(['staff',lang==='ur'?'عملہ':'Staff','team']); if(canAtt()) it.push(['hifz',t().nav.hifz,'hifz']); if(canRep()) it.push(['reports',t().nav.reports,'reports']); if(it.length) it.push(['naya',newsLabel(),'check']); return it;
+    const it=[]; if(canAtt()) it.push(['attendance',t().nav.attendance,'attendance']); if(canAtt()) it.push(['scan',t().nav.scan,'scan']); if(canRep()) it.push(['hifz',t().nav.hifz,'hifz']); if(canRep()) it.push(['reports',t().nav.reports,'reports']); if(it.length) it.push(['naya',newsLabel(),'check']); return it;
   }
   return [['home',t().nav.home,'home'],['madrissa',t().nav.madrissa,'madrissa']].concat(adminOK?[['reports',t().nav.reports,'reports'],['rozana',lang==='ur'?'روزانہ':'Daily','progress'],['madad',lang==='ur'?'کیسے کریں؟':'How to','check'],['team',t().nav.team,'team'],['scan',t().nav.scan,'scan'],['faces',FL().nav,'faces'],['fees',lang==='ur'?'فیس':'Fees','results'],['staff',lang==='ur'?'عملہ':'Staff','team'],['hifz',t().nav.hifz,'hifz'],['results',t().nav.results,'results']]:[]).concat([['check',t().nav.check,'check'],['progress',t().nav.progress,'progress'],['leave',t().nav.leave,'leave'],['mycontrib',t().nav.mycontrib,'mycontrib'],['naya',newsLabel(),'check']]);
 }
