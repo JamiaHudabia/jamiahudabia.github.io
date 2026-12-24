@@ -46,6 +46,10 @@
   <li><strong>SMS:</strong> the madrassa may send an SMS to the registered phone number about a child's attendance, a receipt for a fee or donation, or a fee that is still due. It is sent from the madrassa's own phone and SIM; the numbers are not given to any other company. Tell the madrassa if you do not want these SMS.</li>
   <li><strong>Error reports:</strong> if an app or this website stops working because of a fault, a technical report (app version, phone model, Android version and the place of the fault in the program) is sent to our own server so that it can be repaired. It contains no passwords and no phone numbers.</li>
   <li><strong>Children who leave:</strong> when a child leaves the madrassa the record (attendance, fees, reports, results) is kept so that it can be shown or restored later; the face data and the parents' login are deleted. A parent can ask the madrassa to erase the record.</li>
+  <li><strong>The child's record:</strong> date of birth, home address, whom to call in an emergency, an illness or allergy the madrassa must know about, blood group, B-Form number and father's CNIC number, who may pick up the child, notes about behaviour, and books lent. Only the madrassa's admins see the B-Form and CNIC numbers; teachers see the rest for the children of their own classes.</li>
+  <li><strong>Visitors:</strong> name, phone number (if given), reason and time of a visit, and who picked up a child and when.</li>
+  <li><strong>Payments sent online:</strong> when a parent or donor tells us that money was sent, we keep the amount, the account it was sent to and the transaction number. No card numbers, bank passwords or PINs are ever asked for; the payment itself is made in your own bank or wallet app.</li>
+  <li><strong>QR codes:</strong> whoever holds a child's card can scan it and see the child's name, father's name, class, photo, attendance and lessons, but no phone number, address or fees. Whoever holds a donation receipt can scan it and see that donor's own receipts. If a card is lost, tell the madrassa: a new card gets a new code and the old one stops working.</li>
   <li><strong>Leave requests</strong> sent by parents (student code, dates, reason).</li>
   <li><strong>Admission applications:</strong> child's name, date of birth, class, B-Form number, father's name and CNIC number, address, phone number and previous schooling, as entered by the person applying.</li>
 </ul>
@@ -54,14 +58,14 @@
 <p>Only to run the madrassa and masjid: attendance, reports, fees, results, receipts, prayer times and announcements, and to inform parents about their own child. We do not sell data. We do not use it for advertising, profiling or tracking.</p>
 
 <h2>4. Camera</h2>
-<p>The camera is used only for scanning ID-card QR codes and for the optional face scan. Camera images are processed on the device. Only the face template (numbers) is sent to the server, and only for people whose guardians have consented. You can use the app without the camera.</p>
+<p>The camera is used only for scanning QR codes (a child's card, a receipt, the parents' login card) and, in the staff app, for the optional face scan. While a QR code is scanned no picture is saved or sent. Camera images are processed on the device. Only the face template (numbers) is sent to the server, and only for people whose guardians have consented. You can use the app without the camera.</p>
 <p><strong>Microphone:</strong> it is used only while you press the record button, for a parent's question, the madrassa's answer, a test report, the sabaq recited at home, or to find an ayah and be tested by reciting. A recording can be listened to before it is sent.</p>
 
 <h2>5. Who can see the data</h2>
 <ul>
   <li>Administrators see everything needed to run the madrassa.</li>
   <li>Teachers see only the students and pages their account is allowed to use.</li>
-  <li>Parents see only their own child, using a code made from the roll number and the last digits of the registered phone number, or a private link sent to them. Full lesson reports are available only through that private link.</li>
+  <li>Parents see only their own child, using a code made from the roll number and the last digits of the registered phone number, a private link sent to them, the QR on the child's card, or the family's login.</li>
   <li>Finance staff see finance data only if given that permission.</li>
 </ul>
 <p>We do not share personal data with other organisations, except our service providers (Supabase for hosting, see Section 6, and Google Firebase for delivering app notifications), or when the law requires it.</p>
@@ -70,7 +74,7 @@
 <p>Data is stored in a managed database (Supabase) with access limited by roles. Connections use HTTPS. Database tables are not directly accessible from the internet; the app can only perform actions that the server checks for permission. Accounts lock after repeated wrong passwords, and staff can turn on two-step verification. No system is perfectly secure, but we work to keep the data protected.</p>
 
 <h2>7. Offline use</h2>
-<p>To work without internet, the app keeps a temporary copy of pages you recently viewed on your own device. This copy is separate for each user and is erased when you log out.</p>
+<p>To work without internet, the app keeps a temporary copy of pages you recently viewed on your own device. This copy is separate for each user and is erased when you log out. Attendance that a teacher marks without internet waits in that phone and is sent as soon as there is internet.</p>
 
 <h2>8. Children</h2>
 <p>The data about children is entered and managed by the madrassa with the knowledge of their parents or guardians. Children do not create accounts. At home they use the login card that the madrassa gives to their family, with the knowledge of their parents, to read the Quran, record their sabaq and see their points. There is no chat: children cannot write or speak to each other, they can only choose an ayah of the Quran to send.</p>
@@ -106,6 +110,10 @@
   <li><strong>ایس ایم ایس:</strong> مدرسہ درج فون نمبر پر بچے کی حاضری، فیس یا عطیے کی رسید اور باقی فیس کی یاد دہانی کا ایس ایم ایس بھیج سکتا ہے۔ یہ پیغام مدرسے کے اپنے فون اور سم سے جاتا ہے، کسی اور کمپنی کو نمبر نہیں دیا جاتا۔ ایس ایم ایس بند کروانے کے لیے مدرسے کو بتا دیں۔</li>
   <li><strong>خرابی کی رپورٹ:</strong> اگر کوئی ایپ یا یہ ویب سائٹ کسی خرابی کی وجہ سے رک جائے تو ایک تکنیکی رپورٹ (ایپ کا ورژن، فون کا ماڈل، اینڈرائیڈ ورژن اور پروگرام میں خرابی کی جگہ) ہمارے اپنے سرور پر آتی ہے تاکہ اسے ٹھیک کیا جا سکے۔ اس میں پاس ورڈ یا فون نمبر نہیں ہوتے۔</li>
   <li><strong>مدرسہ چھوڑنے والے بچے:</strong> بچہ مدرسہ چھوڑ جائے تو اس کا ریکارڈ (حاضری، فیس، رپورٹیں، نتیجے) محفوظ رہتا ہے تاکہ بعد میں دکھایا یا واپس لایا جا سکے؛ چہرے کا ڈیٹا اور والدین کا لاگ ان مٹا دیا جاتا ہے۔ والدین ریکارڈ مٹانے کا کہہ سکتے ہیں۔</li>
+  <li><strong>بچے کا ریکارڈ:</strong> تاریخِ پیدائش، گھر کا پتہ، ایمرجنسی میں کس کو کال کریں، بیماری یا الرجی جس کا مدرسہ کو پتہ ہونا چاہیے، خون کا گروپ، ب فارم اور والد کا شناختی کارڈ نمبر، کون بچہ لے جا سکتا ہے، رویے کے نوٹ اور دی گئی کتابیں۔ ب فارم اور شناختی کارڈ نمبر صرف ایڈمن دیکھتے ہیں؛ باقی استاد صرف اپنی کلاس کے بچوں کا دیکھتے ہیں۔</li>
+  <li><strong>آنے جانے والے:</strong> نام، فون نمبر (اگر دیں)، آنے کی وجہ اور وقت، اور بچے کو کون کب لے گیا۔</li>
+  <li><strong>آن لائن بھیجے گئے پیسے:</strong> والدین یا ڈونر بتائیں کہ پیسے بھیج دیے تو ہم رقم، اکاؤنٹ اور ٹرانزیکشن نمبر رکھتے ہیں۔ کارڈ نمبر، بینک کا پاس ورڈ یا پن کبھی نہیں مانگا جاتا؛ پیسے آپ اپنی بینک یا والٹ ایپ سے ہی بھیجتے ہیں۔</li>
+  <li><strong>کیو آر کوڈ:</strong> جس کے ہاتھ میں بچے کا کارڈ ہو وہ اسے اسکین کر کے بچے کا نام، والد کا نام، کلاس، تصویر، حاضری اور سبق دیکھ سکتا ہے، مگر فون نمبر، پتہ یا فیس نہیں۔ جس کے ہاتھ میں چندے کی رسید ہو وہ اسی ڈونر کی رسیدیں دیکھ سکتا ہے۔ کارڈ گم ہو جائے تو مدرسے کو بتائیں: نئے کارڈ کا نیا کوڈ بنتا ہے اور پرانا کام نہیں کرتا۔</li>
   <li><strong>داخلہ درخواست:</strong> بچے کا نام، تاریخِ پیدائش، کلاس، ب فارم نمبر، والد کا نام اور شناختی کارڈ نمبر، پتہ، فون نمبر اور سابقہ تعلیم، جو درخواست دینے والا خود لکھتا ہے۔</li>
 </ul>
 
@@ -113,7 +121,7 @@
 <p>صرف مدرسے اور مسجد کے کام کے لیے: حاضری، رپورٹ، فیس، نتیجہ، رسید، نماز کے اوقات اور اعلانات، اور والدین کو ان کے اپنے بچے کی اطلاع دینا۔ ہم ڈیٹا بیچتے نہیں، اور نہ اشتہارات یا ٹریکنگ کے لیے استعمال کرتے ہیں۔ ایپ میں کوئی اشتہار نہیں۔</p>
 
 <h2>کیمرہ</h2>
-<p>کیمرہ صرف شناختی کارڈ کا QR سکین کرنے اور اختیاری چہرہ سکین کے لیے استعمال ہوتا ہے۔ تصویر ڈیوائس ہی پر پروسیس ہوتی ہے، سرور کو صرف چہرے کے اعداد جاتے ہیں، وہ بھی صرف اجازت والوں کے۔ کیمرے کے بغیر بھی ایپ چلتی ہے۔</p>
+<p>کیمرہ صرف QR سکین کرنے (بچے کا کارڈ، رسید، والدین کا لاگ ان کارڈ) اور سٹاف ایپ میں اختیاری چہرہ سکین کے لیے استعمال ہوتا ہے۔ QR سکین کرتے وقت کوئی تصویر محفوظ یا بھیجی نہیں جاتی۔ تصویر ڈیوائس ہی پر پروسیس ہوتی ہے، سرور کو صرف چہرے کے اعداد جاتے ہیں، وہ بھی صرف اجازت والوں کے۔ کیمرے کے بغیر بھی ایپ چلتی ہے۔</p>
 
 <h2>ڈیٹا کون دیکھ سکتا ہے</h2>
 <p>ایڈمن مدرسہ چلانے کے لیے ضروری ڈیٹا دیکھتا ہے۔ استاد صرف اپنی اجازت والے طلبہ اور صفحات دیکھتا ہے۔ والدین صرف اپنے بچے کی معلومات دیکھتے ہیں (رول نمبر اور فون کے آخری ہندسوں کے کوڈ سے، یا انہیں بھیجے گئے نجی لنک سے)۔ فنانس کا ڈیٹا صرف اسے ملتا ہے جسے اجازت ہو۔ ہم ذاتی ڈیٹا کسی اور ادارے کو نہیں دیتے، سوائے ہماری سروس فراہم کرنے والی کمپنیوں کے (ہوسٹنگ کے لیے Supabase، اور نوٹیفکیشن پہنچانے کے لیے Google Firebase)، یا جب قانون تقاضا کرے۔</p>
@@ -122,7 +130,7 @@
 <p>ڈیٹا ایک منظم ڈیٹا بیس (Supabase) میں رکھا جاتا ہے اور رسائی کردار کے مطابق محدود ہے۔ تمام رابطہ HTTPS پر ہوتا ہے۔ غلط پاس ورڈ کی بار بار کوشش پر اکاؤنٹ بند ہو جاتا ہے، اور سٹاف دو مرحلہ تصدیق آن کر سکتا ہے۔</p>
 
 <h2>آف لائن استعمال</h2>
-<p>انٹرنیٹ کے بغیر چلانے کے لیے ایپ آپ کے اپنے فون پر حال ہی میں دیکھے گئے صفحات کی عارضی کاپی رکھتی ہے۔ ہر صارف کی کاپی الگ ہوتی ہے اور لاگ آؤٹ پر مٹ جاتی ہے۔</p>
+<p>انٹرنیٹ کے بغیر چلانے کے لیے ایپ آپ کے اپنے فون پر حال ہی میں دیکھے گئے صفحات کی عارضی کاپی رکھتی ہے۔ ہر صارف کی کاپی الگ ہوتی ہے اور لاگ آؤٹ پر مٹ جاتی ہے۔ انٹرنیٹ کے بغیر لگائی گئی حاضری استاد کے فون میں رکتی ہے اور انٹرنیٹ آتے ہی چلی جاتی ہے۔</p>
 
 <h2>بچے</h2>
 <p>بچوں کا ڈیٹا مدرسہ ان کے والدین/سرپرست کے علم میں رکھتا ہے۔ بچے خود اکاؤنٹ نہیں بناتے۔ گھر پر وہ والدین کے علم میں اسی لاگ ان کارڈ سے ایپ چلاتے ہیں جو مدرسہ نے گھر والوں کو دیا ہے: قرآن پڑھنے، سبق ریکارڈ کرنے اور اپنے پوائنٹس دیکھنے کے لیے۔ ایپ میں بات چیت (چیٹ) نہیں: بچے ایک دوسرے کو نہ لکھ سکتے ہیں نہ بول سکتے ہیں، صرف قرآن کی کوئی آیت چن کر بھیج سکتے ہیں۔</p>
