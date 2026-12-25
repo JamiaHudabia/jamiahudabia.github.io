@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Online payment | Jamia Hudabia</title>
+<meta property="og:site_name" content="Jamia Hudabia">
+<meta property="og:title" content="آن لائن ادائیگی | Online payment">
+<meta property="og:description" content="JazzCash, Easypaisa ya bank se. Paise pahunchte hi raseed khud ban jati hai.">
+<meta property="og:image" content="https://jamiahudabia.github.io/link-preview.jpg">
+<link rel="icon" href="madrassa-icon-192.png">
+<meta name="theme-color" content="#0b4a35">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0b4a35;--d:#06281d;--o:#c9a24a;--ink:#1c2b25;--mut:#56675f;--bg:#f7f4ea;--bad:#b3261e;--line:#e6dfc9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Work Sans",system-ui,"Segoe UI",sans-serif}
+html[lang=ur] body{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;line-height:2.1}
+html[lang=ur] button,html[lang=ur] .btn{line-height:1.9}
+.n{font-family:"Work Sans",system-ui,sans-serif;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;display:inline-block;line-height:1.3}
+header{background:var(--d);color:#fff;border-bottom:5px solid var(--o)}
+.w{max-width:560px;margin:0 auto;padding:0 16px}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+header img{display:block;width:170px;height:auto;background:#fffdf6;border-radius:12px;padding:6px 10px}
+#lang{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:99px;min-height:44px;padding:0 18px;font:700 15px "Work Sans",sans-serif;cursor:pointer}
+main.w{padding-block:18px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+h1{font-size:1.45rem;margin:0;color:var(--g);line-height:1.6}h2{font-size:1.1rem;margin:0 0 8px;color:var(--g)}
+.big{font-size:2.3rem;font-weight:800;color:var(--g)}
+.mut{color:var(--mut);font-size:.92em}.bad{color:var(--bad);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:14px;padding:6px 14px;min-height:48px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;text-align:start}
+.chip[aria-pressed=true]{border-color:var(--g);background:#e9f3ec}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.row>div{min-width:0}.row b.n{font-size:1.35rem;overflow-wrap:anywhere}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:14px;border:0;background:var(--g);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;padding:4px 16px;margin-top:10px}
+.btn.s{background:#fff;color:var(--g);border:2px solid var(--g)}
+.btn.c{width:auto;min-height:46px;margin:0;flex:none;padding:2px 18px}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:10px}.apps .btn{margin:0}
+.jc{background:#b5121b}.ep{background:#1d7f43}
+input{width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;padding:6px 14px;font:700 1.2rem "Work Sans",sans-serif;direction:ltr;color:var(--ink);background:#fff}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid #d9a92f;outline-offset:2px}
+.wait{display:flex;gap:14px;align-items:center;border-color:var(--o);background:#fffaf0}
+.spin{width:30px;height:30px;flex:none;border-radius:50%;border:4px solid #ecdcae;border-top-color:var(--o);animation:s 1s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:4s}}
+.done{text-align:center;border:3px solid #1f9d55;background:#f0faf3}.done svg{width:86px;height:86px}
+#qrbox{display:flex;flex-direction:column;align-items:center;gap:8px}#qrbox canvas,#qrbox img{width:230px;height:230px;border:10px solid #fff;border-radius:8px;background:#fff}
+ol{margin:0;padding-inline-start:22px}
+</style>
+</head>
+<body>
+<header><div class="w"><img src="logo.webp" width="900" height="342" alt="Jamia Hudabia Taleem Al Quran"><button id="lang" type="button"></button></div></header>
+<main class="w" id="out" aria-live="polite"></main>
+<script src="vendor-qrcode.js" defer></script>
+<script>
+(function(){
+'use strict';
+var API='https://upoegzpuuwrgmcyfgtez.supabase.co/rest/v1/rpc/',KEY='sb_publishable_mJNXmVJV90NIFJUNVW_Dig_2wPCQcE_';
+var out=document.getElementById('out'),d=null,ur=true,amt=0,extra=null,own=false,way=0,tryId=null,tryFor='',state=null,since=0,timer=0,telling=false,showQr=false,err='';
+try{ var L=localStorage.getItem('hud_lang'); ur=L?L==='ur':(/^(Asia\/Karachi)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'')||/^ur/.test(navigator.language||'')); }catch(e){}
+function T(e,u){ return ur?u:e; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+function rs(n){ return '<span class="n">Rs '+Math.round(Number(n)||0).toLocaleString('en-US')+'</span>'; }
+var ME=['January','February','March','April','May','June','July','August','September','October','November','December'],MU=['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'];
+function mon(m){ var p=String(m).split('-'); return (ur?MU:ME)[+p[1]-1]+' <span class="n">'+p[0]+'</span>'; }
+function key(){ return (location.hash||'').replace(/^#/,'').toLowerCase().trim(); }
+function call(f,a){ return fetch(API+f,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a)}).then(function(r){ return r.json().catch(function(){return null;}).then(function(j){ if(!r.ok) throw new Error((j&&j.message)||r.status); return j; }); }); }
+function W(){ return (d&&d.ways||[]).find(function(x){return x.id===way;})||(d&&d.ways||[])[0]; }
+
+/* Raast QR for an account number (person to person): version, dynamic, type, IBAN, amount, CRC */
+function tlv(i,v){ return i+String(v.length).padStart(2,'0')+v; }
+function raast(iban,a){ var s=tlv('00','02')+tlv('01',a?'12':'11')+tlv('02','00')+tlv('04',iban)+(a?tlv('05',String(a)):'')+'1004',c=0xFFFF; for(var i=0;i<s.length;i++){ c^=s.charCodeAt(i)<<8; for(var b=0;b<8;b++) c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF; } return s+c.toString(16).toUpperCase().padStart(4,'0'); }
+window.hudRaast=raast;
+
+var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),andr=/Android/i.test(navigator.userAgent);
+var APPS={jc:['JazzCash','com.techlogix.mobilinkcustomer','https://apps.apple.com/pk/app/id1224617688'],ep:['Easypaisa','pk.com.telenor.phoenix','https://apps.apple.com/pk/app/id1227725092']};
+function appUrl(k){ var a=APPS[k],p='https://play.google.com/store/apps/details?id='+a[1]; return andr?'intent:#Intent;package='+a[1]+';S.browser_fallback_url='+encodeURIComponent(p)+';end':ios?a[2]:p; }
+
+function begin(){ // the server now expects exactly this money from this person
+  if(!(amt>0)||!W()) return Promise.resolve(null);
+  var f=[amt,W().id,extra||''].join('|'); if(tryFor===f&&tryId&&Date.now()-since<20*60000){ return Promise.resolve(tryId); }
+  tryFor=f; since=Date.now(); state={status:'wait'};
+  return call('pay_go',{p_key:key(),p_amount:amt,p_way:W().id,p_extra:extra}).then(function(t){ tryId=t; try{ sessionStorage.setItem('hud_try',JSON.stringify([key(),t,amt,W().id,extra,since])); }catch(e){} draw(); poll(1500); return t; }).catch(function(e){ tryFor=''; state=null; fail(e); return null; });
+}
+function poll(ms){ clearTimeout(timer); timer=setTimeout(look,ms); }
+function look(){ if(!tryId||(state&&(state.status==='ok'||state.status==='no'))) return; if(document.hidden){ return; }
+  call('pay_state',{p_key:key(),p_try:tryId}).then(function(s){ var was=state&&state.status; if(s&&s.status!=='none') state=s; if((state&&state.status)!==was||(was==='wait'&&waited()&&!q('#ref'))) draw(); }).catch(function(){}).then(function(){ var m=Date.now()-since; if(m<45*60000) poll(m<10*60000?5000:15000); }); }
+function waited(){ return Date.now()-since>45000; }
+function fail(e){ var m=String(e&&e.message||''); err=/too_many/.test(m)?T('You have already told us several times. Please wait for the madrassa to check.','آپ کئی بار بتا چکے ہیں۔ مدرسے کی تصدیق کا انتظار کریں۔'):/Failed to fetch|NetworkError|Load failed/i.test(m)?T('No internet. Try again.','انٹرنیٹ نہیں ہے۔ دوبارہ کوشش کریں۔'):T('It did not work. Try again.','نہیں ہو سکا۔ دوبارہ کوشش کریں۔'); draw(); }
+function q(s){ return document.querySelector(s); }
+function copy(t,b){ var ok=function(){ var o=b.textContent; b.textContent=T('Copied ✓','کاپی ہو گیا ✓'); setTimeout(function(){ if(document.body.contains(b)) b.textContent=o; },1600); }; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok).catch(function(){ var i=document.createElement('textarea'); i.value=t; document.body.appendChild(i); i.select(); try{ document.execCommand('copy'); ok(); }catch(e){} i.remove(); }); }
+
+function draw(){
+  document.documentElement.lang=ur?'ur':'en'; document.documentElement.dir=ur?'rtl':'ltr'; q('#lang').textContent=ur?'English':'اردو';
+  var foot='<p class="mut" style="text-align:center">'+T('Jamia Hudabia','جامعہ حدیبیہ')+' · <a href="tel:+923225600912" class="n" style="color:var(--g)">0322 5600912</a></p>';
+  if(d===null){ out.innerHTML='<div class="card">'+(err?'<p class="bad">'+esc(err)+'</p><button class="btn" id="again">'+T('Try again','دوبارہ کوشش کریں')+'</button>':T('Opening…','کھل رہا ہے…'))+'</div>'; if(q('#again')) q('#again').onclick=load; return; }
+  if(d===false){ out.innerHTML='<div class="card"><h1>'+T('This payment link is not complete','یہ لنک مکمل نہیں ہے')+'</h1><p>'+T('Open the link from the message again, or ask the madrassa for a new one.','میسج والا لنک دوبارہ کھولیں، یا مدرسے سے نیا لنک منگوا لیں۔')+'</p></div>'+foot; return; }
+  var nm=ur&&d.name_ur?d.name_ur:d.name, w=W(), due=Number(d.due)||0, h='';
+  if(state&&state.status==='ok'){
+    out.innerHTML='<div class="card done"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#1f9d55"/><path d="M15 27l8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>'+T('Payment received','پیسے مل گئے')+'</h1><div class="big">'+rs(state.amount)+'</div><p>'+esc(nm)+'<br>'+T('Receipt no.','رسید نمبر')+' <b class="n">'+esc((state.nos||[]).join(', '))+'</b></p><p><b>'+T('JazakAllahu Khairan','جزاک اللہ خیراً')+'</b></p></div>'+(d.kind==='donor'&&d.code?'<a class="btn" href="/#mycontrib-'+esc(d.code)+'">'+T('See all my receipts','میری سب رسیدیں دیکھیں')+'</a>':'')+'<button class="btn s" id="more">'+T('Pay something else','کچھ اور ادا کریں')+'</button>'+foot;
+    q('#more').onclick=function(){ state=null; tryId=null; tryFor=''; try{ sessionStorage.removeItem('hud_try'); }catch(e){} load(); }; return; }
+  h+='<div class="card"><span class="mut">'+(d.kind==='donor'?T('Donation','چندہ'):T('Fees','فیس'))+'</span><h1>'+esc(nm)+'</h1>'+(due>0?'<div class="big">'+rs(due)+'</div><p style="margin:0">'+((d.months||[]).length?(d.months||[]).map(mon).join(T(', ','، ')):'')+'</p>':'<p style="margin:0;font-weight:700;color:#1f7a45">'+T('Nothing is due. You may still send something.','کچھ باقی نہیں۔ پھر بھی بھیجنا چاہیں تو بھیج سکتے ہیں۔')+'</p>')
+    +(d.next&&d.next.month?'<p class="mut" style="margin:6px 0 0">'+T('From','')+' '+mon(d.next.month)+' '+T('the monthly fee is','سے ماہانہ فیس')+' '+rs(d.next.fee)+'</p>':'')+'</div>';
+  if(!(d.ways||[]).length){ out.innerHTML=h+'<div class="card"><p>'+T('Online payment is closed at the moment. Please contact the madrassa.','ابھی آن لائن ادائیگی بند ہے۔ مدرسے سے رابطہ کریں۔')+'</p></div>'+foot; return; }
+  // how much
+  var opt=[]; if(due>0) opt.push([due,null,T('All that is due','سب باقی')]); var mf=Number(d.monthly)||0; if(mf>0&&mf!==due) opt.push([mf,null,T('One month','ایک مہینہ')]);
+  (d.extras||[]).forEach(function(e){ if(Number(e.left)>0&&Number(e.left)!==due) opt.push([Number(e.left),e.id,esc(e.title)]); });
+  h+='<div class="card"><h2>'+T('1. How much?','1۔ کتنے؟')+'</h2><div class="chips">'+opt.map(function(o,i){ return '<button type="button" class="chip" data-o="'+i+'" aria-pressed="'+(!own&&amt===o[0]&&extra===o[1])+'">'+o[2]+'<br>'+rs(o[0])+'</button>'; }).join('')+'<button type="button" class="chip" data-o="x" aria-pressed="'+own+'">'+T('Other amount','کوئی اور رقم')+'</button></div>'+(own?'<label style="display:block;margin-top:12px">'+T('Amount in rupees','رقم روپے میں')+'<input id="amt" inputmode="numeric" autocomplete="off" value="'+(amt||'')+'"></label>':'')+'</div>';
+  // where to
+  if(d.ways.length>1) h+='<div class="card"><h2>'+T('Send to','کہاں بھیجیں گے')+'</h2><div class="chips">'+d.ways.map(function(x){ return '<button type="button" class="chip" data-w="'+x.id+'" aria-pressed="'+(x===w)+'">'+esc(ur&&x.name_ur?x.name_ur:x.name)+'</button>'; }).join('')+'</div></div>';
+  h+='<div class="card"><h2>'+T('2. Copy the number and the amount','2۔ نمبر اور رقم کاپی کریں')+'</h2><div class="row"><div><span class="mut">'+esc(ur&&w.name_ur?w.name_ur:w.name)+(w.title?' · '+esc(w.title):'')+'</span><br><b class="n">'+esc(w.number)+'</b></div><button type="button" class="btn c" id="cn">'+T('Copy','کاپی')+'</button></div>'
+    +'<div class="row"><div><span class="mut">'+T('Amount','رقم')+'</span><br><b>'+(amt>0?rs(amt):'-')+'</b></div><button type="button" class="btn c s" id="ca">'+T('Copy','کاپی')+'</button></div>'
+    +(w.iban?'<button type="button" class="btn s" id="qr" aria-expanded="'+showQr+'">'+T('Raast QR (amount already in it)','راست QR (رقم خود لکھی ہوگی)')+'</button>'+(showQr?'<div id="qrbox" style="margin-top:12px"></div>':''):'')+'</div>';
+  h+='<div class="card"><h2>'+T('3. Open your app and send','3۔ اپنی ایپ کھولیں اور بھیج دیں')+'</h2><div class="apps"><a class="btn jc" data-app="jc" href="'+esc(appUrl('jc'))+'" rel="noopener">JazzCash</a><a class="btn ep" data-app="ep" href="'+esc(appUrl('ep'))+'" rel="noopener">Easypaisa</a></div><p class="mut" style="margin:10px 0 0">'+T('Any bank app works too: send money, paste the number, write exactly this amount.','کسی بھی بینک کی ایپ سے بھی ہو جائے گا: رقم بھیجیں، نمبر پیسٹ کریں، بالکل یہی رقم لکھیں۔')+'</p></div>';
+  if(state){
+    if(state.status==='wait') h+='<div class="card wait" role="status"><span class="spin"></span><div><b>'+(d.auto?T('Waiting for your payment','آپ کے پیسوں کا انتظار ہے'):T('Did you send it?','بھیج دیے؟'))+'</b><br><span class="mut">'+(d.auto?T('As soon as it arrives, your receipt appears here by itself. Come back to this page after sending.','پیسے پہنچتے ہی رسید یہیں خود آ جائے گی۔ بھیجنے کے بعد اسی صفحے پر واپس آ جائیں۔'):T('Come back to this page after sending and tell us here.','بھیجنے کے بعد اسی صفحے پر واپس آ کر نیچے بتا دیں۔'))+'</span></div></div>';
+    if(state.status==='claim') h+='<div class="card wait" role="status"><span class="spin"></span><div><b>'+T('Thank you. The madrassa has been told.','شکریہ۔ مدرسے کو بتا دیا گیا۔')+'</b><br><span class="mut">'+T('Your receipt comes after the money has been checked.','پیسے دیکھتے ہی رسید بن جائے گی۔')+'</span></div></div>';
+    if(state.status==='no') h+='<div class="card"><p class="bad">'+T('The madrassa did not find this money.','مدرسے کو یہ پیسے نہیں ملے۔')+(state.answer?'<br>'+esc(state.answer):'')+'</p></div>';
+    if(state.status==='wait'&&(!d.auto||waited())) h+='<div class="card"><h2>'+(d.auto?T('Sent, but no receipt yet?','بھیج دیے، مگر رسید نہیں آئی؟'):T('4. I have sent it','4۔ میں نے بھیج دیے'))+'</h2><label>'+T('Transaction ID (it is in the message you got; not a must)','ٹرانزیکشن آئی ڈی (آپ کے میسج میں ہے؛ ضروری نہیں)')+'<input id="ref" autocomplete="off" maxlength="60" style="font-weight:600"></label><button type="button" class="btn" id="tell">'+T('Tell the madrassa','مدرسے کو بتا دیں')+'</button></div>';
+  }
+  if(err) h+='<div class="card"><p class="bad" role="alert" style="margin:0">'+esc(err)+'</p></div>'; err='';
+  var cl=(d.claims||[]).filter(function(c){return c.status==='wait';}); if(cl.length&&!(state&&state.status==='claim')) h+='<div class="card"><h2>'+T('Being checked','تصدیق ہو رہی ہے')+'</h2>'+cl.map(function(c){return '<div class="row"><span>'+esc(c.way)+'</span>'+rs(c.amount)+'</div>';}).join('')+'</div>';
+  var keep=q('#ref')&&q('#ref').value, foc=document.activeElement&&document.activeElement.id; out.innerHTML=h+foot; if(keep&&q('#ref')) q('#ref').value=keep;
+  if((foc==='ref'||foc==='amt')&&q('#'+foc)){ var f=q('#'+foc); f.focus(); try{ f.setSelectionRange(f.value.length,f.value.length); }catch(e){} }
+  // actions
+  out.querySelectorAll('[data-o]').forEach(function(b){ b.onclick=function(){ if(b.dataset.o==='x'){ own=true; extra=null; draw(); if(q('#amt')){ q('#amt').focus(); q('#amt').select(); } return; } var o=opt[+b.dataset.o]; own=false; amt=o[0]; extra=o[1]; reset(); draw(); }; });
+  out.querySelectorAll('[data-w]').forEach(function(b){ b.onclick=function(){ way=+b.dataset.w; reset(); draw(); }; });
+  if(q('#amt')) q('#amt').oninput=function(){ var s=this.value.replace(/[٠-٩۰-۹]/g,function(c){ return String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)>=0?'٠١٢٣٤٥٦٧٨٩'.indexOf(c):'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)); }).replace(/\D/g,'').slice(0,7); amt=+s||0; reset(); draw(); };
+  q('#cn').onclick=function(){ copy(w.number,this); begin(); };
+  q('#ca').onclick=function(){ if(amt>0) copy(String(amt),this); begin(); };
+  if(q('#qr')) q('#qr').onclick=function(){ showQr=!showQr; draw(); if(showQr) begin(); };
+  if(q('#qrbox')) qrDraw(w);
+  out.querySelectorAll('[data-app]').forEach(function(a){ a.onclick=function(){ begin(); }; });
+  if(q('#tell')) q('#tell').onclick=function(){ if(telling) return; telling=true; this.disabled=true; var v=q('#ref').value; call('pay_tell',{p_key:key(),p_try:tryId,p_ref:v}).then(function(s){ state=s; draw(); poll(4000); }).catch(fail).then(function(){ telling=false; }); };
+}
+function reset(){ state=null; tryId=null; tryFor=''; clearTimeout(timer); }
+function qrDraw(w){ var box=q('#qrbox'); if(!window.QRCode){ return; } var t=document.createElement('div'); new QRCode(t,{text:raast(w.iban,amt),width:460,height:460,correctLevel:QRCode.CorrectLevel.M});
+  var c=t.querySelector('canvas'); if(!c) return; box.appendChild(c);
+  var p=document.createElement('p'); p.className='mut'; p.style.margin='0'; p.textContent=T('Save the picture, then in your bank app: Scan QR, choose from gallery.','تصویر محفوظ کریں، پھر اپنی بینک ایپ میں: QR اسکین، گیلری سے چنیں۔'); box.appendChild(p);
+  var b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent=T('Save the QR picture','QR کی تصویر محفوظ کریں'); box.appendChild(b);
+  b.onclick=function(){ var o=document.createElement('canvas'); o.width=560; o.height=680; var g=o.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,560,680); g.drawImage(c,50,50,460,460); g.fillStyle='#0b4a35'; g.textAlign='center'; g.font='800 40px "Work Sans",sans-serif'; g.fillText(amt>0?'Rs '+amt.toLocaleString('en-US'):'Raast',280,575); g.font='600 26px "Work Sans",sans-serif'; g.fillText('Jamia Hudabia'+(w.title?' · '+w.title:''),280,620);
+    var a=document.createElement('a'); a.download='raast-qr-'+(amt||'')+'.png'; a.href=o.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); begin(); }; }
+function load(){ err=''; d=null; draw(); var k=key(); if(!/^[a-z0-9]{12}$/.test(k)){ d=false; draw(); return; }
+  call('pay_info',{p_key:k}).then(function(r){ d=r||false; if(d){ way=(d.ways[0]||{}).id||0; amt=Number(d.due)||Number(d.monthly)||0; own=!(amt>0); extra=null;
+      try{ var s=JSON.parse(sessionStorage.getItem('hud_try')||'null'); if(s&&s[0]===k&&Date.now()-s[5]<45*60000){ tryId=s[1]; amt=s[2]; way=s[3]; extra=s[4]; since=s[5]; own=amt!==Number(d.due)&&amt!==Number(d.monthly)&&!extra; tryFor=[amt,way,extra||''].join('|'); state={status:'wait'}; look(); } }catch(e){} }
+    draw(); }).catch(function(e){ d=null; var m=String(e&&e.message||''); err=/Failed to fetch|NetworkError|Load failed/i.test(m)?T('No internet.','انٹرنیٹ نہیں ہے۔'):T('It did not open.','نہیں کھلا۔'); draw(); }); }
+q('#lang').onclick=function(){ ur=!ur; try{ localStorage.setItem('hud_lang',ur?'ur':'en'); }catch(e){} draw(); };
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&tryId) look(); });
+window.addEventListener('hashchange',function(){ reset(); load(); });
+load();
+})();
+</script>
+</body>
+</html>
