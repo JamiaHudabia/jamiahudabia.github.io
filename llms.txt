@@ -13,5 +13,6 @@
 
 - [Home](https://jamiahudabia.github.io/): today's prayer times (start and congregation) and announcements
 - [Quran classes and admission](https://jamiahudabia.github.io/admission.html): courses, documents, how to apply
+- [Donate to the masjid](https://jamiahudabia.github.io/pay.html#masjid): by JazzCash, Easypaisa or any bank app (Raast), no account needed
 - [Quran, 16 lines, colour tajweed](https://jamiahudabia.github.io/quran.html): read the printed pages, find an ayah by reciting it, cover ayahs and be tested
 - [Privacy policy](https://jamiahudabia.github.io/privacy.html)
