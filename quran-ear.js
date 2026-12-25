@@ -15,7 +15,7 @@ function frame(get,t,out,at){ const o=t*STEP+STEP/2-LEN/2; let sum=0; for(let i=
   for(let b=0;b<BINS;b++){ let e=0; for(const [k,w] of BANK[b]) e+=w*(re[k]*re[k]+im[k]*im[k]); out[at+b]=Math.log(Math.max(e,1.1920929e-7)); } }
 
 // ---- the model's letters against the words of the Quran
-const NEW=0, SAID=1, SLIP=2, WRONG=3, MISSED=4, SEP=30, CAP=5, TALK=2.2, FAR=28, AGAIN=6, LETTERS='ءابتثجحخدذرزسشصضطظعغفقكلمنهوي', SAME={'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ى':'ي','ئ':'ي','ی':'ي','ؤ':'و','ة':'ه','ک':'ك'};
+const NEW=0, SAID=1, SLIP=2, WRONG=3, MISSED=4, SOON=5, ELSE=6, SEP=30, CAP=5, TALK=2.2, FAR=28, AGAIN=6, LETTERS='ءابتثجحخدذرزسشصضطظعغفقكلمنهوي', SAME={'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ى':'ي','ئ':'ي','ی':'ي','ؤ':'و','ة':'ه','ک':'ك'};
 function letters(t){ const b=[]; for(const c of t){ const k=LETTERS.indexOf(SAME[c]||c); if(k>=0) b.push(k+1); } return b; }
 const letter=k=>k>0&&k<SEP?LETTERS[k-1]:'';
 const best=p=>{ let m=0; for(let k=1;k<31;k++) if(p[k]>p[m]) m=k; return m; };
@@ -25,6 +25,8 @@ function near(a,b){ const n=a.length, m=b.length; if(Math.abs(n-m)>1) return fal
 class Follow{
   constructor(txt){ const words=this.words=[], first=this.first=new Int32Array(6237); let a=0; for(const l of txt.split(/\r?\n/)){ if(!/^\d/.test(l)) continue; const p=l.indexOf('|'), q=l.indexOf('|',p+1), open=l.slice(p+1,q)==='1'&&!l.startsWith('1|')&&!l.startsWith('9|'); first[a++]=words.length; let n=0; for(const w of l.slice(q+1).split(' ')){ const b=letters(w); if(b.length&&!(open&&n++<4)) words.push(b); } }
     if(a!==6236) throw new Error('ayahs '+a); first[a]=words.length; const y=this.ayah=new Int32Array(words.length); for(let i=0;i<6236;i++) y.fill(i,first[i],first[i+1]); }
+  // the places of the Quran that go on after the same two words
+  alike(w){ if(w<2) return []; if(!this.pairs){ const m=this.pairs=new Map(), W=this.words; for(let i=2;i<W.length;i++){ const k=W[i-2].join()+'|'+W[i-1].join(), l=m.get(k); if(l) l.push(i); else m.set(k,[i]); } } const l=this.pairs.get(this.words[w-2].join()+'|'+this.words[w-1].join())||[]; return l.filter(x=>x!==w).slice(0,64); }
   ayahOf(w){ return this.ayah[Math.max(0,Math.min(this.words.length-1,w))]; }
   path(p,from,to,at,lo,hi,mild){ const T=to-from, K=hi-lo+1, words=this.words, base=new Int32Array(K+1); if(T<1) return []; for(let k=0;k<K;k++) base[k+1]=base[k]+2*words[lo+k].length;
     const n=base[K]+1, skip=new Int32Array(K+1), INF=1e9; for(let k=0;k<K;k++) skip[k+1]=skip[k]+15+22*Math.min(5,words[lo+k].length);
@@ -53,34 +55,48 @@ class Follow{
 }
 
 // ---- the follower
-const LEAD=180, PAUSE=45, BACK=60, AHEAD=40, f32=Math.fround;
+const LEAD=120, PAUSE=45, BACK=60, AHEAD=40, AWAY=6, f32=Math.fround;
 class Tilawat{
-  constructor(f,search,at,nearA){ Object.assign(this,{f,search,at,near:nearA,mild:true,state:new Map(),fresh:true,lost:'',have:0,voiced:-1,floor:1e9,peak:0,begin:0,cut:0,speaking:false,same:'',sameSince:0,past:'',doubts:[]}); }
+  constructor(f,search,at,nearA){ Object.assign(this,{f,search,at,near:nearA,mild:true,state:new Map(),fresh:true,lost:'',have:0,voiced:-1,floor:1e9,peak:0,begin:0,cut:0,speaking:false,same:'',sameSince:0,past:'',doubts:[],stay:true,low:0,high:1e9,run:0,soonW:-1,strayed:false,gone:-1,awayNext:-1,awayGood:0}); }
   sound(rms){ this.floor=Math.min(this.floor*1.0006+1e-7,Math.max(rms,2e-4)); this.peak=Math.max(this.peak*0.9985,rms);
     if(rms>this.floor*1.8+0.13*Math.max(0,this.peak-this.floor)&&rms>1.5e-3){ if(!this.speaking){ this.speaking=true; this.begin=Math.max(this.have-45,this.voiced<0?0:this.voiced+5); this.cut=this.begin; } this.voiced=this.have; } this.have++; }
-  window(){ const d=this.doubts[0]; if(d) return [Math.max(0,d.from-35),Math.min(this.have,d.to+25),2]; if(!this.speaking||this.voiced-this.begin<20){ if(this.speaking&&this.have-this.voiced>PAUSE) this.speaking=false; return null; }
-    const from=Math.max(this.begin,this.cut-LEAD); if(this.have-this.voiced>=PAUSE) return [from,Math.min(this.have,this.voiced+18),1]; return this.have-from<40?null:[from,this.have,0]; }
-  tell(out,word,s,slip,heard){ const old=this.state.get(word); if(old!==undefined&&(old===s||old===SAID)) return; this.state.set(word,s); this.fresh=false; out.push({word,state:s,slip,heard,from:0,to:0}); }
-  seek(w){ this.doubts=[]; this.at=w; this.near=this.f.ayahOf(w); this.fresh=true; this.lost=''; this.cut=Math.max(this.cut,this.begin); }
+  window(){ const d=this.doubts[0]; if(d) return [Math.max(0,d.from-35),Math.min(this.have,d.to+25),2]; if(!this.speaking||this.voiced-this.begin<15){ if(this.speaking&&this.have-this.voiced>PAUSE) this.speaking=false; return null; }
+    const from=Math.max(this.begin,this.cut-LEAD); if(this.have-this.voiced>=PAUSE) return [from,Math.min(this.have,this.voiced+18),1]; return this.have-from<30?null:[from,this.have,0]; }
+  tell(out,word,s,slip,heard){ const old=this.state.get(word); if(old!==undefined&&(old===s||old===SAID)) return; this.state.set(word,s); this.fresh=false; if(s===SAID){ this.run++; this.strayed=false; this.awayNext=-1; } out.push({word,state:s,slip,heard,from:0,to:0}); }
+  seek(w){ this.doubts=[]; this.run=0; this.strayed=false; this.awayNext=-1; this.at=w; this.near=this.f.ayahOf(w); this.fresh=true; this.lost=''; this.cut=Math.max(this.cut,this.begin); }
   hear(p,w){ const out=[], f=this.f; if(w[2]===2){ this.again(p,this.doubts.shift(),out); return out; } let end=w[2]===1; const T=p.length, from=Math.max(0,Math.min(T,Math.trunc((this.cut-w[0])/4))); if(end) this.speaking=false;
     if(this.at<0&&!this.find(p,from,end,out)) return out; const run=()=>f.path(p,from,T,this.at,Math.max(0,this.at-BACK),Math.min(f.words.length-1,this.at+AHEAD),this.mild); let path=run();
-    let stray=0; for(let t=from,k=-1;t<T;t++){ const m=best(p[t]); if(m!==k&&m>0&&m<30) stray++; k=m; } for(const s of path) if(f.judge(s)<WRONG) stray-=f.words[s.word].length;
-    if(stray>=12&&(end||T-from>75)){ const heard=text(p,from,T), here=f.ayahOf(this.at), hits=this.search.find(heard,here); if(root.QuranLib.sure(hits,heard)&&(hits[0].ayah<here-1||hits[0].ayah>here+1)){ this.at=-1; this.near=hits[0].ayah; if(!this.find(p,from,end,out)) return out; path=run(); } }
+    let stray=0, away=this.strayed?this.gone:-1; for(let t=from,k=-1;t<T;t++){ const m=best(p[t]); if(m!==k&&m>0&&m<30) stray++; k=m; } for(const s of path) if(f.judge(s)<WRONG) stray-=f.words[s.word].length;
+    if(stray>=12&&(end||T-from>75)){ const heard=text(p,from,T), here=f.ayahOf(this.at), hits=this.search.find(heard,here); if(root.QuranLib.sure(hits,heard)&&(hits[0].ayah<here-1||hits[0].ayah>here+1)){ const there=this.place(p,from,hits[0]); if(this.stay&&this.run>=3&&!this.alike(there,this.at,this.run)){ if(away<0) away=there; } else { this.at=-1; this.near=hits[0].ayah; this.run=0; if(!this.find(p,from,end,out)) return out; path=run(); } } }
     const all=text(p,from,T); if(all!==this.same){ this.same=all; this.sameSince=w[1]; } const stuck=!end&&w[1]-this.sameSince>=100&&path.length>0&&path[path.length-1].whole; if(stuck) end=true;
-    const earlier=this.past.trim().split(/ +/); if(end) this.past=this.past.length>300?all:this.past+' '+all; let sure=-1;
-    for(let i=0;i<path.length;i++){ const s=path[i], last=i===path.length-1; if(!s.whole&&!(end&&last&&s.letters>=3&&s.letters===f.words[s.word].length-1)) break; const after=T-s.to; if(last&&after<4&&!end) break;
-      const v=f.judge(s), settled=end||!last&&after>=12, due=s.before>=0?s.before+1:this.at; if(s.word<due&&!end&&path.length-i<4) break;
+    const earlier=this.past.trim().split(/ +/); if(end) this.past=this.past.length>300?all:this.past+' '+all; let sure=-1, next=this.at, seen=w[0], stop=from;
+    for(let i=0;i<path.length;i++){ const s=path[i], last=i===path.length-1; let due=s.before>=0?s.before+1:this.at; if(!s.whole&&!(end&&last&&s.letters>=3&&s.letters===f.words[s.word].length-1)){ if(last&&!end&&s.word===due&&away<0) this.soon(out,s); break; } const after=T-s.to; if(last&&after<4&&!end){ if(s.word===due&&away<0) this.soon(out,s); break; }
+      const v=f.judge(s), settled=end||!last&&after>=12; if(away>=0&&(s.word!==due||v!==SAID)) break; const goesOn=this.stay&&this.run>=3&&s.word!==due;
+      if(s.word<due){ const g=this.good(path,i); if(goesOn&&due-s.word>2&&f.first[f.ayahOf(s.word)]!==s.word&&this.alike(s.word,due,1)&&!this.alike(s.word,due,this.run)){ if(g>=3||end&&g>=2) away=s.word; break; } if(!end&&path.length-i<4) break; if(goesOn&&s.word<this.low&&g<6) break; }
+      else if(goesOn&&!this.fresh&&(s.word-due>AWAY||s.word-due>=2&&this.alike(s.word,due,1))){ if(!settled) break; const g=this.good(path,i), z=path[path.length-1].word;
+        if(this.alike(s.word,due,this.run)){ for(let x=s.word-this.run;x<s.word;x++) this.tell(out,x,SAID,-1,0); s.before=s.word-1; due=s.word; this.run=0; }
+        else { const sum=(this.awayNext>=0&&Math.abs(s.word-this.awayNext)<=3?this.awayGood:0)+g; if(sum<14||s.word<this.low||z>this.high){ if(g>=3||end&&g>=2){ away=s.word; if(end){ this.awayNext=z+1; this.awayGood=sum; } } break; } } }
       if(s.word>due&&this.fresh){ if(!settled&&v!==SAID) break; } else if(s.word>due){ if(!settled){ if(v===SAID) this.tell(out,s.word,v,-1,0); break; } this.doubt(w,path,i,due,s.word-1-this.known(earlier,due,s.word-1,out),s.talk>=3?WRONG:MISSED,-1,0); }
-      if(v===SAID) this.tell(out,s.word,v,-1,0); else if(settled) this.doubt(w,path,i,s.word,s.word,v,s.slip,s.heard); else break; if(settled) sure=i; }
+      if(v===SAID) this.tell(out,s.word,v,-1,0); else if(settled) this.doubt(w,path,i,s.word,s.word,v,s.slip,s.heard); else break; if(v!==SAID||s.word>=next){ next=s.word+1; seen=w[0]+s.to*4; if(v===SAID) stop=s.to; } if(settled) sure=i; }
+    if(this.stay&&this.run>=3&&away<0&&!this.strayed&&T-stop>=12) away=this.drift(p,stop,T,next);
+    if(this.stay&&this.run>=3&&away<0&&end&&!stuck&&stray>=10&&next===this.at&&!this.state.has(next)) this.doubts.push({first:next,last:next,v:WRONG,slip:-1,heard:0,from:Math.max(this.begin,w[1]-1000),to:w[1]});
+    if(away>=0&&!this.strayed){ this.strayed=true; this.gone=away; const n=out.length; this.tell(out,next,WRONG,-1,0); if(out.length>n){ out[n].from=seen; out[n].to=this.have; } out.push({word:away,state:ELSE,slip:-1,heard:0,from:0,to:0}); } if(end) this.strayed=false;
     if(sure>=0){ const s=path[sure]; if(end){ this.at=Math.min(f.words.length-1,s.word+1); if(stuck){ this.begin=this.cut=Math.max(this.cut,w[1]-25); this.same=''; } } else { this.at=s.word; this.cut=w[0]+s.from*4; } }
+    else if(stuck){ this.begin=this.cut=Math.max(this.cut,w[1]-25); this.same=''; }
     if(!end&&this.have-this.cut>1100) this.cut=this.have-700; return out; }
+  soon(out,s){ const n=this.f.words[s.word].length; if(this.soonW===s.word||this.state.has(s.word)||s.talk>1||s.letters<Math.min(n,Math.max(2,(n+1)>>1))||s.loss>2) return; this.soonW=s.word; out.push({word:s.word,state:SOON,slip:-1,heard:0,from:0,to:0}); }
+  drift(p,a,T,due){ const c=this.f.alike(due); if(!c.length) return -1; let b=-1, most=this.went(p,a,T,due)+1; for(const x of c){ const g=this.went(p,a,T,x); if(g>most||g===most&&b>=0&&Math.abs(x-due)<Math.abs(b-due)){ most=g; b=x; } } return b; }
+  went(p,a,T,x){ const f=this.f; let n=0, l=0; for(const s of f.path(p,a,T,x,x,Math.min(f.words.length-1,x+7),this.mild)){ if(s.word!==x+n||!s.whole||s.talk>1||f.judge(s)!==SAID) break; n++; l+=f.words[s.word].length; } return n>=2&&l>=6?l:n===1&&l>=5?1:0; }
+  alike(a,b,n){ const W=this.f.words; for(let j=1;j<=n;j++) if(a-j<0||b-j<0||!near(W[a-j],W[b-j])) return false; return true; }
+  good(path,i){ let n=0; for(let j=i;j<path.length&&path[j].whole&&(j===i||path[j].word===path[j-1].word+1);j++) if(this.f.judge(path[j])===SAID) n++; return n; }
+  place(p,from,h){ const f=this.f, a=f.first[h.ayah], z=Math.min(f.words.length-1,f.first[Math.min(6236,h.end+1)]+3), q=f.path(p,from,p.length,-1,a,Math.max(z,Math.min(f.words.length-1,a+12)),true); return q.length?q[0].word:a; }
   known(heard,first,last,out){ let n=0; if(last-first>=3) for(let i=heard.length-1;i>=0&&last-n>=first&&near(letters(heard[i]),this.f.words[last-n]);i--) n++; if(n<2) return 0; for(let x=last-n+1;x<=last;x++) this.tell(out,x,SAID,-1,0); return n; }
   doubt(w,path,i,first,last,v,slip,heard){ for(let x=first;x<=last;x++){ const old=this.state.get(x); if(old!==undefined&&(old===SAID||old===v)&&first===last) return; } if(last<first) return; const a=path[Math.max(0,i-1)], z=path[Math.min(path.length-1,i+(first===path[i].word?1:0))]; this.doubts.push({first,last,v,slip,heard,from:last-first<3?w[0]+a.from*4:Math.max(this.begin,w[1]-1000),to:w[0]+z.to*4}); }
   again(p,d,out){ const f=this.f, got={}; for(const s of f.path(p,0,p.length,-1,Math.max(0,d.first-4),Math.min(f.words.length-1,d.last+4),this.mild)) if(s.word>=d.first&&s.word<=d.last&&s.whole) got[s.word]=f.judge(s);
     for(let x=d.first;x<=d.last;x++){ const g=got[x]||0, n=out.length; if(g===SAID) this.tell(out,x,g,-1,0); else this.tell(out,x,g===SLIP?g:d.v,d.slip,d.heard); if(out.length>n){ out[n].from=d.from; out[n].to=d.to; } } }
   find(p,from,end,out){ const f=this.f, now=text(p,from,p.length), heard=this.lost+' '+now, hits=this.search.find(heard,this.near); let b=null; if(hits.length){ b=hits.find(h=>h.score>=hits[0].score-0.08&&Math.abs(h.ayah-this.near)<=12)||hits[0]; const close=b.score>=0.85&&Math.abs(b.ayah-this.near)<=12; if(!close&&!root.QuranLib.sure(hits,heard)) b=null; }
     if(!b){ if(end) this.lost=heard.length>160?now:heard; return false; } const a=f.first[b.ayah], z=Math.min(f.words.length-1,f.first[Math.min(6236,b.end+1)]+3), path=f.path(p,from,p.length,-1,a,Math.max(z,Math.min(f.words.length-1,a+12)),true); if(!path.length) return false;
-    this.at=path[0].word; this.near=b.ayah; out.push({word:this.at,state:NEW,slip:-1,heard:0,from:0,to:0}); if(this.lost) for(let x=a;x<this.at;x++) this.tell(out,x,SAID,-1,0); this.lost=''; return true; }
+    this.at=path[0].word; this.near=b.ayah; this.run=0; out.push({word:this.at,state:NEW,slip:-1,heard:0,from:0,to:0}); if(this.lost) for(let x=a;x<this.at;x++) this.tell(out,x,SAID,-1,0); this.lost=''; return true; }
 }
 
 // ---- where the words stand, and their ink
@@ -129,13 +145,13 @@ function readInk(px,n,words,places){ const lo=i=>Math.min(px[4*i],px[4*i+1],px[4
   const ax=words.map(()=>W), bx=words.map(()=>-1), ay=words.map(()=>H), by=words.map(()=>-1); for(let y=0,o=0;y<H;y++) for(let x=0;x<W;x++,o++){ const k=who[o]-1; if(k>=0){ if(x<ax[k]) ax[k]=x; if(x>bx[k]) bx[k]=x; if(y<ay[k]) ay[k]=y; if(y>by[k]) by[k]=y; } }
   return words.map((w,i)=>{ if(bx[i]<0) return {word:w[0],x:w[2],y:0,w:0,h:0}; const p={word:w[0],x:ax[i],y:ay[i],w:bx[i]-ax[i]+1,h:by[i]-ay[i]+1}; p.cover=new Uint8Array(p.w*p.h); p.ink=new Uint8Array(p.w*p.h); let r=0,g=0,b=0,c=0; for(let y=0;y<p.h;y++){ const ru=rule(n,p.y+y); for(let x=0;x<p.w;x++){ const o=(p.y+y)*W+p.x+x; if(who[o]===i+1){ if(line[p.y+y]) (p.line=p.line||new Uint8Array(p.w*p.h))[y*p.w+x]=255-line[p.y+y]; p.cover[y*p.w+x]=255; p.ink[y*p.w+x]=Math.max(0,Math.min(255,(250-lo(o))*1.25)); } else if(who[o]===0&&lo(o)>150&&!ru){ r+=px[4*o]; g+=px[4*o+1]; b+=px[4*o+2]; c++; } } } p.paper=c?[r/c|0,g/c|0,b/c|0]:[255,255,255]; return p; }); }
 
-root.QuranEar={frame,Follow,Tilawat,Lafz,readInk,letter,letters,NEW,SAID,SLIP,WRONG,MISSED};
+root.QuranEar={frame,Follow,Tilawat,Lafz,readInk,letter,letters,NEW,SAID,SLIP,WRONG,MISSED,SOON,ELSE};
 if(typeof importScripts!=='function'||typeof document!=='undefined') return;
 
 // ---- worker: hears, asks the model, tells the page
 importScripts('quran-lib.js','quran/ear/ort/ort.wasm.min.js');
 const SIZE=36081762, SHA='88f9df290d57b8890275d79187b77515aeeb12626a42bc76cbd0f8bfcaff00f0', FILE='quran/ear/1/quran-asr-small.int8.onnx', SEC=32;
-let follow=null, search=null, session=null, til=null, busy=false, on=false, lastRun=0; const snd=new Int16Array(16000*SEC), feats=new Float32Array(100*SEC*BINS); let got=0, fr=0, rate=16000, pos=0, tail=[], fir=null;
+let follow=null, search=null, session=null, til=null, busy=false, on=false, lastRun=0, lastTo=0, bounds=[0,1e9]; const snd=new Int16Array(16000*SEC), feats=new Float32Array(100*SEC*BINS); let got=0, fr=0, rate=16000, pos=0, tail=[], fir=null;
 async function model(){ let c=null; try{ c=await caches.open('quran-ear-1'); const h=await c.match(FILE); if(h){ const b=await h.arrayBuffer(); if(b.byteLength===SIZE) return b; } }catch(e){}
   const r=await fetch(FILE); if(!r.ok) throw new Error('HTTP '+r.status); const rd=r.body.getReader(), all=new Uint8Array(SIZE); let n=0; for(;;){ const {done,value}=await rd.read(); if(done) break; if(n+value.length>SIZE) throw new Error('size'); all.set(value,n); n+=value.length; postMessage({t:'progress',p:n/SIZE}); }
   const d=[...new Uint8Array(await crypto.subtle.digest('SHA-256',all))].map(x=>x.toString(16).padStart(2,'0')).join(''); if(n!==SIZE||d!==SHA) throw new Error('not the file we expect'); if(c) try{ await c.put(FILE,new Response(all.slice().buffer)); }catch(e){} return all.buffer; }
@@ -147,7 +163,7 @@ function take(d){ if(rate===16000){ for(let i=0;i<d.length;i++) snd[(got+i)%snd.
   const x=new Float32Array(tail.length+d.length); x.set(tail); x.set(d,tail.length); const st=rate/16000, L=fir.length, at=i=>{ let s=0; for(let k=0;k<L;k++) s+=x[i+k]*fir[k]; return s; };
   while(pos+L+1<x.length){ const i=Math.floor(pos), f=pos-i, v=at(i)*(1-f)+(f>1e-6?at(i+1)*f:0); snd[got%snd.length]=Math.max(-32768,Math.min(32767,v*32767)); got++; pos+=st; } const cutAt=Math.floor(pos); tail=x.slice(cutAt); pos-=cutAt; }
 function frames(){ let loud=0; const get=k=>snd[k%snd.length]; while(fr*160+280<=got){ frame(get,fr,feats,(fr%(100*SEC))*BINS); let e=0; for(let i=fr*160;i<fr*160+160;i++){ const v=snd[i%snd.length]/32768; e+=v*v; } const rms=Math.sqrt(e/160); til.sound(rms); if(rms>loud) loud=rms; fr++; } return loud; }
-async function look(){ if(busy||!on||!til) return; const w=til.window(); if(!w||(w[2]===0&&performance.now()-lastRun<330)) return; busy=true; const my=til; try{ const n=w[1]-w[0], x=new Float32Array(n*BINS); for(let i=0;i<n;i++) x.set(feats.subarray(((w[0]+i)%(100*SEC))*BINS,((w[0]+i)%(100*SEC)+1)*BINS),i*BINS); lastRun=performance.now();
+async function look(){ if(busy||!on||!til) return; const w=til.window(); if(!w||(w[2]===0&&w[1]-lastTo<8)) return; lastTo=w[1]; busy=true; const my=til; try{ const n=w[1]-w[0], x=new Float32Array(n*BINS); for(let i=0;i<n;i++) x.set(feats.subarray(((w[0]+i)%(100*SEC))*BINS,((w[0]+i)%(100*SEC)+1)*BINS),i*BINS); lastRun=performance.now();
     const r=await session.run({x:new ort.Tensor('float32',x,[1,n,BINS]),x_lens:new ort.Tensor('int64',BigInt64Array.from([BigInt(n)]),[1])}); const o=r.log_probs, T=o.dims[1], p=[]; for(let t=0;t<T;t++) p.push(o.data.subarray(t*31,t*31+31)); if(on&&til===my){ const news=til.hear(p,w); if(news.length) postMessage({t:'news',news}); postMessage({t:'took',ms:performance.now()-lastRun,sec:n/100}); } }catch(e){ on=false; postMessage({t:'error',e:String(e&&e.message||e)}); } busy=false; if(on) setTimeout(look,0); }
-onmessage=async e=>{ const m=e.data; try{ if(m.t==='init'){ await init(); postMessage({t:'ready'}); } else if(m.t==='start'){ til=new Tilawat(follow,search,m.at,m.near); til.mild=!m.strict; rate=m.rate; got=fr=pos=0; tail=[]; fir=null; lastRun=0; on=true; } else if(m.t==='pcm'){ if(!on) return; take(m.d); const l=frames(); postMessage({t:'level',l}); look(); } else if(m.t==='seek'){ if(til) til.seek(m.at); } else if(m.t==='stop') on=false; }catch(x){ on=false; postMessage({t:'error',e:String(x&&x.message||x)}); } };
+onmessage=async e=>{ const m=e.data; try{ if(m.t==='init'){ await init(); postMessage({t:'ready'}); } else if(m.t==='start'){ til=new Tilawat(follow,search,m.at,m.near); til.mild=!m.strict; [til.low,til.high]=bounds; lastTo=0; rate=m.rate; got=fr=pos=0; tail=[]; fir=null; lastRun=0; on=true; } else if(m.t==='pcm'){ if(!on) return; take(m.d); const l=frames(); postMessage({t:'level',l}); look(); } else if(m.t==='seek'){ if(til) til.seek(m.at); } else if(m.t==='page'){ bounds=[m.a,m.z]; if(til) [til.low,til.high]=bounds; } else if(m.t==='stop') on=false; }catch(x){ on=false; postMessage({t:'error',e:String(x&&x.message||x)}); } };
 })(typeof window==='undefined'?(typeof importScripts==='function'?self:module.exports):window);
