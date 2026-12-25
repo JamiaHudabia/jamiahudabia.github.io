@@ -80,7 +80,8 @@ window.hudRaast=raast;
 
 var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),andr=/Android/i.test(navigator.userAgent);
 var APPS={jc:['JazzCash','com.techlogix.mobilinkcustomer','https://apps.apple.com/pk/app/id1224617688'],ep:['Easypaisa','pk.com.telenor.phoenix','https://apps.apple.com/pk/app/id1227725092']};
-function appUrl(k){ var a=APPS[k],p='https://play.google.com/store/apps/details?id='+a[1]; return andr?'intent:#Intent;package='+a[1]+';S.browser_fallback_url='+encodeURIComponent(p)+';end':ios?a[2]:p; }
+// a browser may not start another app's first page itself; the madrassa's own app does it (hudabia://bank/...), without that app the Play Store page opens
+function appUrl(k){ var a=APPS[k],p='https://play.google.com/store/apps/details?id='+a[1]; return andr?'intent://bank/'+a[1]+'#Intent;scheme=hudabia;package=pk.hudabia.madrassa;S.browser_fallback_url='+encodeURIComponent(p)+';end':ios?a[2]:p; }
 
 function begin(){ // the server now expects exactly this money from this person
   if(!(amt>0)||!W()) return Promise.resolve(null);
