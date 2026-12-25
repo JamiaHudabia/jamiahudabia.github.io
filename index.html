@@ -3207,6 +3207,12 @@ function loop(){cx+=(px-cx)*.14;cy+=(py-cy)*.14;cg.style.transform='translate3d(
 document.documentElement.addEventListener('pointerleave',function(){cg.classList.remove('on')});
 })();
 </script>
+<script>/* a newer page was fetched while this one was open: nobody touched it yet = show it now, otherwise offer it */
+(function(){ if(!("serviceWorker" in navigator)) return; var used=false; ["pointerdown","keydown","wheel","touchmove"].forEach(function(n){ addEventListener(n,function(){ used=true; },{capture:true,passive:true}); });
+navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.data.t!=="new-page"||document.getElementById("hudnew")) return; var last=0; try{ last=+sessionStorage.getItem("hud_fresh")||0; }catch(x){}
+ if(!used&&Date.now()-last>60000){ try{ sessionStorage.setItem("hud_fresh",Date.now()); }catch(x){} location.reload(); return; }
+ var l=null; try{ l=localStorage.getItem("hud_lang")||(Intl.DateTimeFormat().resolvedOptions().timeZone==="Asia/Karachi"?"ur":"en"); }catch(x){} var ur=l==="ur",b=document.createElement("button"); b.id="hudnew"; b.type="button"; b.textContent=ur?"نیا ورژن آ گیا، دیکھنے کے لیے دبائیں":"A newer version is ready. Tap to open";
+ b.style.cssText="position:fixed;z-index:9999;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));max-width:92vw;border:0;border-radius:999px;padding:12px 20px;background:#0b4a35;color:#fff;font:600 15px/1.5 'Work Sans','Noto Nastaliq Urdu',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer"; b.onclick=function(){ location.reload(); }; document.body.appendChild(b); setTimeout(function(){ b.remove(); },15000); }); })();</script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("madrassa-sw.js").catch(function(){})})}</script>
 <script>
 (function(){
