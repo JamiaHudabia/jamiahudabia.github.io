@@ -73,7 +73,7 @@
       if(!n){ say(L('No answer from the internet. Tap the button to try again.','انٹرنیٹ سے جواب نہیں آیا۔ بٹن دبا کر دوبارہ کوشش کریں۔')); return; }
       var g=s.querySelector('#gaGo'); g.removeAttribute('data-getapp'); g.href=n.url; g.setAttribute('download','');
       start(n.url); say(L('Download started','ڈاؤن لوڈ شروع ہو گئی')+' · '+n.version);
-      try{ localStorage.setItem('hud_app_got',Date.now()); }catch(e){} hide();
+      try{ localStorage.setItem('hud_got_'+a,Date.now()); }catch(e){} hide();
       fetch(n.url,{method:'HEAD'}).then(function(r){ var mb=Math.round((+r.headers.get('content-length')||0)/1048576); if(mb) say(L('Download started','ڈاؤن لوڈ شروع ہو گئی')+' · '+n.version+' · '+mb+' MB'); }).catch(function(){});
     });
   }
@@ -84,7 +84,7 @@
   function hide(){ if(box){ box.remove(); box=null; } }
   function show(){
     if(!PILL||standalone()||box) return;
-    try{ if(sessionStorage.getItem('pwa_x')==='1'||Date.now()-(+localStorage.getItem('hud_app_got')||0)<60*864e5) return; }catch(e){}
+    try{ if(sessionStorage.getItem('pwa_x')==='1'||Date.now()-(+localStorage.getItem('hud_got_'+which())||0)<60*864e5) return; }catch(e){}
     box=document.createElement('div'); box.id='pwaBtn';
     box.style.cssText='position:fixed;z-index:60;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);display:flex;align-items:center;background:#e8c872;color:#0E332C;border-radius:999px;font:700 14px/1.6 "Work Sans","Noto Nastaliq Urdu",system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)';
     if(innerWidth>860) box.style.bottom='18px';
