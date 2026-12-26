@@ -357,7 +357,7 @@ html[data-theme=classic] .tab.on{color:#241c05}
 </style><style>.avatar-circle.hud-photo{width:64px;height:64px;padding:0;overflow:hidden;border:2px solid rgba(255,255,255,.55);box-shadow:0 6px 14px rgba(0,0,0,.35)}.avatar-circle.hud-photo img{width:100%;height:100%;object-fit:cover;display:block}</style><style>/*hud-anim*/@keyframes hudDrop{from{opacity:0;transform:translate3d(0,-38px,0) rotateX(65deg) scale(.9)}60%{opacity:1;transform:translate3d(0,5px,0) rotateX(-8deg)}to{opacity:1;transform:none}}@keyframes hudRise{from{opacity:0;transform:translate3d(0,46px,0) scale(.96)}to{opacity:1;transform:none}}@keyframes hudIcon{from{opacity:0;transform:translate3d(0,-44px,0) scale(.5) rotate(-18deg)}65%{opacity:1;transform:translate3d(0,6px,0) scale(1.12) rotate(4deg)}to{opacity:1;transform:none}}.hw{display:inline-block;animation:hudDrop .65s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i,0)*55ms)}.hud-top{animation:hudDrop .6s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--d,0)*45ms)}.hud-rise{animation:hudRise .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--d,0)*70ms)}.hud-icon{animation:hudIcon .75s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:calc(var(--d,0)*70ms + 150ms)}@media (prefers-reduced-motion:reduce){.hw,.hud-top,.hud-rise,.hud-icon{animation:none !important}}@media print{.hw,.hud-top,.hud-rise,.hud-icon{animation:none !important}}</style><style id="news-css">.ndot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e53935;margin-inline-start:5px;vertical-align:middle}
 .news{padding:16px 18px}.news.newest{border:1.5px solid var(--gold,#C9A24B)}.nwhead{font-weight:800;font-size:18px;color:var(--gold,#C9A24B)}.nwday{font-weight:700;opacity:.8;margin-bottom:8px}
 .news ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.news li{display:flex;gap:10px;align-items:flex-start;line-height:1.6}.nwk{flex:none;color:#fff;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:700;min-width:58px;text-align:center;line-height:1.7}.nwold{margin:18px 0 10px}</style>
-<style id="giftcss">a.giftbar{display:flex;align-items:center;gap:14px;text-decoration:none!important;color:inherit;margin:18px 0}a.giftbar>span:first-child{font-size:30px}a.giftbar .gb{flex:1;min-width:0;line-height:1.7}a.giftbar b{display:block;font-size:1.08em}a.giftbar small{color:var(--muted)}a.giftbar .gg{background:var(--gold);color:#1c1503;font-weight:800;border-radius:99px;padding:10px 18px;white-space:nowrap}</style>
+<style id="appcss">.appcard{margin:18px 0;border:2px solid var(--gold)!important}.appcard .ah{display:flex;gap:14px;align-items:center}.appcard img{width:60px;height:60px;border-radius:15px;flex:none}.appcard b{display:block;font-size:1.12em;line-height:1.7}.appcard small{color:var(--muted);display:block;line-height:1.8;font-size:.9em}.appcard .ab{display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:14px;border-radius:14px;background:var(--gold);color:#1c1503!important;font-weight:800;text-decoration:none!important}[dir="rtl"] .appcard small{line-height:2.2}</style><style id="giftcss">a.giftbar{display:flex;align-items:center;gap:14px;text-decoration:none!important;color:inherit;margin:18px 0}a.giftbar>span:first-child{font-size:30px}a.giftbar .gb{flex:1;min-width:0;line-height:1.7}a.giftbar b{display:block;font-size:1.08em}a.giftbar small{color:var(--muted)}a.giftbar .gg{background:var(--gold);color:#1c1503;font-weight:800;border-radius:99px;padding:10px 18px;white-space:nowrap}</style>
 </head>
 <body>
 <noscript><main style="max-width:760px;margin:0 auto;padding:20px"><h1>Jamia Masjid Hudabia, Gujranwala</h1><p>Jamia Hudabia Taleem Al Quran: Qaida, Nazira, Hifz, Tajweed, Tarjuma and Tafseer classes for boys and girls. Chughtai Road, Zahid Colony, Small Industrial Estate No. 1, Gujranwala. Phone and WhatsApp 0322 5600912.</p><p lang="ur" dir="rtl">جامع مسجد حدیبیہ اور جامعہ حدیبیہ تعلیم القرآن، گوجرانوالہ۔ نماز کے اوقات، حفظ و ناظرہ کی کلاسیں اور داخلہ۔</p><p><a href="admission.html">Quran classes and admission</a></p><p>Please switch on JavaScript to see today's prayer times.</p></main></noscript>
@@ -1973,7 +1973,7 @@ function bindCardsEvents(){
 
 function renderFoot(){
   const u = lang==='ur', f = el('footNote'); const y = new Date().getFullYear();
-  f.innerHTML = `<div>© ${y} ${u?'جامع مسجد حدیبیہ اور جامعہ حدیبیہ تعلیم القرآن':'Jamia Masjid Hudabia &amp; Jamia Hudabia Taleem Al Quran'}</div><div style="margin-top:4px;"><a class="fl" href="tel:+923225600912">${u?'فون':'Call'}: 0322 5600912</a><a class="fl" href="https://wa.me/923225600912" target="_blank" rel="noopener">WhatsApp</a><a class="fl" href="#" data-fp="home">${t().nav.home}</a><a class="fl" href="admission.html">${u?'داخلہ':'Admission'}</a><a class="fl" href="#" data-fp="check">${t().nav.check}</a><a class="fl" href="#" data-fp="mycontrib">${t().nav.mycontrib}</a><a class="fl" href="#" data-fp="naya">${u?'کیا نیا ہے؟':"What's new"}</a><a class="fl" href="#" id="notifyLink">🔔 ${NL().link}</a></div>`;
+  f.innerHTML = `<div>© ${y} ${u?'جامع مسجد حدیبیہ اور جامعہ حدیبیہ تعلیم القرآن':'Jamia Masjid Hudabia &amp; Jamia Hudabia Taleem Al Quran'}</div><div style="margin-top:4px;"><a class="fl" href="tel:+923225600912">${u?'فون':'Call'}: 0322 5600912</a><a class="fl" href="https://wa.me/923225600912" target="_blank" rel="noopener">WhatsApp</a><a class="fl" href="#" data-fp="home">${t().nav.home}</a><a class="fl" href="admission.html">${u?'داخلہ':'Admission'}</a><a class="fl" href="#" data-fp="check">${t().nav.check}</a><a class="fl" href="#" data-fp="mycontrib">${t().nav.mycontrib}</a><a class="fl" href="app.html">${u?'اینڈرائیڈ ایپ':'Android app'}</a><a class="fl" href="#" data-fp="naya">${u?'کیا نیا ہے؟':"What's new"}</a><a class="fl" href="#" id="notifyLink">🔔 ${NL().link}</a></div>`;
   f.querySelectorAll('[data-fp]').forEach(a=> a.onclick=e=>{ e.preventDefault(); page=a.dataset.fp; render(); renderNav(); window.scrollTo(0,0); });
   { const nl=f.querySelector('#notifyLink'); if(nl) nl.onclick=e=>{ e.preventDefault(); openNotify(); }; }
 }
@@ -2698,6 +2698,9 @@ function renderRaseedReceiptPrint(){
   <style>@media print{ .topnav,.sitefoot,#debugBanner,.page-title,main > .card:not(#printArea){display:none !important;} #printArea{border:3px double #C9A24B !important;} body{background:#fff;} }</style>`;
 }
 
+/* under the details of a scanned receipt: our own app (getapp.js starts the download) */
+function appCardHTML(){ const u=lang==='ur'; return `<div class="card appcard"><div class="ah"><img src="app-icon.png" width="60" height="60" alt=""><span><b>${u?'ہماری ایپ مفت ڈاؤن لوڈ کریں':'Get our free app'}</b><small>${u?'رسید کا یہی QR ایپ میں اسکین کر کے اپنا ریکارڈ دیکھیں۔ نماز کے اوقات، اذان اور قرآن بھی۔':'Scan this same receipt QR in the app to see your record. Prayer times, azan and the Quran too.'}</small></span></div><a class="ab" href="app.html" data-getapp="parent">${u?'ایپ ڈاؤن لوڈ کریں':'Download the app'}</a></div>`; }
+
 function renderMyContribution(){
   return `
   <div class="search-hero">
@@ -2709,6 +2712,7 @@ function renderMyContribution(){
     </div>
   </div>
   <div id="mycontribResult">${renderMycontribResultHTML()}</div>
+  ${mycontribCode&&mycontribResult===null?'':appCardHTML()}
   <a class="card giftbar" href="pay.html#masjid"><span aria-hidden="true">🕌</span><span class="gb"><b>${lang==='ur'?'مسجد کے لیے عطیہ':'Donate to the masjid'}</b><small>${lang==='ur'?'کوڈ کے بغیر بھی بھیج سکتے ہیں':'You can also give without a code'}</small></span><span class="gg">${lang==='ur'?'عطیہ دیں':'Donate'}</span></a>`;
 }
 
@@ -3214,37 +3218,6 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
  var l=null; try{ l=localStorage.getItem("hud_lang")||(Intl.DateTimeFormat().resolvedOptions().timeZone==="Asia/Karachi"?"ur":"en"); }catch(x){} var ur=l==="ur",b=document.createElement("button"); b.id="hudnew"; b.type="button"; b.textContent=ur?"نیا ورژن آ گیا، دیکھنے کے لیے دبائیں":"A newer version is ready. Tap to open";
  b.style.cssText="position:fixed;z-index:9999;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));max-width:92vw;border:0;border-radius:999px;padding:12px 20px;background:#0b4a35;color:#fff;font:600 15px/1.5 'Work Sans','Noto Nastaliq Urdu',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer"; b.onclick=function(){ location.reload(); }; document.body.appendChild(b); setTimeout(function(){ b.remove(); },15000); }); })();</script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("madrassa-sw.js").catch(function(){})})}</script>
-<script>
-(function(){
-  var dp=null,box=null;
-  function ur(){try{return typeof lang!=='undefined'&&lang==='ur'}catch(e){return false}}
-  function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}
-  var T={en:{b:'Install app',t:'Add to Home screen',a:'Tap the ⋮ menu (top right) in Chrome, then choose "Install app" or "Add to Home screen".',i:'In Safari tap the Share button, then "Add to Home Screen".',x:'Close'},
-         ur:{b:'ایپ انسٹال کریں',t:'ہوم اسکرین پر شامل کریں',a:'Chrome میں اوپر دائیں ⋮ مینو دبائیں، پھر "Install app" یا "Add to Home screen" چنیں۔',i:'Safari میں Share بٹن دبائیں، پھر "Add to Home Screen" چنیں۔',x:'بند کریں'}};
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;show()});
-  window.addEventListener('appinstalled',function(){hide()});
-  function hide(){if(box){box.remove();box=null}}
-  function show(){
-    if(standalone()||box) return; try{if(sessionStorage.getItem('pwa_x')==='1')return}catch(e){}
-    var l=T[ur()?'ur':'en']; box=document.createElement('div');
-    box.id='pwaBtn'; box.style.cssText='position:fixed;z-index:60;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);display:flex;gap:6px;align-items:center;background:#e8c872;color:#0E332C;border-radius:999px;padding:9px 10px 9px 14px;font:700 14px/1 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer';
-    if(window.innerWidth>860) box.style.bottom='18px';
-    box.innerHTML='<span id="pwaGo">📲 '+l.b+'</span><span id="pwaX" style="opacity:.6;padding:0 4px;font-size:16px">×</span>';
-    document.body.appendChild(box);
-    document.getElementById('pwaX').onclick=function(ev){ev.stopPropagation();try{sessionStorage.setItem('pwa_x','1')}catch(e){}hide()};
-    box.onclick=go;
-  }
-  function go(){
-    if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;hide()});return}
-    var l=T[ur()?'ur':'en'],ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-    var m=document.createElement('div'); m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px';
-    m.innerHTML='<div style="background:#fff;color:#0E332C;border-radius:16px;padding:20px;max-width:340px;text-align:center;font:600 15px/1.6 system-ui,sans-serif" dir="'+(ur()?'rtl':'ltr')+'"><div style="font-size:18px;font-weight:800;margin-bottom:8px">📲 '+l.t+'</div>'+(ios?l.i:l.a)+'<div><button style="margin-top:14px;padding:9px 22px;border:0;border-radius:999px;background:#0E332C;color:#fff;font-weight:700">'+l.x+'</button></div></div>';
-    m.onclick=function(){m.remove()}; document.body.appendChild(m);
-  }
-  window.pwaInstall=go;
-  if(!standalone()) setTimeout(function(){if(!dp)show()},2500);
-})();
-</script>
 <script>/*hud-enter*//* Enter key logs in: press Enter in the username/password box (they are not inside a <form>). Also any password box
    whose surrounding block has exactly one primary button. Boxes already inside a <form> keep their own behaviour. */
 (function(){
@@ -4623,5 +4596,6 @@ window.hudPhoto=(function(){
 <script src="fees31.js?v=310"></script>
 <script src="office.js?v=311"></script>
 <script src="tips.js?v=340"></script>
+<script src="getapp.js?v=350" data-app="parent"></script>
 </body>
 </html>
