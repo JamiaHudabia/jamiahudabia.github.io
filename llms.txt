@@ -13,6 +13,7 @@
 
 - [Home](https://jamiahudabia.github.io/): today's prayer times (start and congregation) and announcements
 - [Quran classes and admission](https://jamiahudabia.github.io/admission.html): courses, documents, how to apply
+- [Qaza e Umri calculator](https://jamiahudabia.github.io/qaza.html): count missed prayers (fard and witr), see when they will be made up, tick the ones that are done; English and Urdu, works in the browser
 - [Android app](https://jamiahudabia.github.io/app.html): free download, prayer times and azan, 16-line Quran, child attendance, donation receipts (no iPhone app)
-- [Quran, 16 lines, colour tajweed](https://jamiahudabia.github.io/quran.html): read the printed pages, find an ayah by reciting it, cover ayahs and be tested
+- [Quran, 16 lines, colour tajweed](https://jamiahudabia.github.io/quran.html): hifz test over chosen paras, read the printed pages, find an ayah by reciting it, cover ayahs and be tested
 - [Privacy policy](https://jamiahudabia.github.io/privacy.html)
