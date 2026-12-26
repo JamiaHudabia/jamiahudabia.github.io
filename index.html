@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=Work+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 <script src="vendor-supabase.js"></script>
-<script src="vendor-qrcode.js"></script>
+<script src="vendor-qrcode.js"></script><script>window.hudAsk=function(m,o){ return window.hudGlass?window.hudGlass.ask(m,o):Promise.resolve(window.confirm(m)); };   // a question in our own look (glass.js); gives a promise: if(!await hudAsk('...')) return;</script>
 <style>
   :root{
     --teal-950:#0B2622; --teal-900:#0E332C; --teal-800:#154A40; --teal-700:#1C5C4F; --teal-600:#276F5F;
@@ -358,8 +358,18 @@ html[data-theme=classic] .tab.on{color:#241c05}
 .news{padding:16px 18px}.news.newest{border:1.5px solid var(--gold,#C9A24B)}.nwhead{font-weight:800;font-size:18px;color:var(--gold,#C9A24B)}.nwday{font-weight:700;opacity:.8;margin-bottom:8px}
 .news ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.news li{display:flex;gap:10px;align-items:flex-start;line-height:1.6}.nwk{flex:none;color:#fff;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:700;min-width:58px;text-align:center;line-height:1.7}.nwold{margin:18px 0 10px}</style>
 <style id="appcss">.appcard{margin:18px 0;border:2px solid var(--gold)!important}.appcard .ah{display:flex;gap:14px;align-items:center}.appcard img{width:60px;height:60px;border-radius:15px;flex:none}.appcard b{display:block;font-size:1.12em;line-height:1.7}.appcard small{color:var(--muted);display:block;line-height:1.8;font-size:.9em}.appcard .ab{display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:14px;border-radius:14px;background:var(--gold);color:#1c1503!important;font-weight:800;text-decoration:none!important}[dir="rtl"] .appcard small{line-height:2.2}</style>
+<link rel="preload" as="image" href="/logo-open.webp"><style id="hud-open">#hudOpen{position:fixed;inset:0;z-index:2147483600;overflow:hidden;cursor:pointer;--t:1.15s;animation:hoOff 0s 6s forwards}#hudOpen.q{--t:.6s}@keyframes hoOff{to{visibility:hidden}}#hudOpen .w{position:absolute;inset:0;overflow:hidden;will-change:transform;background:radial-gradient(circle at 50% 46%,#14594a,#0d3b31 44%,#061412 82%);clip-path:inset(0 calc(50% - .6px) 0 0)}#hudOpen .w+.w{clip-path:inset(0 0 0 calc(50% - .6px))}#hudOpen .c{position:absolute;left:50%;top:46%;width:min(96vw,64vh,600px);aspect-ratio:1;transform:translate(-50%,-50%)}#hudOpen svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:hoTurn calc(var(--t)*.85) cubic-bezier(.3,.1,.2,1) both}@keyframes hoTurn{from{transform:rotate(-26deg)}}#hudOpen path{fill:none;stroke:url(#hoG);stroke-width:1.2;stroke-linejoin:round;stroke-dasharray:1;animation:hoDraw calc(var(--t)*.56) calc(var(--t)*var(--i)*.09 + .03s) cubic-bezier(.5,0,.3,1) both}#hudOpen path:nth-of-type(n+3){stroke-width:.65;stroke-opacity:.6}@keyframes hoDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}#hudOpen .p{position:absolute;left:50%;top:50%;width:80%;transform:translate(-50%,-50%)}#hudOpen .p div{box-sizing:border-box;border-radius:24px;background:linear-gradient(180deg,#fff,#fbf4e1);border:1.5px solid #e8c872;box-shadow:0 14px 34px rgba(0,0,0,.42);padding:12px 16px;animation:hoLogo calc(var(--t)*.44) calc(var(--t)*.2) cubic-bezier(.25,1.45,.45,1) both}@keyframes hoLogo{from{opacity:0;transform:perspective(700px) rotateX(38deg) scale(.72)}45%{opacity:1}}#hudOpen img{display:block;width:100%;height:auto;aspect-ratio:900/342}#hudOpen b{position:absolute;left:0;right:0;bottom:8%;text-align:center;direction:rtl;color:#e8c872;font:400 25px/1.7 Amiri,"Noto Naskh Arabic",serif;animation:hoUp calc(var(--t)*.4) calc(var(--t)*.36) both}@keyframes hoUp{from{opacity:0;transform:translateY(24px)}}#hudOpen .w::after{content:"";position:absolute;top:0;bottom:0;right:50%;width:36px;background:linear-gradient(90deg,transparent,rgba(255,239,184,.85));opacity:0}#hudOpen .w+.w::after{right:auto;left:50%;background:linear-gradient(270deg,transparent,rgba(255,239,184,.85))}#hudOpen.go{pointer-events:none}#hudOpen.go .w{transition:transform .6s cubic-bezier(.72,0,.18,1);transform:translateX(-53%)}#hudOpen.go .w+.w{transform:translateX(53%)}#hudOpen.go .w::after{animation:hoEdge .6s both}@keyframes hoEdge{0%{opacity:0}14%,70%{opacity:1}100%{opacity:0}}@media print{#hudOpen{display:none}}</style>
 </head>
 <body>
+<script>/* The opening: a golden star draws itself, the logo comes forward, then the picture opens like the two wings of a door. Once per visit, a tap goes straight in.
+   Never for a link that wants something at once (#...: a receipt, a card), for search engines or with "reduce motion". It stays until the page behind it is ready (4 s at most). */
+(function(){try{var d=document,K='hud_open_m';if(self!==top||location.hash.length>1||location.search||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||sessionStorage.getItem(K))return;
+sessionStorage.setItem(K,'1');var day=new Date().toDateString(),full=localStorage.getItem(K)!==day;localStorage.setItem(K,day);
+var p='<div class="c"><svg viewBox="-125 -125 250 250"><defs><linearGradient id="hoG" gradientUnits="userSpaceOnUse" x1="-100" y1="-100" x2="100" y2="100"><stop stop-color="#ffefb8"/><stop offset=".5" stop-color="#e8c872"/><stop offset="1" stop-color="#b98a2c"/></linearGradient></defs><path pathLength="1" style="--i:0" d="M70.7 70.7L-70.7 70.7L-70.7 -70.7L70.7 -70.7Z"/><path pathLength="1" style="--i:1" d="M100 0L0 100L-100 0L0 -100Z"/><path pathLength="1" style="--i:2" d="M70.7 29.3L-70.7 29.3L29.3 -70.7L29.3 70.7L-70.7 -29.3L70.7 -29.3L-29.3 70.7L-29.3 -70.7Z"/><path pathLength="1" style="--i:3" d="M107.2 44.4L44.4 107.2L-44.4 107.2L-107.2 44.4L-107.2 -44.4L-44.4 -107.2L44.4 -107.2L107.2 -44.4Z"/></svg><div class="p"><div><img src="/logo-open.webp" alt="" width="640" height="243"></div></div></div><b>بِسْمِ اللّٰہِ الرَّحْمٰنِ الرَّحِیْم</b>';
+d.body.insertAdjacentHTML('afterbegin','<div id="hudOpen" aria-hidden="true"'+(full?'':' class="q"')+'><div class="w">'+p+'</div><div class="w">'+p+'</div></div>');
+var o=d.getElementById('hudOpen'),t0=Date.now(),min=full?1240:660,iv=setInterval(function(){var t=Date.now()-t0,r=d.getElementById('pageRoot');if((t>=min&&d.readyState!=='loading'&&r&&r.firstElementChild)||t>4200)go()},50);
+function go(){if(!o)return;clearInterval(iv);var x=o;o=null;x.classList.add('go');setTimeout(function(){x.remove()},640)}
+d.getElementById('hudOpen').addEventListener('pointerdown',go)}catch(e){var x=document.getElementById('hudOpen');if(x)x.remove()}})();</script>
 <noscript><main style="max-width:760px;margin:0 auto;padding:20px"><h1>Jamia Masjid Hudabia, Gujranwala</h1><p>Jamia Hudabia Taleem Al Quran: Qaida, Nazira, Hifz, Tajweed, Tarjuma and Tafseer classes for boys and girls. Chughtai Road, Zahid Colony, Small Industrial Estate No. 1, Gujranwala. Phone and WhatsApp 0322 5600912.</p><p lang="ur" dir="rtl">جامع مسجد حدیبیہ اور جامعہ حدیبیہ تعلیم القرآن، گوجرانوالہ۔ نماز کے اوقات، حفظ و ناظرہ کی کلاسیں اور داخلہ۔</p><p><a href="admission.html">Quran classes and admission</a></p><p>Please switch on JavaScript to see today's prayer times.</p></main></noscript>
 <div class="topnav">
   <div class="topnav-inner">
@@ -698,8 +708,8 @@ function feesBind(vis,remList){ const F=FSS.f, g=id=>document.getElementById(id)
   g('fsCls').onchange=e=>{ F.cls=e.target.value; feesPaint(); }; g('fsQ').oninput=e=>{ F.q=e.target.value; clearTimeout(F._t); F._t=setTimeout(()=>{ feesPaint(); const q=g('fsQ'); if(q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); } },350); }; g('fsUnp').onchange=e=>{ F.unpaid=e.target.checked; feesPaint(); };
   document.querySelectorAll('.fsPay').forEach(b=>b.onclick=()=>act('fee_mark',{p_student:b.dataset.id,p_month:F.month,p_paid:true},fsX('Marked paid.','ادا درج ہو گیا۔')));
   document.querySelectorAll('.fsEarly').forEach(b=>b.onclick=()=>{ const r=by(b.dataset.id); window.fsAhead(r.r_student,'#'+r.r_roll+' '+(FSENV.lang()==='ur'?(r.r_name_ur||r.r_name):r.r_name),feesLoad); });
-  document.querySelectorAll('.fsUndo').forEach(b=>b.onclick=()=>{ if(confirm(fsX('Cancel this payment? It will also be removed from finance totals. If one receipt covers several months, all of them are taken back.','یہ ادائیگی منسوخ کریں؟ مالیات کے کل میں سے بھی نکل جائے گی۔ ایک رسید میں کئی مہینے ہوں تو سب واپس ہوں گے۔'))) act('fee_mark',{p_student:b.dataset.id,p_month:F.month,p_paid:false},fsX('Cancelled.','منسوخ ہو گئی۔')); });
-  document.querySelectorAll('.fsPayAll').forEach(b=>b.onclick=async()=>{ const r=by(b.dataset.id); if(!confirm(fsX('Mark '+r.r_due_n+' months paid ('+fsRs(r.r_due_sum||r.r_fee*r.r_due_n)+')?','باقی '+r.r_due_n+' مہینے ادا درج کریں ('+fsRs(r.r_due_sum||r.r_fee*r.r_due_n)+')؟'))) return; try{ for(const m of r.r_due_months){ const x=await fsCall('fee_mark',{p_student:r.r_student,p_month:m,p_paid:true}); if(x.error) throw x.error; } FSENV.toast(fsX('Marked paid.','ادا درج ہو گیا۔')); }catch(e){ FSENV.toast(fsErr(e),'err'); } await feesLoad(); });
+  document.querySelectorAll('.fsUndo').forEach(b=>b.onclick=async ()=>{ if(await hudAsk(fsX('Cancel this payment? It will also be removed from finance totals. If one receipt covers several months, all of them are taken back.','یہ ادائیگی منسوخ کریں؟ مالیات کے کل میں سے بھی نکل جائے گی۔ ایک رسید میں کئی مہینے ہوں تو سب واپس ہوں گے۔'))) act('fee_mark',{p_student:b.dataset.id,p_month:F.month,p_paid:false},fsX('Cancelled.','منسوخ ہو گئی۔')); });
+  document.querySelectorAll('.fsPayAll').forEach(b=>b.onclick=async()=>{ const r=by(b.dataset.id); if(!await hudAsk(fsX('Mark '+r.r_due_n+' months paid ('+fsRs(r.r_due_sum||r.r_fee*r.r_due_n)+')?','باقی '+r.r_due_n+' مہینے ادا درج کریں ('+fsRs(r.r_due_sum||r.r_fee*r.r_due_n)+')؟'))) return; try{ for(const m of r.r_due_months){ const x=await fsCall('fee_mark',{p_student:r.r_student,p_month:m,p_paid:true}); if(x.error) throw x.error; } FSENV.toast(fsX('Marked paid.','ادا درج ہو گیا۔')); }catch(e){ FSENV.toast(fsErr(e),'err'); } await feesLoad(); });
   document.querySelectorAll('.fsWa').forEach(a=>a.addEventListener('click',()=>{ F.rem[a.dataset.id]=1; setTimeout(feesPaint,300); }));
   const rn=g('fsRemNext'); if(rn) rn.onclick=()=>{ const nx=remList.find(r=>!F.rem[r.r_student]); if(!nx){ FSENV.toast(fsX('All reminders opened.','سب کو یاد دہانی کھل چکی۔')); return; } F.rem[nx.r_student]=1; window.open(fsWa(nx.r_contact,feesMsg(nx,F.month)),'_blank','noopener'); fsCall('fee_remind_log',{p_n:1,p_month:F.month}); setTimeout(feesPaint,300); };
   document.querySelectorAll('.fsEdit').forEach(b=>b.onclick=()=>{ const r=by(b.dataset.id), box=g('fsBox-'+r.r_student); if(box.innerHTML){ box.innerHTML=''; return; }
@@ -749,10 +759,10 @@ function staffBind(){ const S=FSS.s, g=id=>document.getElementById(id);
   document.querySelectorAll('.stM').forEach(b=>b.onclick=()=>staffAction(b.dataset.id,b.dataset.a,'manual'));
   g('stRef').onclick=()=>staffLoad(); g('stDay').onchange=e=>{ S.day=e.target.value||S.day; staffLoad(); };
   const sc=g('stScan'); if(sc) sc.onclick=()=>staffScanModal();
-  document.querySelectorAll('.stDel').forEach(b=>b.onclick=async()=>{ if(!confirm(fsX('Delete this entry?','یہ اندراج حذف کریں؟'))) return; try{ const r=await fsCall('staff_event_delete',{p_id:Number(b.dataset.id)}); if(r.error) throw r.error; staffLoad(true); }catch(e){ FSENV.toast(fsErr(e),'err'); } });
+  document.querySelectorAll('.stDel').forEach(b=>b.onclick=async()=>{ if(!await hudAsk(fsX('Delete this entry?','یہ اندراج حذف کریں؟'))) return; try{ const r=await fsCall('staff_event_delete',{p_id:Number(b.dataset.id)}); if(r.error) throw r.error; staffLoad(true); }catch(e){ FSENV.toast(fsErr(e),'err'); } });
   const ad=g('stAdd'); if(ad) ad.onclick=()=>{ const f=(t,v)=>`<label>${t}</label><input value="${fsE(v||'')}" maxlength="100">`; staffAsk(fsX('Add staff','عملہ شامل کریں'),f(fsX('Name','نام'))+f(fsX('Name in Urdu (optional)','اردو نام (اختیاری)'))+f(fsX('Role / title (optional)','عہدہ (اختیاری)'))+f(fsX('Phone (optional)','فون (اختیاری)')),async d=>{ const v=[...d.querySelectorAll('input')].map(i=>i.value.trim()); if(v[0].length<2) return fsX('Enter a name.','نام لکھیں۔'); try{ const r=await fsCall('staff_add',{p_name:v[0],p_name_ur:v[1],p_title:v[2],p_phone:v[3]}); if(r.error) throw r.error; staffLoad(); return ''; }catch(e){ return fsErr(e); } }); };
   document.querySelectorAll('.stEdit').forEach(b=>b.onclick=()=>{ const r=S.list.find(x=>x.r_id===b.dataset.id); const f=(t,v)=>`<label>${t}</label><input value="${fsE(v||'')}" maxlength="100">`;
-    staffAsk(fsX('Edit staff','عملہ میں ترمیم'),f(fsX('Name','نام'),r.r_name)+f(fsX('Name in Urdu','اردو نام'),r.r_name_ur)+f(fsX('Role / title','عہدہ'),r.r_title)+f(fsX('Phone','فون'),r.r_phone)+`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;"><input type="checkbox" id="seAct" ${r.r_active?'checked':''} style="width:auto;margin:0;"> ${fsX('Active','فعال')}</label><button class="btn small" id="seDel" ${FSBTN2}>🗑 ${fsX('Delete staff member','عملہ حذف کریں')}</button>`,async d=>{ const v=[...d.querySelectorAll('input[maxlength]')].map(i=>i.value.trim()); try{ const x=await fsCall('staff_update',{p_id:r.r_id,p_name:v[0],p_name_ur:v[1],p_title:v[2],p_phone:v[3],p_active:d.querySelector('#seAct').checked}); if(x.error) throw x.error; staffLoad(); return ''; }catch(e){ return fsErr(e); } }).querySelector('#seDel').onclick=async()=>{ if(!confirm(fsX('Delete this staff member and all their records?','اس عملے کا تمام ریکارڈ حذف کریں؟'))) return; try{ const x=await fsCall('staff_delete',{p_id:r.r_id}); if(x.error) throw x.error; document.querySelectorAll('div[style*="z-index:9998"]').forEach(e=>e.remove()); staffLoad(); }catch(e){ FSENV.toast(fsErr(e),'err'); } }; });
+    staffAsk(fsX('Edit staff','عملہ میں ترمیم'),f(fsX('Name','نام'),r.r_name)+f(fsX('Name in Urdu','اردو نام'),r.r_name_ur)+f(fsX('Role / title','عہدہ'),r.r_title)+f(fsX('Phone','فون'),r.r_phone)+`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;"><input type="checkbox" id="seAct" ${r.r_active?'checked':''} style="width:auto;margin:0;"> ${fsX('Active','فعال')}</label><button class="btn small" id="seDel" ${FSBTN2}>🗑 ${fsX('Delete staff member','عملہ حذف کریں')}</button>`,async d=>{ const v=[...d.querySelectorAll('input[maxlength]')].map(i=>i.value.trim()); try{ const x=await fsCall('staff_update',{p_id:r.r_id,p_name:v[0],p_name_ur:v[1],p_title:v[2],p_phone:v[3],p_active:d.querySelector('#seAct').checked}); if(x.error) throw x.error; staffLoad(); return ''; }catch(e){ return fsErr(e); } }).querySelector('#seDel').onclick=async()=>{ if(!await hudAsk(fsX('Delete this staff member and all their records?','اس عملے کا تمام ریکارڈ حذف کریں؟'))) return; try{ const x=await fsCall('staff_delete',{p_id:r.r_id}); if(x.error) throw x.error; document.querySelectorAll('div[style*="z-index:9998"]').forEach(e=>e.remove()); staffLoad(); }catch(e){ FSENV.toast(fsErr(e),'err'); } }; });
   document.querySelectorAll('.stFace').forEach(b=>b.onclick=()=>staffFaceEnroll(b.dataset.id)); }
 function staffMount(){ if(!FSS.s.list) staffLoad(); else { staffPaint(); staffLoad(true); } clearInterval(FSS.timer); FSS.timer=setInterval(()=>{ if(!document.getElementById('staffRoot')){ clearInterval(FSS.timer); return; } if(!document.hidden && !document.querySelector('div[style*="z-index:9998"]')) staffLoad(true); },45000); }
 /* ---- staff face (madrassa only) ---- */
@@ -775,7 +785,7 @@ async function staffScanModal(){ const S=FSS.s; const d=document.createElement('
       d.querySelector('#ssOut').onclick=()=>{ cool=Date.now()+3000; msg(''); staffAction(m.r_staff,'out','face',()=>msg(`<b>${nm}</b> ↗ ${fsX('Out — time noted','باہر — وقت درج')}`)); }; d.querySelector('#ssHome').onclick=()=>{ cool=Date.now()+3000; msg(''); staffAction(m.r_staff,'home','face',()=>msg(`<b>${nm}</b> 🏠 ${fsX('Home noted','گھر جانا درج')}`)); }; d.querySelector('#ssNo').onclick=()=>{ cool=Date.now()+1500; msg(''); }; } };
   tick(); }
 async function staffFaceEnroll(id){ const S=FSS.s, st=S.list.find(x=>x.r_id===id); if(!st) return;
-  if(!(S.fstat&&S.fstat[id]&&S.fstat[id].c)){ if(!confirm(fsX('Take this person\'s consent to store their face template for attendance?','کیا اس شخص کی اجازت ہے کہ حاضری کے لیے اس کے چہرے کا ٹیمپلیٹ محفوظ کیا جائے؟'))) return; try{ const r=await fsCall('staff_face_consent',{p_staff:id,p_on:true}); if(r.error) throw r.error; S.fstat=S.fstat||{}; S.fstat[id]={c:true,n:0}; }catch(e){ FSENV.toast(fsErr(e),'err'); return; } }
+  if(!(S.fstat&&S.fstat[id]&&S.fstat[id].c)){ if(!await hudAsk(fsX('Take this person\'s consent to store their face template for attendance?','کیا اس شخص کی اجازت ہے کہ حاضری کے لیے اس کے چہرے کا ٹیمپلیٹ محفوظ کیا جائے؟'))) return; try{ const r=await fsCall('staff_face_consent',{p_staff:id,p_on:true}); if(r.error) throw r.error; S.fstat=S.fstat||{}; S.fstat[id]={c:true,n:0}; }catch(e){ FSENV.toast(fsErr(e),'err'); return; } }
   const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:14px'; d.setAttribute('dir',FSENV.lang()==='ur'?'rtl':'ltr');
   d.innerHTML=`<div class="card" style="max-width:420px;width:100%;margin:0;max-height:96vh;overflow:auto;"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">${fsE(st.r_name)}</h3><button class="btn small" id="sfX" ${FSBTN2}>✕</button></div><div style="border-radius:14px;overflow:hidden;background:#000;aspect-ratio:3/4;max-width:320px;margin:10px auto;"><video playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);"></video></div><div style="text-align:center;"><button class="btn small" id="sfFlip" ${FSBTN2}>🔄 ${fsX('Switch camera','کیمرہ بدلیں')}</button> <button class="btn" id="sfGo" style="margin:0;" disabled>${fsX('Start (3 photos)','شروع کریں (3 تصاویر)')}</button></div><div id="sfMsg" style="text-align:center;margin-top:10px;min-height:40px;"></div></div>`; document.body.appendChild(d);
   const msg=m=>{ d.querySelector('#sfMsg').textContent=m; }; let closed=false; const cam=staffCam(d,'staffCam'); const close=()=>{ closed=true; cam.stop(); d.remove(); }; d.querySelector('#sfX').onclick=close; d.querySelector('#sfFlip').onclick=()=>cam.flip();
@@ -879,11 +889,11 @@ function renderFacesPage(){
 function bindFacesEvents(){
   const L=FL(); if(faceStat===null) loadFaceStatus();
   const call=async(fn,args,after)=>{ try{ const {error}=await sb.rpc(fn,Object.assign({p_username:adminUser,p_password:adminPass},args)); if(error) throw error; await loadFaceStatus(); }catch(e){ toast(L.err,'err'); } };
-  document.querySelectorAll('.fcOn').forEach(b=>b.onclick=()=>{ if(confirm(L.consentAsk)) call('face_set_consent',{p_student:b.dataset.id,p_on:true}); });
-  document.querySelectorAll('.fcOff').forEach(b=>b.onclick=()=>{ if(confirm(L.withdrawAsk)) call('face_set_consent',{p_student:b.dataset.id,p_on:false}); });
-  document.querySelectorAll('.fcDel').forEach(b=>b.onclick=()=>{ if(confirm(L.delAsk)) call('face_delete',{p_student:b.dataset.id}); });
+  document.querySelectorAll('.fcOn').forEach(b=>b.onclick=async ()=>{ if(await hudAsk(L.consentAsk)) call('face_set_consent',{p_student:b.dataset.id,p_on:true}); });
+  document.querySelectorAll('.fcOff').forEach(b=>b.onclick=async ()=>{ if(await hudAsk(L.withdrawAsk)) call('face_set_consent',{p_student:b.dataset.id,p_on:false}); });
+  document.querySelectorAll('.fcDel').forEach(b=>b.onclick=async ()=>{ if(await hudAsk(L.delAsk)) call('face_delete',{p_student:b.dataset.id}); });
   document.querySelectorAll('.fcEnr').forEach(b=>b.onclick=()=>faceEnrollModal(b.dataset.id));
-  const bk=el('fcBulk'); if(bk) bk.onclick=()=>{ if(confirm(L.bulkAsk)) faceBulkEnroll(); };
+  const bk=el('fcBulk'); if(bk) bk.onclick=async ()=>{ if(await hudAsk(L.bulkAsk)) faceBulkEnroll(); };
 }
 function faceLoadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('img')); i.src=src; }); }
 async function faceBulkEnroll(){
@@ -1773,7 +1783,7 @@ function bindAdminsEvents(){
   document.querySelectorAll('.admPw').forEach(b=> b.onclick=()=>{ const u=b.dataset.u;
     xModal({title:`${L.resetPw}: ${u}`, fields:[{name:'p',label:L.pw,max:72}],
       onOk: async v=>{ const {error}=await sb.rpc('reset_admin_password',{p_username:adminUser,p_password:adminPass,p_target:u,p_new_password:v.p}); if(error) throw error; if(u===adminUser && !sessTok) adminPass=v.p; await reloadTeam(); }}); });
-  document.querySelectorAll('.admDel').forEach(b=> b.onclick=async()=>{ if(!confirm(L.delAsk)) return; try{ const {error}=await sb.rpc('delete_admin',{p_username:adminUser,p_password:adminPass,p_target:b.dataset.u}); if(error) throw error; await reloadTeam(); }catch(e){ alert(xErr(e)); } });
+  document.querySelectorAll('.admDel').forEach(b=> b.onclick=async()=>{ if(!await hudAsk(L.delAsk)) return; try{ const {error}=await sb.rpc('delete_admin',{p_username:adminUser,p_password:adminPass,p_target:b.dataset.u}); if(error) throw error; await reloadTeam(); }catch(e){ alert(xErr(e)); } });
 }
 
 // ===================== SCAN (IN / OUT with QR) =====================
@@ -1819,7 +1829,7 @@ function scanListHTML(){
 function renderScanPage(){
   return `<h2 class="page-title">${t().scanTitle}</h2><p class="page-sub">${t().scanHelp}</p>
   <div style="display:flex;gap:8px;justify-content:center;margin:0 0 10px;"><button class="btn ${scanState.mode==='qr'?'':'secondary'} small" id="scanModeQr" style="margin:0;">${esc(FL().qrMode)}</button><button class="btn ${scanState.mode==='face'?'':'secondary'} small" id="scanModeFace" style="margin:0;">${esc(FL().faceMode)}</button>${userRole==='admin'?`<button class="btn ${scanState.mode==='fee'?'':'secondary'} small" id="scanModeFee" style="margin:0;">${lang==='ur'?'فیس':'Fees'}</button>`:''}</div>
-  <div class="card"><div style="position:relative;max-width:420px;margin:0 auto;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:3/4;"><video id="scanVideo" playsinline muted style="width:100%;height:100%;object-fit:cover;display:block;"></video><div style="position:absolute;inset:18%;border:3px solid rgba(232,200,114,.9);border-radius:18px;pointer-events:none;"></div></div>
+  <div class="card"><div style="position:relative;max-width:420px;margin:0 auto;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:3/4;"><video id="scanVideo" playsinline muted style="width:100%;height:100%;object-fit:cover;display:block;"></video>${window.hudGlass?hudGlass.lens():'<div style="position:absolute;inset:18%;border:3px solid rgba(232,200,114,.9);border-radius:18px;pointer-events:none;"></div>'}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;"><button class="btn" id="scanToggle" style="margin:0;">${scanState.on?t().scanStop:t().scanStart}</button><button class="btn secondary" id="scanFlip" style="margin:0;">${t().scanFlip}</button></div></div>
   <div id="scanResult">${scanResultHTML()}</div>${userRole==='admin' ? `<div class="card" id="attCfgBox">${attCfgHTML()}</div>` : ''}<div class="section-heading">${t().scanToday}</div><div id="scanList">${scanListHTML()}</div>`;
 }
@@ -1925,7 +1935,7 @@ async function doScan(tok, sid){
     const {data, error} = sid ? await sb.rpc('face_scan', {p_username:adminUser, p_password:adminPass, p_student:sid}) : await sb.rpc('scan_student', {p_username:adminUser, p_password:adminPass, p_token:tok});
     if(error) throw error;
     const r = Array.isArray(data) ? data[0] : data; if(!r) throw new Error('empty');
-    scanState.result = r;
+    scanState.result = r; if(window.hudGlass&&r.result!=='bad') hudGlass.hit();
     if(r.result==='in' || r.result==='out'){
       const o = scanLog[r.student_id] || (scanLog[r.student_id]={in:null,out:null,last:null});
       if(r.result==='in'){ if(!o.in) o.in=r.at; const d=todayInPakistan(); if(!attendance[d]) attendance[d]={}; attendance[d][r.student_id]=r.status||'present'; } else o.out=r.at; o.last=r.at;
@@ -1976,7 +1986,7 @@ function bindCardsEvents(){
   const cs=el('cardsCls'); if(cs) cs.onchange=()=>{ cardCls=cs.value; render(); };
   const pr=el('cardsPrint'); if(pr) pr.onclick=()=>hudPhoto.ask(()=>hudPhoto.of([...document.querySelectorAll('.cardsgrid .idcard')],'QR-card',3),()=>window.print());
   document.querySelectorAll('.regen').forEach(b=> b.onclick=async ()=>{
-    if(!confirm(t().cardsRegenAsk)) return;
+    if(!await hudAsk(t().cardsRegenAsk)) return;
     try{ const {error}=await sb.rpc('regenerate_qr_token',{p_username:adminUser,p_password:adminPass,p_student_id:b.dataset.sid}); if(error) throw error; await loadCards(); }catch(e){ showDebugError(e.message||String(e)); }
   });
 }
@@ -2606,14 +2616,14 @@ function bindReportEvents(){
     const s = students.find(x=>x.id===b.dataset.sid); if(!s) return;
     const ph = phonesOf(s.contact)[+(b.dataset.n||0)];
     if(!ph){ b.disabled = true; b.textContent = DR().noNumber; return; }
-    b.onclick = ()=>{
+    b.onclick = async ()=>{
       const tr = b.closest('tr'); const row = {};
       tr.querySelectorAll('[data-f]').forEach(inp=>{ const f=inp.dataset.f; row[f] = String(inp.value).trim(); });
       const date = reportDate || todayInPakistan();
       const L2 = DR(); const all = collectReportRows();
       const classHasLessons = all.some(r=>{ const st=students.find(x=>x.id===r.student_id); return st && st.cls===s.cls && hasLesson(r); });
-      if(classHasLessons && fullDay(row) && !hasLesson(row) && !confirm(L2.confirmNoLesson.replace('{name}', nmOf(s)))) return;
-      if(testWord(row) && !confirm(L2.confirmTest.replace('{name}', nmOf(s)))) return;
+      if(classHasLessons && fullDay(row) && !hasLesson(row) && !await hudAsk(L2.confirmNoLesson.replace('{name}', nmOf(s)))) return;
+      if(testWord(row) && !await hudAsk(L2.confirmTest.replace('{name}', nmOf(s)))) return;
       const num = ph;
       window.open('https://wa.me/'+num+'?text='+encodeURIComponent(buildParentMessage(s,row,date)), '_blank', 'noopener');
       b.classList.add('sent'); b.textContent = DR().sent;
@@ -2898,7 +2908,7 @@ function bindEvents(){
   });
   document.querySelectorAll('.rejectAppBtn').forEach(b=> b.onclick = async ()=>{
     const i=Number(b.dataset.i); const a=admissions[i];
-    if(!confirm(lang==='ur'?'یہ داخلہ فارم مٹا دیں؟':'Delete this admission form?')) return;
+    if(!await hudAsk(lang==='ur'?'یہ داخلہ فارم مٹا دیں؟':'Delete this admission form?')) return;
     try{
       const {error} = await sb.rpc('reject_admission', {p_username:adminUser, p_password:adminPass, p_id:a.id});
       if(error) throw error; okToast('rejected');
@@ -2945,7 +2955,7 @@ function bindEvents(){
   };
   if(newLinkBtn) newLinkBtn.onclick = async ()=>{
     const st = students[editingStudent]; if(!st) return;
-    if(!confirm(t().newLinkConfirm.replace('{name}', nmOf(st)))) return;
+    if(!await hudAsk(t().newLinkConfirm.replace('{name}', nmOf(st)))) return;
     try{
       const {data, error} = await sb.rpc('regenerate_report_token', {p_username:adminUser, p_password:adminPass, p_student_id:st.id});
       if(error) throw error;
@@ -2980,7 +2990,7 @@ function bindEvents(){
   };
   document.querySelectorAll('.delStudent').forEach(b=> b.onclick = async ()=>{
     const i=Number(b.dataset.i); const s=students[i];
-    if(!confirm(t().delete + ': ' + s.name + ' ?\n' + (lang==='ur'?'پورا ریکارڈ "مزید > چلے گئے بچے" میں رہے گا۔':'The whole record stays under "More > Children who left".'))) return;
+    if(!await hudAsk(t().delete + ': ' + s.name + ' ?\n' + (lang==='ur'?'پورا ریکارڈ "مزید > چلے گئے بچے" میں رہے گا۔':'The whole record stays under "More > Children who left".'))) return;
     try{
       const {error} = await sb.rpc('delete_student', {p_username:adminUser, p_password:adminPass, p_id:s.id});
       if(error) throw error; okToast('deleted');
@@ -3015,7 +3025,7 @@ function bindEvents(){
     if(!list.length) return;
     const cur = attendance[useDate] || {};
     const overwrite = list.filter(s=> cur[s.id] && cur[s.id]!=='present').length;
-    if(overwrite && !confirm(t().presentAllConfirm.replace('{n}', list.length))) return;
+    if(overwrite && !await hudAsk(t().presentAllConfirm.replace('{n}', list.length))) return;
     try{
       const {error} = await sb.rpc('mark_attendance_bulk', {p_username:adminUser, p_password:adminPass, p_date:useDate, p_status:'present', p_student_ids:list.map(s=>s.id)});
       if(error) throw error; okToast('marked');
@@ -3555,8 +3565,8 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
     q('.shRen,.seCls',x=>x.onclick=async()=>{ const old=x.dataset.c; const nw=prompt(T('','New name for '+old,old+' کا نیا نام'),old); if(!nw||nw.trim()===old) return; try{ await rpc('rename_class',{p_old:old,p_new:nw.trim()}); await refresh(); }catch(e){ alert(errText(e)); } });
     q('.seRen',x=>x.onclick=async()=>{ const l=await rawShobas(), s=l[+x.dataset.i]; const n=prompt(T('','Name','نام (انگریزی/رومن)'),s.name); if(!n) return; const u=prompt(T('','Name in Urdu','نام (اردو)'),s.ur||''); s.name=n.trim(); s.ur=(u||'').trim(); saveShobas(l); });
     q('.seAdd',x=>x.onclick=async()=>{ const n=prompt(T('','New class name','نئی کلاس کا نام')); if(!n||!n.trim()) return; const l=await rawShobas(); l[+x.dataset.i].classes.push(n.trim()); saveShobas(l); });
-    q('.seDel',x=>x.onclick=async()=>{ if(!confirm(T('','Remove class '+x.dataset.c+'?','کلاس '+x.dataset.c+' ہٹائیں؟'))) return; const l=await rawShobas(); const s=l[+x.dataset.i]; s.classes=s.classes.filter(c=>c!==x.dataset.c); saveShobas(l); });
-    const nw=el('seNew'); if(nw) nw.onclick=async()=>{ const n=prompt(T('','Department name','شعبے کا نام')); if(!n||!n.trim()) return; const u=prompt(T('','Name in Urdu','نام (اردو)'))||''; const girls=confirm(T('','Is it for girls (Banaat)? OK = girls, Cancel = boys','کیا یہ بنات (لڑکیوں) کا شعبہ ہے؟ OK = لڑکیاں، Cancel = لڑکے')); const l=await rawShobas(); l.push({id:'s'+String(Date.now()).slice(-8),side:girls?'banaat':'bin',name:n.trim(),ur:u.trim(),classes:[]}); saveShobas(l); };
+    q('.seDel',x=>x.onclick=async()=>{ if(!await hudAsk(T('','Remove class '+x.dataset.c+'?','کلاس '+x.dataset.c+' ہٹائیں؟'))) return; const l=await rawShobas(); const s=l[+x.dataset.i]; s.classes=s.classes.filter(c=>c!==x.dataset.c); saveShobas(l); });
+    const nw=el('seNew'); if(nw) nw.onclick=async()=>{ const n=prompt(T('','Department name','شعبے کا نام')); if(!n||!n.trim()) return; const u=prompt(T('','Name in Urdu','نام (اردو)'))||''; const girls=await hudAsk(T('','Is this department for girls (Banaat) or for boys?','یہ شعبہ بنات (لڑکیوں) کا ہے یا لڑکوں کا؟'),{danger:false,yes:T('','Girls','لڑکیاں'),no:T('','Boys','لڑکے')}); const l=await rawShobas(); l.push({id:'s'+String(Date.now()).slice(-8),side:girls?'banaat':'bin',name:n.trim(),ur:u.trim(),classes:[]}); saveShobas(l); };
   }
   function modal(html){ const m=document.createElement('div'); m.className='hsm'; m.innerHTML=`<div class="box">${html}</div>`; m.onclick=e=>{ if(e.target===m) m.remove(); }; document.body.appendChild(m); return m; }
   function kidModal(s,classes){
@@ -3693,7 +3703,7 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
     document.querySelectorAll('.cfEd').forEach(b=>b.onclick=()=>{ certForm=Object.assign({},certs[+b.dataset.i]); render(); });
     if(certForm&&typeof certForm==='object'){ const c=certForm, sv2=(id,x)=>{ const e=el(id); if(e) e.value=x==null?'':x; };
       sv2('cfKid',c.student_id||''); sv2('cfN',c.name); sv2('cfNu',c.name_ur); sv2('cfG',c.guardian); sv2('cfGu',c.guardian_ur); sv2('cfSon',c.son===false?'0':'1'); sv2('cfC',c.course); sv2('cfF',c.date_from); sv2('cfT',c.date_to); sv2('cfDob',c.dob); sv2('cfCity',c.city); const kk=el('cfKid'); if(kk) kk.disabled=true; }
-    document.querySelectorAll('.cfDel').forEach(b=>b.onclick=async()=>{ const c=certs[+b.dataset.i]; if(!confirm(T('','Delete certificate #'+c.no+'? Its QR will then say "not real".','سند نمبر '+c.no+' مٹا دیں؟ اس کا QR پھر "اصلی نہیں" دکھائے گا۔'))) return; try{ await rpc('cert_delete',{p_id:c.id}); certs=null; render(); }catch(e){ alert(errText(e)); } });
+    document.querySelectorAll('.cfDel').forEach(b=>b.onclick=async()=>{ const c=certs[+b.dataset.i]; if(!await hudAsk(T('','Delete certificate #'+c.no+'? Its QR will then say "not real".','سند نمبر '+c.no+' مٹا دیں؟ اس کا QR پھر "اصلی نہیں" دکھائے گا۔'))) return; try{ await rpc('cert_delete',{p_id:c.id}); certs=null; render(); }catch(e){ alert(errText(e)); } });
     const kid=el('cfKid'); if(kid) kid.onchange=()=>{ const s=students.find(x=>x.id===kid.value); if(!s) return;
       el('cfN').value=s.name||''; el('cfNu').value=s.name_ur||''; el('cfG').value=s.guardian||''; el('cfGu').value=s.guardian_ur||'';
       const sh=(shobaData||[]).find(x=>(x.classes||[]).some(c=>c.name===s.cls)); el('cfSon').value=sh&&sh.side==='banaat'?'0':'1';
@@ -3825,12 +3835,12 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
     navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
       const ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000}); const src=ctx.createMediaStreamSource(stream); const node=ctx.createScriptProcessor(4096,1,1);
       const w={ctx,src,node,stream,parts:[],n:0,t0:Date.now()}; node.onaudioprocess=e=>{ const d=e.inputBuffer.getChannelData(0); w.parts.push(new Float32Array(d)); w.n+=d.length; };
-      src.connect(node); node.connect(ctx.destination); wav=w; done(true);
+      src.connect(node); node.connect(ctx.destination); wav=w; done(true); if(window.hudGlass) hudGlass.wave(document.getElementById(mic),stream);
       w.timer=setInterval(()=>{ const s=Math.floor((Date.now()-w.t0)/1000); const el=document.getElementById(mic+'T'); if(!el){ wavStop(); return; } if(el) el.textContent=T('Recording… ','بول رہے ہیں… ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+T('  (tap to stop)','  (روکنے کے لیے دبائیں)'); if(s>=120) document.getElementById(mic)?.click(); },500);
     }).catch(()=>done(false));
   }
   function wavStop(){
-    const w=wav; wav=null; if(!w) return null; clearInterval(w.timer); try{ w.node.disconnect(); w.src.disconnect(); }catch(e){} w.stream.getTracks().forEach(x=>x.stop()); const rate=w.ctx.sampleRate; w.ctx.close();
+    const w=wav; wav=null; if(!w) return null; if(window.hudGlass) hudGlass.still(); clearInterval(w.timer); try{ w.node.disconnect(); w.src.disconnect(); }catch(e){} w.stream.getTracks().forEach(x=>x.stop()); const rate=w.ctx.sampleRate; w.ctx.close();
     const buf=new ArrayBuffer(44+w.n*2), v=new DataView(buf); const str=(o,x)=>{ for(let i=0;i<x.length;i++) v.setUint8(o+i,x.charCodeAt(i)); };
     str(0,'RIFF'); v.setUint32(4,36+w.n*2,true); str(8,'WAVE'); str(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); str(36,'data'); v.setUint32(40,w.n*2,true);
     let o=44; for(const p of w.parts) for(let i=0;i<p.length;i++){ const x=Math.max(-1,Math.min(1,p[i])); v.setInt16(o,x<0?x*0x8000:x*0x7fff,true); o+=2; }
@@ -3862,12 +3872,12 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
       <label>${T('Remarks','رائے')}</label><textarea id="tR" rows="3" style="width:100%">${esc(t.remarks||'')}</textarea>
       <div style="margin-top:8px"><button class="btn secondary" id="tRec">🎤 ${T('Record voice','آواز ریکارڈ کریں')}</button> <audio id="tAu" controls style="display:none;vertical-align:middle"></audio></div>
       <div id="tE" style="color:var(--bad);margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="tS">${T('Save','محفوظ کریں')}</button><button class="btn secondary" id="tX">${T('Cancel','بند')}</button></div>`);
-    const q=s=>m.querySelector(s);
+    const q=s=>m.querySelector(s); if(window.hudGlass) hudGlass.stars(q('#tG'));
     q('#tRec').onclick=async()=>{
       if(rec&&rec.state==='recording'){ rec.stop(); return; }
       try{ const st=await navigator.mediaDevices.getUserMedia({audio:true}); chunks=[]; rec=new MediaRecorder(st); rec.ondataavailable=e=>chunks.push(e.data);
-        rec.onstop=()=>{ st.getTracks().forEach(x=>x.stop()); blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'}); const a=q('#tAu'); a.src=URL.createObjectURL(blob); a.style.display=''; q('#tRec').textContent='🎤 '+T('Record again','دوبارہ ریکارڈ'); };
-        rec.start(); q('#tRec').textContent='■ '+T('Stop','روکیں'); setTimeout(()=>{ if(rec&&rec.state==='recording') rec.stop(); },420000);
+        rec.onstop=()=>{ if(window.hudGlass) hudGlass.still(); st.getTracks().forEach(x=>x.stop()); blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'}); const a=q('#tAu'); a.src=URL.createObjectURL(blob); a.style.display=''; q('#tRec').textContent='🎤 '+T('Record again','دوبارہ ریکارڈ'); };
+        rec.start(); q('#tRec').textContent=window.hudGlass?'■':'■ '+T('Stop','روکیں'); if(window.hudGlass) hudGlass.wave(q('#tRec'),st); setTimeout(()=>{ if(rec&&rec.state==='recording') rec.stop(); },420000);
       }catch(e){ q('#tE').textContent=T('Microphone not allowed.','مائیک کی اجازت نہیں ملی۔'); } };
     q('#tX').onclick=()=>m.remove();
     q('#tS').onclick=async()=>{ const v=s=>q(s).value.trim(), n=s=>v(s)===''?null:parseInt(v(s),10); const sid=v('#tK')||t.student_id;
@@ -3890,7 +3900,7 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
     if(q('#vTs')) q('#vTs').onclick=async()=>{ try{ await rpc('test_transcribe',{p_id:t.id,p_text:q('#vTr').value}); t.transcript=q('#vTr').value; msg(T('Saved.','محفوظ ہو گئی۔'),1); }catch(e){ msg(err(e)); } };
     q('#vPr').onclick=()=>printHTML(`<div class="diary"><h1>Jamia Hudabia</h1><div style="font-size:18px;color:#0b6b3a">جامعہ حدیبیہ</div><h3>Test report · ${esc(t.test_date)}</h3><p style="font-size:15px"><b>${esc(t.name)}</b> ${esc(t.name_ur||'')}<br>Roll ${esc(t.roll)} · ${esc(t.cls)}</p><table><tr><th>Pare</th><th>Darja</th><th>Number</th><th>Ghaltiyan</th><th>Atkan</th></tr><tr><td>${esc(t.paras||'')}</td><td>${esc(t.grade||'')}</td><td>${esc(t.marks??'')}</td><td>${esc(t.mistakes??'')}</td><td>${esc(t.atkan??'')}</td></tr></table>${t.remarks?`<h3>Raye</h3><p>${esc(t.remarks)}</p>`:''}${t.transcript?`<h3>Awaaz ki likhai</h3><p>${esc(t.transcript)}</p>`:''}<div class="sig"><span>Test lene wale: ${esc(t.tester_name||'')}</span><span>Mohtamim ke dastakhat</span></div></div>`);
     if(q('#vEd')) q('#vEd').onclick=()=>{ m.remove(); testForm(t); };
-    if(q('#vDel')) q('#vDel').onclick=async()=>{ if(!confirm(T('Delete this test and its voice?','یہ ٹیسٹ اور اس کی آواز مٹا دیں؟'))) return; try{ if(t.voice) await voice('del',t.id).catch(()=>{}); await rpc('test_delete',{p_id:t.id}); m.remove(); tests=null; render(); }catch(e){ msg(err(e)); } };
+    if(q('#vDel')) q('#vDel').onclick=async()=>{ if(!await hudAsk(T('Delete this test and its voice?','یہ ٹیسٹ اور اس کی آواز مٹا دیں؟'))) return; try{ if(t.voice) await voice('del',t.id).catch(()=>{}); await rpc('test_delete',{p_id:t.id}); m.remove(); tests=null; render(); }catch(e){ msg(err(e)); } };
     q('#vX').onclick=()=>m.remove();
   }
 
@@ -3919,7 +3929,7 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
     if(!talkKid) return;
     const again=()=>{ talkRows=null; render(); };
     document.querySelectorAll('.tkPlay').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ const f=await (await talkVoice({mode:'get',id:b.dataset.id})).blob(); const a=document.createElement('audio'); a.controls=true; a.style.maxWidth='100%'; a.src=URL.createObjectURL(f); b.replaceWith(a); a.play().catch(()=>{}); }catch(e){ alert(err(e)); b.disabled=false; } });
-    document.querySelectorAll('.tkDel').forEach(b=>b.onclick=async()=>{ if(!confirm(T('Delete this message? It also disappears from the parents\' phone.','یہ پیغام مٹا دیں؟ والدین کے فون سے بھی ہٹ جائے گا۔'))) return; try{ await talkVoice({mode:'del',id:b.dataset.id}); again(); }catch(e){ alert(err(e)); } });
+    document.querySelectorAll('.tkDel').forEach(b=>b.onclick=async()=>{ if(!await hudAsk(T('Delete this message? It also disappears from the parents\' phone.','یہ پیغام مٹا دیں؟ والدین کے فون سے بھی ہٹ جائے گا۔'))) return; try{ await talkVoice({mode:'del',id:b.dataset.id}); again(); }catch(e){ alert(err(e)); } });
     const t=el('tkMicT'), mic=el('tkMic'); if(mic) mic.onclick=async()=>{
       if(wav){ const r=wavStop(); mic.style.background='#1b8a3a'; mic.textContent='🎤'; if(!r||r.secs<1.5){ t.textContent=T('Too short, speak again.','آواز بہت چھوٹی تھی، دوبارہ بولیں۔'); return; }
         const u=URL.createObjectURL(r.blob); t.innerHTML='<audio controls src="'+u+'" style="max-width:100%"></audio><br><button class="btn" id="tkGo">'+T('Send this answer','یہ جواب بھیجیں')+'</button> <button class="btn secondary" id="tkNo">'+T('Speak again','دوبارہ بولیں')+'</button>'; mic.style.display='none';
@@ -3963,9 +3973,9 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
       const ph=phonesOf(s.contact||'');
       const m=modal(`<h3 style="margin-top:0">#${esc(a.roll)} ${esc(a.name)}</h3><p class="mono">Username: ${esc(a.username)}<br>PIN: ${esc(a.pin)}</p>${ph.map((n,i)=>`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(txt)}">WhatsApp ${ph.length>1?i+1:''}</a> `).join('')}
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn secondary" id="p1Pr">${T('Print card','کارڈ پرنٹ')}</button><button class="btn secondary" id="p1Pin">${T('New PIN','نیا پن')}</button><button class="btn secondary" id="p1Act">${a.active?T('Switch off','بند کریں'):T('Switch on','چالو کریں')}</button><button class="btn secondary" id="p1Del" style="color:var(--bad)">${T('Delete account','اکاؤنٹ مٹائیں')}</button><button class="btn secondary" id="p1X">${T('Close','بند')}</button></div>`);
-      m.querySelector('#p1Del').onclick=async()=>{ if(!confirm(T('Delete this account? The phone login ends.','یہ اکاؤنٹ مٹا دیں؟ فون سے لاگ اِن ختم ہو جائے گا۔'))) return; try{ await rpc('pa_delete',{p_student:a.student_id}); m.remove(); pacc=null; render(); }catch(e){ alert(err(e)); } };
+      m.querySelector('#p1Del').onclick=async()=>{ if(!await hudAsk(T('Delete this account? The phone login ends.','یہ اکاؤنٹ مٹا دیں؟ فون سے لاگ اِن ختم ہو جائے گا۔'))) return; try{ await rpc('pa_delete',{p_student:a.student_id}); m.remove(); pacc=null; render(); }catch(e){ alert(err(e)); } };
       m.querySelector('#p1Pr').onclick=()=>printCards([a]);
-      m.querySelector('#p1Pin').onclick=async()=>{ if(!confirm(T('Make a new PIN? The old phone login stops.','نیا پن بنائیں؟ پرانے فون کا لاگ اِن ختم ہو جائے گا۔'))) return; try{ await rpc('pa_reset',{p_student:a.student_id}); m.remove(); pacc=null; render(); }catch(e){ alert(err(e)); } };
+      m.querySelector('#p1Pin').onclick=async()=>{ if(!await hudAsk(T('Make a new PIN? The old phone login stops.','نیا پن بنائیں؟ پرانے فون کا لاگ اِن ختم ہو جائے گا۔'))) return; try{ await rpc('pa_reset',{p_student:a.student_id}); m.remove(); pacc=null; render(); }catch(e){ alert(err(e)); } };
       m.querySelector('#p1Act').onclick=async()=>{ try{ await rpc('pa_set_active',{p_student:a.student_id,p_on:!a.active}); m.remove(); pacc=null; render(); }catch(e){ alert(err(e)); } };
       m.querySelector('#p1X').onclick=()=>m.remove(); });
     const list=el('pmList'); if(list){ const picked=new Set();
@@ -3977,7 +3987,7 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
       el('pmSend').onclick=async()=>{ const t=el('pmT').value.trim(), e=el('pmE'); if(!t||!picked.size){ e.style.color='var(--bad)'; e.textContent=T('Write a message and tick children.','پیغام لکھیں اور بچے چنیں۔'); return; }
         try{ const n=await rpc('msg_send',{p_students:[...picked],p_body:t}); e.style.color='var(--ok)'; e.textContent=T('Sent to '+n+'.',n+' بچوں کو بھیج دیا۔'); el('pmT').value=''; picked.clear(); draw(); }catch(x){ e.style.color='var(--bad)'; e.textContent=err(x); } };
     }
-    q('.prDel',b=>b.onclick=async()=>{ if(!confirm(T('Delete this request?','یہ درخواست مٹا دیں؟'))) return; try{ await rpc('preq_delete',{p_id:b.dataset.id}); preqs=null; render(); }catch(e){ alert(err(e)); } });
+    q('.prDel',b=>b.onclick=async()=>{ if(!await hudAsk(T('Delete this request?','یہ درخواست مٹا دیں؟'))) return; try{ await rpc('preq_delete',{p_id:b.dataset.id}); preqs=null; render(); }catch(e){ alert(err(e)); } });
     q('.prOk,.prNo',b=>b.onclick=async()=>{ try{ await rpc('preq_decide',{p_id:b.dataset.id,p_ok:b.classList.contains('prOk'),p_answer:''}); preqs=null; render(); }catch(e){ alert(err(e)); } });
   }
 
@@ -4025,7 +4035,7 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
     }
     _render.apply(this,arguments);
     // leave delete (admin) anywhere the leave panel shows
-    document.querySelectorAll('.lvDel').forEach(b=>b.onclick=async()=>{ if(!confirm(T('Delete this leave? Its attendance mark goes too.','یہ چھٹی مٹا دیں؟ اس کی حاضری بھی ہٹ جائے گی۔'))) return;
+    document.querySelectorAll('.lvDel').forEach(b=>b.onclick=async()=>{ if(!await hudAsk(T('Delete this leave? Its attendance mark goes too.','یہ چھٹی مٹا دیں؟ اس کی حاضری بھی ہٹ جائے گی۔'))) return;
       try{ await rpc('leave_delete',{p_id:b.dataset.id}); await loadAdminData(); await loadLeaves(); render(); }catch(e){ alert(err(e)); } });
     document.querySelectorAll('.dyBtn').forEach(b=>b.onclick=()=>diaryModal(b.dataset.id));
   };
@@ -4123,7 +4133,7 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
   }
   function bindHolidays(){
     q('#hoNew').onclick=()=>holidayForm(); qa('.hoEd').forEach(b=>b.onclick=()=>holidayForm(hols().find(h=>h.id===b.dataset.id)));
-    qa('.hoDel').forEach(b=>b.onclick=async()=>{ if(!confirm(T('Delete this holiday?','یہ چھٹی مٹا دیں؟'))) return; try{ await rpc('holiday_delete',{p_id:b.dataset.id}); content.holidays=hols().filter(h=>h.id!==b.dataset.id); render(); }catch(e){ alert(err(e)); } });
+    qa('.hoDel').forEach(b=>b.onclick=async()=>{ if(!await hudAsk(T('Delete this holiday?','یہ چھٹی مٹا دیں؟'))) return; try{ await rpc('holiday_delete',{p_id:b.dataset.id}); content.holidays=hols().filter(h=>h.id!==b.dataset.id); render(); }catch(e){ alert(err(e)); } });
     const save=async()=>{ const st=q('#hoSt'); try{ const rules={}; qa('.hoRule').forEach(i=>rules[i.value]=i.checked); const r=await rpc('auto_rules_save',{p_rules:rules,p_weekly_off:qa('.hoOff').filter(i=>i.checked).map(i=>+i.value)}); content.autoRules=r.auto_rules; content.weeklyOff=r.weekly_off; st.textContent=T('Saved ✓','محفوظ ✓'); }catch(e){ alert(err(e)); render(); } };
     qa('.hoOff,.hoRule').forEach(i=>i.onchange=save);
   }
@@ -4155,7 +4165,7 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
     if(!azl) sb.rpc('get_azan_voices').then(({data,error})=>{ if(error){ const x=q('#azE'); if(x) x.textContent=azErr(error); return; } azl=data||[]; if(tab==='azan'&&page==='more') render(); });
     q('#azF').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; if(f.size>1e7){ q('#azE').textContent=azErr({message:'too_big'}); return; } azForm({name:f.name.replace(/\.[^.]*$/,'').slice(0,60),fajr:/fajr|فجر/i.test(f.name)},f); };
     qa('.azEd').forEach(b=>b.onclick=()=>azForm(azl.find(a=>a.id===b.dataset.id)));
-    qa('.azD').forEach(b=>b.onclick=async()=>{ if(!confirm(T('Delete this azan? Phones that already have it keep it.','یہ اذان مٹا دیں؟ جن فونوں میں آ چکی ہے وہاں رہے گی۔'))) return; try{ await azCall({mode:'del',id:b.dataset.id}); azl=null; render(); }catch(e){ alert(azErr(e)); } });
+    qa('.azD').forEach(b=>b.onclick=async()=>{ if(!await hudAsk(T('Delete this azan? Phones that already have it keep it.','یہ اذان مٹا دیں؟ جن فونوں میں آ چکی ہے وہاں رہے گی۔'))) return; try{ await azCall({mode:'del',id:b.dataset.id}); azl=null; render(); }catch(e){ alert(azErr(e)); } });
     qa('.azP').forEach(b=>b.onclick=async()=>{ const on=azPlay&&azPlay.dataset.id===b.dataset.id; azHush(); if(on) return; b.textContent='...';
       try{ const r=await fetch(AFL+azl.find(a=>a.id===b.dataset.id).file); if(!r.ok) throw new Error('HTTP '+r.status); azPlay=new Audio(URL.createObjectURL(await r.blob())); azPlay.dataset.id=b.dataset.id; azPlay.onended=azHush; await azPlay.play(); b.textContent=T('Stop','روکیں'); }catch(e){ azHush(); q('#azE').textContent=azErr(e); } });
   }
@@ -4176,7 +4186,7 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
     const go=q('#mvGo'), n=()=>qa('.mvK').filter(i=>i.checked).length, lab=()=>{ go.textContent=T('Move '+n()+' children',n()+' بچے بھیجیں'); go.disabled=!n()||!q('#mvT').value||q('#mvT').value===mvFrom; };
     q('#mvF').onchange=e=>{ mvFrom=e.target.value; render(); }; q('#mvT').onchange=e=>{ mvTo=e.target.value; lab(); };
     q('#mvAll').onchange=e=>{ qa('.mvK').forEach(i=>i.checked=e.target.checked); lab(); }; qa('.mvK').forEach(i=>i.onchange=lab); lab();
-    go.onclick=async()=>{ const ids=qa('.mvK').filter(i=>i.checked).map(i=>i.value); if(!confirm(T(`Move ${ids.length} children from "${mvFrom}" to "${mvTo}"?`,`${ids.length} بچے "${clsLbl(mvFrom)}" سے "${clsLbl(mvTo)}" میں بھیج دیں؟`))) return; go.disabled=true;
+    go.onclick=async()=>{ const ids=qa('.mvK').filter(i=>i.checked).map(i=>i.value); if(!await hudAsk(T(`Move ${ids.length} children from "${mvFrom}" to "${mvTo}"?`,`${ids.length} بچے "${clsLbl(mvFrom)}" سے "${clsLbl(mvTo)}" میں بھیج دیں؟`))) return; go.disabled=true;
       try{ const r=await rpc('class_move',{p_students:ids,p_to:mvTo}); alert(T(r.moved+' children moved.',r.moved+' بچے بھیج دیے گئے۔')+(r.new_rolls?' '+T(r.new_rolls+' got a new roll number.',r.new_rolls+' کو نیا رول نمبر ملا۔'):'')); await loadAdminData(); render(); }catch(e){ alert(err(e)); lab(); } };
   }
 
@@ -4189,8 +4199,8 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
   }
   function bindLeft(){
     const nm=id=>{ const l=left.find(x=>x.id===id)||{}; return l.name||''; };
-    qa('.lfB').forEach(b=>b.onclick=async()=>{ if(!confirm(T('Bring back: ','واپس لائیں: ')+nm(b.dataset.id)+' ?')) return; b.disabled=true; try{ const r=await rpc('student_back',{p_id:b.dataset.id}); alert(T('He is back. Class '+r.cls+', roll '+r.roll+'. His face must be saved again.','واپس آ گیا۔ کلاس '+clsLbl(r.cls)+'، رول '+r.roll+'۔ چہرہ دوبارہ محفوظ کرنا ہوگا۔')); left=null; await loadAdminData(); render(); }catch(e){ alert(err(e)); b.disabled=false; } });
-    qa('.lfD').forEach(b=>b.onclick=async()=>{ if(!confirm(nm(b.dataset.id)+': '+T('erase the whole record for ever? It cannot come back.','پورا ریکارڈ ہمیشہ کے لیے مٹا دیں؟ یہ واپس نہیں آئے گا۔'))) return; try{ await rpc('student_left_purge',{p_id:b.dataset.id}); left=null; render(); }catch(e){ alert(err(e)); } });
+    qa('.lfB').forEach(b=>b.onclick=async()=>{ if(!await hudAsk(T('Bring back: ','واپس لائیں: ')+nm(b.dataset.id)+' ?')) return; b.disabled=true; try{ const r=await rpc('student_back',{p_id:b.dataset.id}); alert(T('He is back. Class '+r.cls+', roll '+r.roll+'. His face must be saved again.','واپس آ گیا۔ کلاس '+clsLbl(r.cls)+'، رول '+r.roll+'۔ چہرہ دوبارہ محفوظ کرنا ہوگا۔')); left=null; await loadAdminData(); render(); }catch(e){ alert(err(e)); b.disabled=false; } });
+    qa('.lfD').forEach(b=>b.onclick=async()=>{ if(!await hudAsk(nm(b.dataset.id)+': '+T('erase the whole record for ever? It cannot come back.','پورا ریکارڈ ہمیشہ کے لیے مٹا دیں؟ یہ واپس نہیں آئے گا۔'))) return; try{ await rpc('student_left_purge',{p_id:b.dataset.id}); left=null; render(); }catch(e){ alert(err(e)); } });
   }
   function leaveForm(s){
     const m=modal(`<h3 class="pl" style="margin-top:0">${T('Left the madrassa','مدرسہ چھوڑ گیا')}: #${esc(s.roll)} ${esc(nmOf(s))}</h3><p class="hint">${T('He leaves all lists, but his whole record is kept under More > Children who left.','سب فہرستوں سے نکل جائے گا، مگر پورا ریکارڈ "مزید > چلے گئے بچے" میں رہے گا۔')}</p><label>${T('Date','تاریخ')}</label><input type="date" id="lvO" value="${todayInPakistan()}"><label>${T('Reason (optional)','وجہ (ضروری نہیں)')}</label><input id="lvR" maxlength="300"><p id="lvE" style="color:var(--bad)"></p><div style="display:flex;gap:8px"><button class="btn" id="lvS">${T('Yes, he left','ہاں، چھوڑ گیا')}</button><button class="btn secondary" id="lvX">${T('Close','بند')}</button></div>`);
@@ -4312,8 +4322,9 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
     q('#rqX',m).onclick=()=>m.remove(); q('#rqS',m).onclick=async()=>{ const b=q('#rqS',m); b.disabled=true; try{ await prpc('pa_request',{p_kind:kind,p_from:q('#rqF',m).value||null,p_to:q('#rqT',m).value||null,p_note:q('#rqN',m).value.trim()}); m.remove(); okToast('saved'); ph=null; render(); }catch(e){ q('#rqE',m).textContent=perr(e); b.disabled=false; } };
   }
   function bindChild(){
-    const f=q('#paF'); if(f) f.onsubmit=async e=>{ e.preventDefault(); const u=q('#paU').value.trim(), p=q('#paP').value.trim(), E=q('#paE'); if(!/^\d{6}$/.test(p)||!u){ E.textContent=T('Write the username and the 6-digit PIN.','یوزر نیم اور 6 ہندسوں کا پن لکھیں۔'); return; } const b=f.querySelector('button'); b.disabled=true;
-      try{ const {data,error}=await sb.rpc('pa_login',{p_user:u,p_pin:p}); if(error) throw error; ptok=data.token; pmsg=''; try{ localStorage.setItem(PK,ptok); }catch(x){} ph=null; render(); }catch(x){ E.textContent=perr(x); b.disabled=false; } };
+    const f=q('#paF'); if(f) f.onsubmit=async e=>{ e.preventDefault(); const u=q('#paU').value.trim(), p=q('#paP').value.trim(), E=q('#paE'); if(!/^\d{6}$/.test(p)||!u){ E.textContent=T('Write the username and the 6-digit PIN.','یوزر نیم اور 6 ہندسوں کا پن لکھیں۔'); return; } const b=f.querySelector('button'); if(b.disabled) return; b.disabled=true; E.textContent='';
+      try{ const {data,error}=await sb.rpc('pa_login',{p_user:u,p_pin:p}); if(error) throw error; if(window.hudGlass) await hudGlass.pinOk(q('#paP')); ptok=data.token; pmsg=''; try{ localStorage.setItem(PK,ptok); }catch(x){} ph=null; render(); }catch(x){ E.textContent=perr(x); b.disabled=false; if(window.hudGlass&&/wrong/.test((x&&x.message)||'')) hudGlass.pinNo(q('#paP')); } };
+    if(f&&window.hudGlass){ const pn=q('#paP'); hudGlass.pin(pn); pn.addEventListener('input',()=>{ if(pn.value.length===6&&q('#paU').value.trim()) f.requestSubmit(); }); }      // the sixth number logs in by itself
     const re=q('#paRe'); if(re) re.onclick=()=>{ pmsg=''; render(); };
     const o=q('#paOut'); if(o) o.onclick=async()=>{ try{ await prpc('pa_logout',{p_fcm:null}); }catch(e){} forget(); pmsg=''; render(); };
     qa('.paRq').forEach(b=>b.onclick=()=>askForm(b.dataset.k)); qa('.paTalk').forEach(b=>b.onclick=()=>{ pv='talk'; ptalk=null; render(); });
@@ -4350,12 +4361,14 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
       <p><a class="btn" href="quran.html">${T('Read the Quran','قرآن پڑھیں')}</a> <button class="btn secondary" id="gSend">${T('Ayah to a friend','دوست کو آیت')}</button></p>
       <div class="gpts"><div><b>${+p.today||0}</b>${T('Points today','آج کے پوائنٹس')}</div><div><b>${+p.week||0}</b>${T('This week','اس ہفتے')}</div><div><b>${+p.month||0}</b>${T('This month','اس مہینے')}</div></div>
       ${(k.board||[]).length?`<h4 style="margin:14px 0 6px">${T('Longest streak this month','اس مہینے کا سب سے لمبا سلسلہ')}</h4>${k.board.slice(0,10).map((b,i)=>`<div class="v24row ${b.me?'gme':''}"><div class="grow">${['🥇','🥈','🥉'][i]||(i+1)+'.'} <b>${esc(kidName(b))}</b></div>🔥 ${+b.n} ${T('days','دن')}</div>`).join('')}`:''}<p class="hint">${T('At the end of the month the longest streak gets 50 points and a prize from the madrassa.','مہینے کے آخر میں سب سے لمبے سلسلے والے کو 50 پوائنٹس اور مدرسہ کی طرف سے انعام۔')}</p></div>`; }
+  // one tap answers a recording (the same five as in the staff app); own words win over the ready-made remark
+  const GANS=[['#2bd49b','✓','Right','ٹھیک','ok',null],['#ffc22e','★','Very good','بہت اچھا','ok','Bohat acha!'],['#7cc4ff','≈','Right, but slower','ٹھیک، مگر آہستہ','ok','Aahista aur saaf parhein'],['#c79bff','♪','Again: ghunna, madd','دوبارہ: غنہ، مد','again','Ghunna aur madd ka khayal rakhein'],['#ff7a6b','↻','Learn it again','دوبارہ یاد کریں','again','Atkan hai, aur yaad karein']];
   const REM=[['Bohat acha!','Very good!','بہت اچھا!'],['Atkan hai, aur yaad karein','Hesitates, learn it more','اٹکن ہے، اور یاد کریں'],['Ghunna aur madd ka khayal rakhein','Mind the ghunna and madd','غنہ اور مد کا خیال رکھیں'],['Aahista aur saaf parhein','Recite slowly and clearly','آہستہ اور صاف پڑھیں']], gRemark=r=>{ const x=REM.find(m=>m[0]===r); return x?T(x[1],x[2]):r; };
   function gRecord(){ const mic=q('#gMic'), t=q('#gMicT'); if(gRec){ gRec.stop(); return; }
     if(!window.MediaRecorder||!navigator.mediaDevices){ t.textContent=T('This browser cannot record. Use Chrome or Safari.','یہ براؤزر ریکارڈ نہیں کر سکتا۔ Chrome یا Safari استعمال کریں۔'); return; }
     navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{ const mt=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(m=>MediaRecorder.isTypeSupported(m)), r=gRec=new MediaRecorder(st,Object.assign({audioBitsPerSecond:32000},mt?{mimeType:mt}:{})), parts=[], t0=Date.now(); let gone=false;
-      mic.style.background='#b3261e'; mic.textContent='■'; const tm=setInterval(()=>{ const s=Math.floor((Date.now()-t0)/1000); if(!document.body.contains(t)){ gone=true; r.stop(); return; } t.textContent=T('Recording… ','ریکارڈ ہو رہا ہے… ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); if(s>=180) r.stop(); },500);
-      r.ondataavailable=e=>{ if(e.data&&e.data.size) parts.push(e.data); }; r.onstop=()=>{ clearInterval(tm); st.getTracks().forEach(x=>x.stop()); gRec=null; if(gone) return; mic.style.background='#1b8a3a'; mic.textContent='🎤'; const secs=Math.round((Date.now()-t0)/1000), b=new Blob(parts,{type:r.mimeType});
+      mic.style.background='#b3261e'; mic.textContent='■'; if(window.hudGlass) hudGlass.wave(mic,st); const tm=setInterval(()=>{ const s=Math.floor((Date.now()-t0)/1000); if(!document.body.contains(t)){ gone=true; r.stop(); return; } t.textContent=T('Recording… ','ریکارڈ ہو رہا ہے… ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); if(s>=180) r.stop(); },500);
+      r.ondataavailable=e=>{ if(e.data&&e.data.size) parts.push(e.data); }; r.onstop=()=>{ clearInterval(tm); if(window.hudGlass) hudGlass.still(); st.getTracks().forEach(x=>x.stop()); gRec=null; if(gone) return; mic.style.background='#1b8a3a'; mic.textContent='🎤'; const secs=Math.round((Date.now()-t0)/1000), b=new Blob(parts,{type:r.mimeType});
         if(secs<2||b.size<1000){ t.textContent=T('Nothing was recorded, recite again.','کچھ ریکارڈ نہیں ہوا، دوبارہ سنائیں۔'); return; }
         t.innerHTML=''; const a=document.createElement('audio'); a.controls=true; a.style.maxWidth='100%'; a.src=URL.createObjectURL(b); const g=document.createElement('button'); g.className='btn'; g.id='gGo'; g.textContent=T('Send to the teacher','استاد کو بھیجیں'); t.append(a,document.createElement('br'),g);
         g.onclick=async()=>{ g.disabled=true; try{ const d=await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.readAsDataURL(b); }); await gvoice({mode:'put',t:ptok,audio:d,secs}); okToast('saved'); ph=null; render(); }catch(e){ alert(gerr(e)); g.disabled=false; } }; };
@@ -4376,18 +4389,18 @@ navigator.serviceWorker.addEventListener("message",function(e){ if(!e.data||e.da
     const rows=gb.rows||[], fresh=gb.new||[], late=rows.filter(o=>o.miss>0).sort((a,b)=>b.miss-a.miss), extra=rows.filter(o=>o.extra), on=!!(gb.rules||{}).saza;
     const tabs=[['new',T('Listen','سنیں')+' ('+fresh.length+')'],['kids',T('Give sabaq','سبق دیں')],['late',T('Who did not recite','کس نے نہیں سنایا')+' ('+late.length+')'],['top',T('Points and streak','پوائنٹس اور سلسلہ')]];
     let h=head+(gb.bad?'<p style="color:var(--bad)">'+esc(gb.bad)+'</p>':'')+'<div class="gtabs">'+tabs.map(x=>`<button class="btn small gTab ${gt===x[0]?'':'secondary'}" data-t="${x[0]}">${x[1]}</button>`).join('')+'</div>';
-    if(gt==='new') h+=fresh.length?fresh.map(w=>`<div class="card v24" data-w="${esc(w.id)}"><b>${kid(w)}</b> · ${esc(clsLbl(w.cls))}<br><b style="font-size:19px">${esc(qLabel(w.label))}</b> <small style="color:var(--muted)">${esc(at(w.at))}</small><p>${playBtn(w.id,+w.secs||0)}</p><select class="gwC"><option value="">${T('Remark (optional)','بات (ضروری نہیں)')}</option>${REM.map(r=>'<option value="'+esc(r[0])+'">'+esc(T(r[1],r[2]))+'</option>').join('')}</select><input class="gwR" maxlength="200" placeholder="${T('Or write a note','یا کچھ لکھیں')}"><p><button class="btn gwOk" ${gHeard.has(w.id)?'':'disabled'}>✓ ${T('Right','ٹھیک')}</button> <button class="btn secondary gwNo" ${gHeard.has(w.id)?'':'disabled'}>${T('Again','دوبارہ')}</button> <small class="gwH">${gHeard.has(w.id)?'':T('Listen to the recording first.','پہلے ریکارڈنگ سنیں۔')}</small></p></div>`).join(''):'<div class="card">'+T('No new recording. All have been heard.','کوئی نئی ریکارڈنگ نہیں۔ سب سن لی گئی ہیں۔')+'</div>';
+    if(gt==='new') h+=fresh.length?fresh.map(w=>`<div class="card v24" data-w="${esc(w.id)}"><b>${kid(w)}</b> · ${esc(clsLbl(w.cls))}<br><b style="font-size:19px">${esc(qLabel(w.label))}</b> <small style="color:var(--muted)">${esc(at(w.at))}</small><p>${playBtn(w.id,+w.secs||0)}</p><input class="gwR" maxlength="200" placeholder="${T('Your own words (optional)','اپنے لفظوں میں کچھ (ضروری نہیں)')}"><div class="hgdock">${GANS.map((a,i)=>`<button class="gwA" data-i="${i}" ${gHeard.has(w.id)?'':'disabled'}><i style="color:${a[0]}">${a[1]}</i>${T(a[2],a[3])}</button>`).join('')}</div><p><small class="gwH">${gHeard.has(w.id)?'':T('Listen to the recording first.','پہلے ریکارڈنگ سنیں۔')}</small></p></div>`).join(''):'<div class="card">'+T('No new recording. All have been heard.','کوئی نئی ریکارڈنگ نہیں۔ سب سن لی گئی ہیں۔')+'</div>';
     if(gt==='kids'){ const cl=[...new Set(rows.map(o=>o.cls))], list=rows.filter(o=>!gc||o.cls===gc); if(cl.length>1) h+='<div class="gtabs">'+['',...cl].map(c=>`<button class="btn small gCls ${gc===c?'':'secondary'}" data-c="${esc(c)}">${c?esc(clsLbl(c)):T('All','سب')}</button>`).join('')+'</div>';
       h+=`<div class="card v24"><p class="hint" style="margin-top:0">${T('Tick one or more children and press "Give sabaq".','ایک یا کئی بچوں پر نشان لگائیں اور "سبق دیں" دبائیں۔')}</p><button class="btn secondary small" id="gAll">${T('Select all','سب چنیں')}</button> <button class="btn" id="gGive">${T('Give sabaq','سبق دیں')} (<span id="gN">${gsel.size}</span>)</button>${list.map(o=>{ const t=gToday(o); return `<div class="v24row" data-id="${esc(o.id)}"><input type="checkbox" class="gCk" ${gsel.has(o.id)?'checked':''} style="width:22px;height:22px;flex:none" aria-label="${kid(o)}"><div class="grow"><button class="gKid" style="background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start"><b>${kid(o)}</b></button> ${o.streak>0?'🔥 '+o.streak:''}<br>${o.label?'<b>'+esc(qLabel(o.label))+'</b>':'<span style="color:var(--bad)">'+T('No sabaq given yet','ابھی سبق نہیں دیا')+'</span>'}<br><small style="color:${t[1]}">${t[0]}</small></div>${o.label&&!(o.work&&o.work.day===gb.day&&o.work.status==='ok')?`<button class="btn small gHo">✓ ${T('Recited','سنا دیا')}</button><button class="btn secondary small gHn">${T('Not learnt','یاد نہیں')}</button>`:''}</div>`; }).join('')}</div>`; }
     if(gt==='late') h+=`<div class="card"><b style="color:${on?'var(--bad)':'var(--muted)'}">${on?T('Penalties: ON','سزا کا نظام: چالو'):T('Penalties: OFF','سزا کا نظام: بند')}</b><p>${SAZA()}</p>${gb.admin?`<button class="btn" id="gSaza">${on?T('Switch the penalties off','سزا بند کریں'):T('Switch the penalties on','سزا چالو کریں')}</button>`:'<small>'+T('Only the admin has this button.','یہ بٹن صرف ایڈمن کے پاس ہے۔')+'</small>'}</div>`+(extra.length?`<div class="card v24"><h3 class="pl" style="margin-top:0">${T('15 minutes of extra sabaq today','آج 15 منٹ زیادہ سبق')}</h3>${extra.map(o=>`<div class="v24row" data-id="${esc(o.id)}"><div class="grow"><b>${kid(o)}</b></div><button class="btn small gEx">✓ ${T('Done','ہو گیا')}</button></div>`).join('')}</div>`:'')+`<div class="card v24"><h3 class="pl" style="margin-top:0">${T('Days in a row without reciting, up to yesterday','کل تک لگاتار کتنے دن نہیں سنایا')}</h3>${late.length?late.map(o=>`<div class="v24row"><div class="grow"><b>${kid(o)}</b> · ${esc(clsLbl(o.cls))}</div><b style="color:${o.miss>=3?BAD:MID}">${o.miss} ${T('days','دن')}</b></div>`).join(''):'<p>'+T('All children recited. Masha Allah!','سب بچوں نے سنایا۔ ماشاء اللہ!')+'</p>'}</div>`;
     if(gt==='top'){ const top=rows.filter(o=>o.best>0||o.month).sort((a,b)=>b.best-a.best||b.month-a.month); h+=`<div class="card v24"><p class="hint" style="margin-top:0">${T('Longest streak of the month = 50 points and a prize from the madrassa. Most points in a week = Star, 20 points.','اس مہینے سب سے لمبا سلسلہ = 50 پوائنٹس اور مدرسہ کا انعام۔ ہفتے میں سب سے زیادہ پوائنٹس = ستارہ، 20 پوائنٹس۔')}</p>${top.length?top.map((o,i)=>`<div class="v24row"><div class="grow">${['🥇','🥈','🥉'][i]||''} <b>${kid(o)}</b></div>🔥 ${o.best} · ${T('week','ہفتہ')} ${o.week} · ${T('month','مہینہ')} ${o.month}</div>`).join(''):'<p>'+T('Nothing yet. It appears here when the children use the app.','ابھی کسی کا ریکارڈ نہیں۔ جب بچے ایپ استعمال کریں گے، یہاں آئے گا۔')+'</p>'}</div>`; }
     return h; }
   function bindGhar(){ if(!gb) return; const row=b=>b.closest('[data-id]').dataset.id; qa('.gTab').forEach(b=>b.onclick=()=>{ gt=b.dataset.t; render(); }); qa('.gCls').forEach(b=>b.onclick=()=>{ gc=b.dataset.c; gsel.clear(); render(); });
-    bindPlay(()=>({u:adminUser,p:adminPass}),id=>{ gHeard.add(id); const c=q('[data-w="'+id+'"]'); if(c){ qa('.gwOk,.gwNo',c).forEach(x=>x.disabled=false); q('.gwH',c).textContent=''; } });
-    qa('[data-w]').forEach(c=>{ q('.gwC',c).onchange=e=>{ q('.gwR',c).value=e.target.value; }; const go=(b,s)=>gDo(b,'ghar_mark',{p_work:c.dataset.w,p_status:s,p_remark:q('.gwR',c).value.trim()||null}); q('.gwOk',c).onclick=e=>go(e.target,'ok'); q('.gwNo',c).onclick=e=>go(e.target,'again'); });
+    bindPlay(()=>({u:adminUser,p:adminPass}),id=>{ gHeard.add(id); const c=q('[data-w="'+id+'"]'); if(c){ qa('.gwA',c).forEach(x=>x.disabled=false); q('.gwH',c).textContent=''; } });
+    qa('[data-w]').forEach(c=>{ qa('.gwA',c).forEach(b=>b.onclick=()=>{ const a=GANS[+b.dataset.i]; gDo(b,'ghar_mark',{p_work:c.dataset.w,p_status:a[4],p_remark:q('.gwR',c).value.trim()||a[5]}); }); });
     qa('.gCk').forEach(b=>b.onchange=()=>{ const i=row(b); b.checked?gsel.add(i):gsel.delete(i); q('#gN').textContent=gsel.size; }); const all=q('#gAll'); if(all) all.onclick=()=>{ const l=qa('.gCk'), every=l.every(x=>x.checked); l.forEach(x=>{ x.checked=!every; x.onchange(); }); }; const gv=q('#gGive'); if(gv) gv.onclick=()=>{ if(gsel.size) gGiveForm([...gsel]); };
     qa('.gHo').forEach(b=>b.onclick=()=>gDo(b,'ghar_heard',{p_student:row(b),p_status:'ok',p_remark:null})); qa('.gHn').forEach(b=>b.onclick=()=>gDo(b,'ghar_heard',{p_student:row(b),p_status:'again',p_remark:null})); qa('.gEx').forEach(b=>b.onclick=()=>gDo(b,'saza_done',{p_student:row(b)})); qa('.gKid').forEach(b=>b.onclick=()=>gKidForm(row(b)));
-    const z=q('#gSaza'); if(z) z.onclick=()=>{ const on=!!gb.rules.saza; if(confirm((on?T('Switch the penalties off?','سزا بند کریں؟'):T('Switch the penalties on?','سزا چالو کریں؟')+'\n\n'+SAZA()))) gDo(z,'ghar_saza',{p_on:!on}); }; }
+    const z=q('#gSaza'); if(z) z.onclick=async ()=>{ const on=!!gb.rules.saza; if(await hudAsk((on?T('Switch the penalties off?','سزا بند کریں؟'):T('Switch the penalties on?','سزا چالو کریں؟')+'\n\n'+SAZA()))) gDo(z,'ghar_saza',{p_on:!on}); }; }
   function gGiveForm(ids){ if(!QL()) return; const L=QL(), o=gb.rows.find(x=>x.id===ids[0])||{}, a=(o.a1||0)-1, b=(o.a2||0)-1, s0=a>=0?L.surah(a):0;
     const m=modal(`<h3 class="pl" style="margin-top:0">${ids.length===1?kid(o):T('Sabaq for '+ids.length+' children',ids.length+' بچوں کو سبق')}</h3><label>${T('Surah','سورہ')}</label><select id="ggS">${L.NAMES.map((n,i)=>'<option value="'+i+'" '+(i===s0?'selected':'')+'>'+(i+1)+'. '+esc(n)+' · '+L.NAMES_AR[i]+'</option>').join('')}</select><div class="grid2"><div><label>${T('From ayah','آیت سے')}</label><input id="gg1" type="number" min="1" value="${a>=0?L.number(a):1}"></div><div><label>${T('To ayah','آیت تک')}</label><input id="gg2" type="number" min="1" value="${b>=0&&L.surah(b)===s0?L.number(b):5}"></div></div><p class="hint" id="ggL"></p><label>${T('A word to the child (optional)','بچے کے لیے بات (ضروری نہیں)')}</label><input id="ggN" maxlength="200" value="${esc(o.note||'')}"><label class="chk"><input type="checkbox" id="ggB" ${o.back?'checked':''}> ${T('After a surah comes the one before it (backwards from An-Nas)','سورہ ختم ہو تو پچھلی سورہ آئے (الناس سے الٹا)')}</label><p class="hint">${T('When you press "Right", the next sabaq of the same length comes by itself.','جب آپ "ٹھیک" دبائیں گے، اگلا سبق اتنی ہی آیتوں کا خود آ جائے گا۔')}</p><p id="ggE" style="color:var(--bad)"></p><button class="btn" id="ggGo">${T('Give sabaq','سبق دیں')}</button> <button class="btn secondary" id="ggX">${T('Cancel','واپس')}</button>`);
     const S=q('#ggS',m), hint=()=>{ q('#ggL',m).textContent=T('This surah has '+L.LENGTH[S.value]+' ayahs.','اس سورہ میں '+L.LENGTH[S.value]+' آیتیں ہیں۔'); }; hint(); S.onchange=()=>{ q('#gg1',m).value=1; q('#gg2',m).value=Math.min(5,L.LENGTH[S.value]); hint(); }; q('#ggX',m).onclick=()=>m.remove();
@@ -4626,8 +4639,10 @@ window.hudPhoto=(function(){
   window.hudDay={open,att:attHTML,rep:repHTML};
 })();
 </script>
-<script src="fees31.js?v=380"></script>
-<script src="office.js?v=380"></script>
+<script src="glass.js?v=390"></script>
+<script src="seen.js?v=390" data-app="web-madrassa"></script>
+<script src="fees31.js?v=390"></script>
+<script src="office.js?v=390"></script>
 <script src="tips.js?v=340"></script>
 <script src="getapp.js?v=351" data-app="parent"></script>
 </body>

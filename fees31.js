@@ -1,5 +1,6 @@
 /* 3.1 (the same file in both websites): a new fee from a month on. Uses the fees block of index.html (FSS, FSENV, fsCall, fsX ...). */
 (function(){
+  if(!window.hudAsk) window.hudAsk=m=>Promise.resolve(window.confirm(m));   // page from the phone's copy, older than this file
   const X=fsX, E=fsE, R=fsRs;
   // online payment links are over (26 Dec 2026): reminders carry none
   window.hudPay={load:async()=>false, donor:()=>'', kid:()=>'', line:()=>''};
@@ -36,7 +37,7 @@
     c.querySelectorAll('[data-k]').forEach(i=>i.onchange=()=>{ if(i.checked) P.pick[i.dataset.k]=null; else delete P.pick[i.dataset.k]; paint(); });
     c.querySelectorAll('[data-own]').forEach(i=>i.onchange=()=>{ P.pick[i.dataset.own]=i.value===''?null:i.value; paint(); });
     if(q('[data-tell]')) q('[data-tell]').onchange=e=>{ P.tell=e.target.checked; }; if(q('[data-nk]')) q('[data-nk]').onchange=e=>{ P.nk=e.target.checked; };
-    c.querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{ if(!confirm(X('Remove this new fee?','یہ نئی فیس ہٹائیں؟'))) return; const r=await fsCall('fee_plan_delete',{p_month:b.dataset.off,p_students:b.dataset.id?[b.dataset.id]:null}); if(r.error) FSENV.toast(fsErr(r.error),'err'); fresh(); });
+    c.querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{ if(!await hudAsk(X('Remove this new fee?','یہ نئی فیس ہٹائیں؟'))) return; const r=await fsCall('fee_plan_delete',{p_month:b.dataset.off,p_students:b.dataset.id?[b.dataset.id]:null}); if(r.error) FSENV.toast(fsErr(r.error),'err'); fresh(); });
     if(q('[data-save]')) q('[data-save]').onclick=async e=>{ e.target.disabled=true; const nk=whole&&P.nk; const r=await fsCall('fee_plan_save',{p_month:P.m,p_rows:sel.map(k=>({id:k.r_student,fee:fee(k)})),p_cls:nk?P.cls:null,p_cls_fee:nk?+P.sum:null,p_tell:P.tell}); if(r.error){ FSENV.toast(fsErr(r.error),'err'); e.target.disabled=false; return; } FSENV.toast(X('The new fee is set for '+r.data+' children.',r.data+' بچوں کی نئی فیس لگ گئی۔')); P.pick={}; P.sum=''; fresh(); }; }
 
   // ---------- fees of several months at once: what is due first, then the months ahead (advance). One receipt; the server takes exactly the months shown here.
