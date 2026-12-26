@@ -2271,7 +2271,7 @@ const MAD_GUIDES=[
  ['See one day (who was absent, fees, leaves)','ایک دن دیکھیں (کون نہیں آیا، فیس، چھٹیاں)',['Open "Daily".','Click a date, or type in search: today, yesterday, 12 dec.','Type a child\'s name to find him on that day.'],['"روزانہ" کھولیں۔','تاریخ پر کلک کریں، یا تلاش میں لکھیں: آج، کل، 12 dec۔','اس دن کسی بچے کو ڈھونڈنے کے لیے اس کا نام لکھیں۔']],
  ['Approve or reject a leave','چھٹی منظور یا رد کریں',['Open the Admin page.','In leave requests press Approve or Reject.'],['ایڈمن صفحہ کھولیں۔','چھٹی کی درخواستوں میں منظور یا رد دبائیں۔']],
  ['Mark fees as paid','فیس وصول کریں',['Open "Fees" and choose the month.','Find the child and mark paid.','It is counted in the finance accounts by itself.'],['"فیس" کھولیں اور مہینہ چنیں۔','بچہ ڈھونڈیں اور ادا شدہ کریں۔','یہ خود بخود مالیات میں شمار ہوتی ہے۔']],
- ['Write hifz lesson and daily report','حفظ کا سبق اور ڈیلی رپورٹ لکھیں',['Open "Hifz" or "Reports".','Pick the child and write sabaq, sabqi, manzil.','Save.'],['"حفظ" یا "رپورٹس" کھولیں۔','بچہ چنیں اور سبق، سبقی، منزل لکھیں۔','محفوظ کریں۔']],
+ ['Write hifz lesson and daily report','حفظ کا سبق اور ڈیلی رپورٹ لکھیں',['Open "Hifz" or "Reports".','Pick the child and write sabaq, sabqi, manzil.','It saves by itself while you write. After 2 PM the diary goes to the home by SMS.'],['"حفظ" یا "رپورٹس" کھولیں۔','بچہ چنیں اور سبق، سبقی، منزل لکھیں۔','لکھتے ہی خود محفوظ ہوتا ہے۔ دوپہر 2 بجے کے بعد ڈائری کا ایس ایم ایس خود گھر جاتا ہے۔']],
  ['Add a teacher and give permissions','استاد شامل کریں اور اجازت دیں',['Open "Team".','Under "Add" write username, name and password.','Tick attendance / reports and the classes.','Create.'],['"ٹیم" کھولیں۔','"شامل کریں" میں یوزر نیم، نام اور پاس ورڈ لکھیں۔','حاضری / رپورٹس اور کلاسیں ٹک کریں۔','بنائیں۔']],
  ['Who did what (Activity log)','کس نے کیا کیا (سرگرمی)',['Open "Team" and go down to Activity.','Choose a person, kind of work or day, or search a child.','Click any line to see every detail. "More" shows older work.'],['"ٹیم" کھولیں اور نیچے سرگرمی تک جائیں۔','بندہ، کام کی قسم یا دن چنیں، یا بچہ تلاش کریں۔','کسی لائن پر کلک کریں: پوری تفصیل۔ "مزید" سے پرانا کام۔']],
 ];
@@ -2476,7 +2476,7 @@ function renderReports(){
   </div></div>
   <div class="card">
     ${reportsLoadedKey!==date ? `<div class="dr-msg">${L.loading}</div>` : ''}
-    ${list.length ? `${simple?`<div class="hint-box">${L.simpleHint}</div>`:''}<div class="hint-box">${L.countsHint}</div><div class="tablewrap"><table class="dr-grid" id="drGrid" style="${simple?'min-width:780px;':''}">
+    ${list.length ? `${simple?`<div class="hint-box">${L.simpleHint}</div>`:''}<div class="hint-box"><b id="drAuto">${lang==='ur'?'لکھتے ہی خود محفوظ ہوتا ہے، بٹن دبانا ضروری نہیں۔':'It saves by itself while you write, no button needed.'}</b><br>${L.countsHint}</div><div class="tablewrap"><table class="dr-grid" id="drGrid" style="${simple?'min-width:780px;':''}">
       <thead>
         <tr class="grp"><th rowspan="2">${L.roll}</th><th rowspan="2">${L.name}</th><th colspan="4">${L.sabaq}</th>${simple?'':`<th colspan="4">${L.sabqi}</th><th colspan="4">${L.manzil}</th>`}<th colspan="3">${L.attendance}</th><th rowspan="2">${L.note}</th>${isTeacher()?'':`<th rowspan="2">${L.tapSend}</th>`}</tr>
         <tr><th>${L.detailSabaq}</th><th>${L.listener}</th><th>${L.mistakes}</th><th>${L.atkan}</th>${simple?'':`<th>${L.detail}</th><th>${L.listener}</th><th>${L.mistakes}</th><th>${L.atkan}</th><th>${L.detail}</th><th>${L.listener}</th><th>${L.mistakes}</th><th>${L.atkan}</th>`}<th>${L.time1}</th><th>${L.time2}</th><th>${L.uniform}</th></tr>
@@ -2545,19 +2545,43 @@ function reportWarnings(rows){
   return out;
 }
 
+/* Saves by itself: every letter goes into this browser at once and to the server a second after the last one. Only the rows that were touched are sent. */
+const repAuto={dirty:new Map(),tm:0,busy:false,again:false,date:'',
+  key(d){ return 'hud_rep_'+adminUser+'_'+d; },
+  row(tr){ const o={student_id:tr.dataset.row}; tr.querySelectorAll('[data-f]').forEach(i=>{ o[i.dataset.f]=String(i.value).replace(/[<>]/g,'').trim(); }); return o; },
+  keep(){ try{ if(this.dirty.size) localStorage.setItem(this.key(this.date),JSON.stringify([...this.dirty.values()])); else localStorage.removeItem(this.key(this.date)); }catch(e){} },
+  say(en,ur,c){ const t=lang==='ur'?ur:en, m=el('drMsg'), s=el('drAuto'); if(m){ m.className='dr-msg '+(c||''); m.textContent=t; } if(s){ s.style.color=c==='err'?'var(--bad)':c==='ok'?'var(--ok)':''; s.textContent=t; } },
+  touch(tr){ const d=reportDate||todayInPakistan(); if(d!==this.date){ this.dirty.clear(); this.date=d; } this.dirty.set(tr.dataset.row,this.row(tr)); this.keep(); this.say('Saving…','محفوظ ہو رہا ہے…'); clearTimeout(this.tm); this.tm=setTimeout(()=>this.send(),1200); },
+  async send(){
+    clearTimeout(this.tm); if(!this.dirty.size||!adminOK) return; if(this.busy){ this.again=true; return; }
+    this.busy=true; const d=this.date, part=[...this.dirty.entries()], tch=((el('drTeacher')||{}).value||reportTeacher||lsGet('hud_teacher')||'').trim();
+    try{
+      const {error}=await sb.rpc('save_daily_reports',{p_username:adminUser,p_password:adminPass,p_date:d,p_teacher:tch,p_rows:part.map(x=>x[1])}); if(error) throw error;
+      const m=reportsByDate[d]=reportsByDate[d]||{}; part.forEach(([k,r])=>{ m[k]=Object.assign({},m[k],r); if(this.dirty.get(k)===r) this.dirty.delete(k); }); this.keep();      // written on meanwhile: stays and goes again
+      if(!this.dirty.size) this.say('Everything is saved ✓','سب کچھ محفوظ ہے ✓','ok');
+    }catch(e){ const x=String((e&&e.message)||e), net=/fetch|network|load failed/i.test(x); if(net) this.say('No internet. What you wrote is kept here and is saved when the internet is back.','انٹرنیٹ نہیں ہے۔ لکھا ہوا یہیں محفوظ ہے، نیٹ آتے ہی سیو ہو جائے گا۔','err'); else this.say('Not saved: '+x,'محفوظ نہیں ہوا: '+x,'err');
+      this.tm=setTimeout(()=>this.send(),net?8000:30000); }
+    this.busy=false; if(this.again){ this.again=false; this.send(); }
+  },
+  /* what was left unsaved when the page was closed or the internet was gone */
+  back(){ const d=reportDate||todayInPakistan(); if(this.dirty.size&&this.date===d) return false; let a=[]; try{ a=JSON.parse(localStorage.getItem(this.key(d))||'[]'); }catch(e){} if(!a.length) return false; this.date=d; this.dirty=new Map(a.map(r=>[r.student_id,r])); const m=reportsByDate[d]=reportsByDate[d]||{}; a.forEach(r=>{ m[r.student_id]=Object.assign({},m[r.student_id],r); }); this.send(); return true; }
+};
+addEventListener('online',()=>repAuto.send()); addEventListener('visibilitychange',()=>{ if(document.hidden) repAuto.send(); });
+
 function bindReportEvents(){
+  { const g=el('drGrid'); if(g){ g.oninput=g.onchange=e=>{ const tr=e.target.closest&&e.target.closest('tr[data-row]'); if(tr&&e.target.dataset.f) repAuto.touch(tr); }; if(reportsLoadedKey===(reportDate||todayInPakistan())&&!reportsLoading&&repAuto.back()) setTimeout(render,0); } }
   const drDate = el('drDate'), drClass = el('drClass'), drTeacher = el('drTeacher'), save = el('drSaveBtn');
-  if(drDate) drDate.onchange = ()=>{ if(!drDate.value) return; reportDate = drDate.value; reportMsg = {text:'',cls:''}; reportWarn = []; render(); };
-  if(drClass) drClass.onchange = ()=>{ reportClass = drClass.value; reportMsg = {text:'',cls:''}; reportWarn = []; render(); };
+  if(drDate) drDate.onchange = ()=>{ if(!drDate.value) return; repAuto.send(); reportDate = drDate.value; reportMsg = {text:'',cls:''}; reportWarn = []; render(); };
+  if(drClass) drClass.onchange = ()=>{ repAuto.send(); reportClass = drClass.value; reportMsg = {text:'',cls:''}; reportWarn = []; render(); };
   if(drTeacher) drTeacher.oninput = ()=>{ reportTeacher = drTeacher.value; lsSet('hud_teacher', drTeacher.value); };
   if(save) save.onclick = async ()=>{
     const L = DR(); const date = reportDate || todayInPakistan(); const msg = el('drMsg');
     save.disabled = true; msg.className='dr-msg'; msg.textContent = L.saving;
     try{
-      const rows = collectReportRows();
+      clearTimeout(repAuto.tm); const rows = collectReportRows();
       const warns = reportWarnings(rows);
       const {data, error} = await sb.rpc('save_daily_reports', {p_username:adminUser, p_password:adminPass, p_date:date, p_teacher:(el('drTeacher').value||'').trim(), p_rows:rows});
-      if(error) throw error; okToast('reports');
+      if(error) throw error; okToast('reports'); repAuto.dirty.clear(); repAuto.keep();
       reportsLoadedKey = null;   // reload from the database
       reportMsg = {text:L.saved.replace('{n}', data), cls:'ok'}; reportWarn = warns;
       await loadReports(date);
@@ -4594,7 +4618,7 @@ window.hudPhoto=(function(){
 })();
 </script>
 <script src="fees31.js?v=310"></script>
-<script src="office.js?v=311"></script>
+<script src="office.js?v=350"></script>
 <script src="tips.js?v=340"></script>
 <script src="getapp.js?v=351" data-app="parent"></script>
 </body>
