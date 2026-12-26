@@ -1,11 +1,8 @@
-/* 3.1 (the same file in both websites): a new fee from a month on, and the payment links (pay.html) for reminders. Uses the fees block of index.html (FSS, FSENV, fsCall, fsX ...). */
+/* 3.1 (the same file in both websites): a new fee from a month on. Uses the fees block of index.html (FSS, FSENV, fsCall, fsX ...). */
 (function(){
   const X=fsX, E=fsE, R=fsRs;
-  // ---------- payment links: one private link per donor and per child
-  const L={user:'',busy:false,on:false,donors:{},students:{}};
-  async function load(){ let u=''; try{ u=FSENV.user()||''; }catch(e){} if(!u||L.busy||L.user===u) return false; let ok=false; L.busy=true; try{ const r=await fsCall('pay_links',{}); if(!r.error&&r.data){ L.on=!!r.data.on; L.donors=r.data.donors||{}; L.students=r.data.students||{}; L.user=u; ok=L.on; } }catch(e){} L.busy=false; return ok; }
-  const url=k=>L.on&&k?'https://jamiahudabia.github.io/pay.html#'+k:'';
-  window.hudPay={load, donor:id=>url(L.donors[id]), kid:id=>url(L.students[id]), line:u=>u?'\n'+X('Pay by JazzCash / Easypaisa / bank: ','جاز کیش / ایزی پیسہ / بینک سے ادا کرنے کا لنک: ')+u:''};
+  // online payment links are over (26 Dec 2026): reminders carry none
+  window.hudPay={load:async()=>false, donor:()=>'', kid:()=>'', line:()=>''};
 
   // ---------- a new fee from a month on
   const months=()=>[1,2,3,4,5,6].map(n=>fsMonthShift(fsMonthNow(),n));
