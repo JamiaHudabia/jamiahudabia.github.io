@@ -408,6 +408,7 @@ o.addEventListener('pointerdown',go)}catch(e){var x=document.getElementById('hud
 </main>
 <footer class="sitefoot" id="footNote"></footer>
 
+<script src="homesky.js?v=411"></script>
 <script>
 const ICONS = {
   scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg>',
@@ -1237,14 +1238,14 @@ function render(){
 
 function renderHome(){
   return `
-  <div class="hero">
+  ${window.hudSky?hudSky.html(content.prayerTimes.map(p=>{const v=prayerView(p);return {name:p.name,entry:p.name==='Jummah'?'':v.entry,jam:v.jam}}),{lang,title:lang==='ur'?'جامع مسجد حدیبیہ':'Jamia Masjid Hudabia'}):`<div class="hero">
     <img src="${MASJID_IMG}" alt="${lang==='ur'?'جامع مسجد حدیبیہ':'Jamia Masjid Hudabia'}">
     <div class="hero-content">
       <div class="eyebrow">${t().heroEyebrow}</div>
       <h1>${lang==='ur'?'جامع مسجد حدیبیہ':'Jamia Masjid Hudabia'}</h1>
       <p>${t().heroCaptionSub}</p>
     </div>
-  </div>
+  </div>`}
   <div class="grid2">
     <div class="card">
       <h3>${t().prayerTimes} ${adminOK?`<span class="edit-badge">${t().editMode}</span>`:''}</h3>
